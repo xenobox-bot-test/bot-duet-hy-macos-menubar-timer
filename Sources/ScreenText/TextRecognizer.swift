@@ -8,12 +8,15 @@ public struct RecognizedLine {
 }
 
 public enum TextRecognizer {
+    private static var level = VNRequestTextRecognitionLevel.accurate
+
     public static func lines(in image: CGImage) throws -> [RecognizedLine] {
         do {
-            return try lines(in: image, level: .accurate)
-        } catch {
+            return try lines(in: image, level: level)
+        } catch where level == .accurate {
             print("[ocr] accurate failed: \(error), using fast")
-            return try lines(in: image, level: .fast)
+            level = .fast
+            return try lines(in: image, level: level)
         }
     }
 
