@@ -14,6 +14,7 @@ public final class TimerController {
     public private(set) var lastCompletion: PomodoroTimer.Completion?
 
     @ObservationIgnored public var onTimerChange: ((PomodoroTimer) -> Void)?
+    @ObservationIgnored public var onPhaseStart: ((SessionPhase) -> Void)?
     @ObservationIgnored public var onRunningChange: ((Bool) -> Void)?
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored private let timeSource: TimeSource
@@ -50,7 +51,9 @@ public final class TimerController {
         if timer.isRunning {
             record(timer.pause(at: now))
         } else {
+            let isNewPhase = timer.status == .idle
             timer.start(at: now)
+            if isNewPhase { onPhaseStart?(timer.phase) }
         }
     }
 

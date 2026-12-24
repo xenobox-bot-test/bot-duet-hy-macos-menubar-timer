@@ -53,6 +53,40 @@ final class TrackerTests: XCTestCase {
         XCTAssertEqual(tracker.data.sessions.count, 1)
     }
 
+    func testRenameTrimsKeepsProgressAndRejectsBlank() throws {
+        let store = makeStore()
+        let tracker = Tracker(store: store)
+        let task = try XCTUnwrap(tracker.addTask(titled: "Wriet report"))
+        tracker.record(focus())
+        XCTAssertTrue(tracker.renameTask(task.id, to: " Write report\n"))
+        XCTAssertFalse(tracker.renameTask(task.id, to: "  "))
+        XCTAssertFalse(tracker.renameTask(UUID(), to: "Other"))
+        let reloaded = Tracker(store: store)
+        XCTAssertEqual(reloaded.data.tasks, [
+            TaskItem(id: task.id, title: "Write report", completedFocuses: 1)
+        ])
+        XCTAssertEqual(reloaded.activeTask?.id, task.id)
+    }
+
+    func testDataSavedByAnEarlierVersionStillLoads() throws {
+        let store = makeStore()
+        let id = UUID()
+        let json = """
+        {"tasks":[{"id":"\(id.uuidString)","title":"Old","isDone":false,"completedFocuses":2}],
+        "activeTaskID":"\(id.uuidString)",
+        "sessions":[{"phase":"focus","duration":1500,"endedAt":800000000}]}
+        """
+        try FileManager.default.createDirectory(
+            at: store.fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data(json.utf8).write(to: store.fileURL)
+        let tracker = Tracker(store: store)
+        XCTAssertNil(tracker.storageError)
+        XCTAssertEqual(tracker.activeTask?.completedFocuses, 2)
+        XCTAssertEqual(tracker.data.sessions.count, 1)
+    }
+
     func testDoneAndRemovedTasksStopBeingActive() throws {
         let tracker = Tracker(store: makeStore())
         let first = try XCTUnwrap(tracker.addTask(titled: "First"))

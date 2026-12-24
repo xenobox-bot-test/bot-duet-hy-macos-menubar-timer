@@ -15,6 +15,7 @@ public final class AppModel {
         self.controller = controller
         self.tracker = tracker
         controller.onTimerChange = saveTimer
+        controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = setKeepAwake
         controller.onCompletion = { [unowned controller] completion in
             tracker.record(completion)
