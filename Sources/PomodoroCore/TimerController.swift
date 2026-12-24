@@ -6,12 +6,14 @@ import Observation
 public final class TimerController {
     public private(set) var timer: PomodoroTimer {
         didSet {
+            if oldValue != timer { onTimerChange?(timer) }
             if oldValue.isRunning != timer.isRunning { onRunningChange?(timer.isRunning) }
         }
     }
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
 
+    @ObservationIgnored public var onTimerChange: ((PomodoroTimer) -> Void)?
     @ObservationIgnored public var onRunningChange: ((Bool) -> Void)?
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored private let timeSource: TimeSource
@@ -19,11 +21,14 @@ public final class TimerController {
 
     public init(
         configuration: TimerConfiguration = .standard,
+        savedTimer: PomodoroTimer? = nil,
         timeSource: TimeSource = .system()
     ) {
-        self.timer = PomodoroTimer(configuration: configuration)
+        let now = timeSource.date()
+        self.timer = savedTimer?.restored(with: configuration, at: now)
+            ?? PomodoroTimer(configuration: configuration)
         self.timeSource = timeSource
-        self.now = timeSource.date()
+        self.now = now
         self.lastUptime = timeSource.uptime()
     }
 

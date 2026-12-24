@@ -8,11 +8,13 @@ public final class AppModel {
     public init(
         controller: TimerController,
         tracker: Tracker,
+        saveTimer: @escaping (PomodoroTimer) -> Void,
         postAlert: @escaping (SessionAlert) -> Void,
         setKeepAwake: @escaping (Bool) -> Void
     ) {
         self.controller = controller
         self.tracker = tracker
+        controller.onTimerChange = saveTimer
         controller.onRunningChange = setKeepAwake
         controller.onCompletion = { [unowned controller] completion in
             tracker.record(completion)
@@ -22,5 +24,7 @@ public final class AppModel {
                 taskTitle: tracker.activeTask?.title
             ))
         }
+        if controller.timer.isRunning { setKeepAwake(true) }
+        controller.refresh()
     }
 }

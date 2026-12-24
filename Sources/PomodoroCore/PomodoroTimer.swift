@@ -1,7 +1,7 @@
 import Foundation
 
-public struct PomodoroTimer: Equatable, Sendable {
-    public enum Status: Equatable, Sendable {
+public struct PomodoroTimer: Codable, Equatable, Sendable {
+    public enum Status: Codable, Equatable, Sendable {
         case idle
         case running(endsAt: Date)
         case paused(remaining: TimeInterval)
@@ -90,6 +90,24 @@ public struct PomodoroTimer: Equatable, Sendable {
 
     public mutating func resetPhase() {
         stop()
+    }
+
+    public func restored(with configuration: TimerConfiguration, at now: Date) -> PomodoroTimer {
+        var timer = self
+        timer.configuration = configuration
+        timer.completedFocusesInCycle = max(0, completedFocusesInCycle)
+        let duration = max(1, phaseDuration)
+        switch status {
+        case .idle:
+            timer.startedDuration = nil
+        case .running(let endsAt):
+            timer.startedDuration = duration
+            timer.status = .running(endsAt: min(endsAt, now.addingTimeInterval(duration)))
+        case .paused(let remaining):
+            timer.startedDuration = duration
+            timer.status = .paused(remaining: min(max(0, remaining), duration))
+        }
+        return timer
     }
 
     public mutating func updateConfiguration(_ configuration: TimerConfiguration) {
