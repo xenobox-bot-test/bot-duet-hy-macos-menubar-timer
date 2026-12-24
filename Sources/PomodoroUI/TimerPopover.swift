@@ -9,24 +9,41 @@ public struct TimerPopover: View {
     let settings: ConfigurationStore
     let goal: DailyGoal
     let loginItem: LoginItem
+    let maxHeight: CGFloat?
 
     public init(
         controller: TimerController,
         tracker: Tracker,
         settings: ConfigurationStore,
         goal: DailyGoal,
-        loginItem: LoginItem
+        loginItem: LoginItem,
+        maxHeight: CGFloat? = nil
     ) {
         self.controller = controller
         self.tracker = tracker
         self.settings = settings
         self.goal = goal
         self.loginItem = loginItem
+        self.maxHeight = maxHeight
+    }
+
+    private var heightLimit: CGFloat {
+        maxHeight ?? NSScreen.main.map { $0.visibleFrame.height - 16 } ?? 800
     }
 
     private var phase: SessionPhase { controller.timer.phase }
 
     public var body: some View {
+        ScrollView {
+            content
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(width: 300)
+        .frame(maxHeight: heightLimit)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var content: some View {
         VStack(spacing: 16) {
             Label(phase.title(in: strings), systemImage: phase.symbolName)
                 .font(.headline)
