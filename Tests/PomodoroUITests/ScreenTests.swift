@@ -35,7 +35,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Timer lengths", "Restart Cycle", "Quit"
+            "0 sessions, 0 min", "Timer lengths", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
