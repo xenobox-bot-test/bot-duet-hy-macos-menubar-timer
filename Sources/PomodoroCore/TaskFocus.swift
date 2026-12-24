@@ -1,0 +1,56 @@
+import Foundation
+
+public struct TaskFocus: Equatable, Identifiable, Sendable {
+    public enum ID: Hashable, Sendable {
+        case task(UUID)
+        case noTask
+        case deletedTasks
+    }
+
+    public let id: ID
+    public let title: String?
+    public let focusCount: Int
+    public let focusTime: TimeInterval
+
+    public func name(in strings: Strings = .main) -> String {
+        switch id {
+        case .task: return title ?? ""
+        case .noTask: return strings("No task")
+        case .deletedTasks: return strings("Deleted tasks")
+        }
+    }
+
+    public func summary(in strings: Strings = .main) -> String {
+        DailyStatistics.summary(count: focusCount, time: focusTime, in: strings)
+    }
+
+    public static func breakdown(
+        of data: TrackerData,
+        days count: Int,
+        endingAt day: Date,
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> [TaskFocus] {
+        let days = SessionDays(count, endingAt: day, calendar: calendar)
+        let titles = Dictionary(data.tasks.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        let groups = Dictionary(grouping: data.sessions.filter { $0.phase == .focus && days.contains($0) }) {
+            session -> ID in
+            guard let taskID = session.taskID else { return .noTask }
+            return titles[taskID] == nil ? .deletedTasks : .task(taskID)
+        }
+        let order = data.tasks.map { ID.task($0.id) } + [.noTask, .deletedTasks]
+        return order.compactMap { id -> TaskFocus? in
+            guard let sessions = groups[id] else { return nil }
+            var title: String?
+            if case .task(let taskID) = id { title = titles[taskID] }
+            return TaskFocus(
+                id: id,
+                title: title,
+                focusCount: sessions.count,
+                focusTime: sessions.reduce(0) { $0 + $1.duration }
+            )
+        }
+        .enumerated()
+        .sorted { ($1.element.focusTime, $0.offset) < ($0.element.focusTime, $1.offset) }
+        .map(\.element)
+    }
+}
