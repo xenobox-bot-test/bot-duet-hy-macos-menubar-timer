@@ -4,6 +4,7 @@ import SwiftUI
 
 public struct TimerPopover: View {
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
     let controller: TimerController
     let tracker: Tracker
     let settings: ConfigurationStore
@@ -52,9 +53,13 @@ public struct TimerPopover: View {
             Text(controller.remainingText)
                 .font(.system(size: 48, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                .accessibilityLabel(strings("Time left"))
+                .accessibilityValue(controller.spokenRemaining(locale: locale))
+                .accessibilityAddTraits(.updatesFrequently)
 
             ProgressView(value: controller.progress)
                 .tint(phase.tint)
+                .accessibilityHidden(true)
 
             CycleIndicator(
                 completed: controller.timer.completedFocusesInCycle,

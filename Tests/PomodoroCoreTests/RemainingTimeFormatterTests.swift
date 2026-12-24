@@ -16,4 +16,13 @@ final class RemainingTimeFormatterTests: XCTestCase {
     func testClampsNegativeToZero() {
         XCTAssertEqual(RemainingTimeFormatter.string(from: -3), "00:00")
     }
+
+    func testSpokenTimeRoundsLikeTheDisplayedTime() {
+        let english = Locale(identifier: "en_US")
+        XCTAssertEqual(RemainingTimeFormatter.spokenString(from: 1500, locale: english), "25 minutes")
+        XCTAssertEqual(RemainingTimeFormatter.spokenString(from: 60.2, locale: english), "1 minute, 1 second")
+        XCTAssertEqual(RemainingTimeFormatter.spokenString(from: 0, locale: english), "0 seconds")
+        let korean = Locale(identifier: "ko_KR")
+        XCTAssertEqual(RemainingTimeFormatter.spokenString(from: 5400, locale: korean), "90분")
+    }
 }

@@ -47,7 +47,7 @@ struct TaskRow: View {
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
             }
-            .accessibilityLabel(task.isDone ? strings("Mark as not done") : strings("Mark as done"))
+            .accessibilityLabel(task.isDone ? strings("Mark \(task.title) as not done") : strings("Mark \(task.title) as done"))
             if draft != nil {
                 TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
                     .textFieldStyle(.roundedBorder)
@@ -57,20 +57,21 @@ struct TaskRow: View {
                     .onAppear { isEditing = true }
             } else {
                 title
-                if isActive { Image(systemName: "target").foregroundStyle(.red) }
+                if isActive { Image(systemName: "target").foregroundStyle(.red).accessibilityHidden(true) }
                 Text("\(task.completedFocuses)").monospacedDigit().foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
                 Button {
                     draft = task.title
                 } label: {
                     Image(systemName: "pencil")
                 }
-                .accessibilityLabel(strings("Rename task"))
+                .accessibilityLabel(strings("Rename \(task.title)"))
                 Button {
                     tracker.removeTask(task.id)
                 } label: {
                     Image(systemName: "trash")
                 }
-                .accessibilityLabel(strings("Delete task"))
+                .accessibilityLabel(strings("Delete \(task.title)"))
             }
         }
         .buttonStyle(.plain)
@@ -89,6 +90,14 @@ struct TaskRow: View {
         }
         .disabled(task.isDone)
         .help(task.title)
+        .accessibilityValue(completedFocuses)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+
+    private var completedFocuses: String {
+        task.completedFocuses == 1
+            ? strings("\(task.completedFocuses) focus session")
+            : strings("\(task.completedFocuses) focus sessions")
     }
 
     private func finishRenaming() {
