@@ -6,17 +6,20 @@ public struct TimerPopover: View {
     let controller: TimerController
     let tracker: Tracker
     let settings: ConfigurationStore
+    let goal: DailyGoal
     let loginItem: LoginItem
 
     public init(
         controller: TimerController,
         tracker: Tracker,
         settings: ConfigurationStore,
+        goal: DailyGoal,
         loginItem: LoginItem
     ) {
         self.controller = controller
         self.tracker = tracker
         self.settings = settings
+        self.goal = goal
         self.loginItem = loginItem
     }
 
@@ -58,7 +61,7 @@ public struct TimerPopover: View {
             Divider()
             TaskListView(tracker: tracker)
             Divider()
-            DailyStatisticsView(sessions: tracker.data.sessions, now: controller.now)
+            DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now)
 
             TimerLengthsView(configuration: controller.timer.configuration) { configuration in
                 controller.updateConfiguration(configuration)

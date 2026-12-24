@@ -15,14 +15,18 @@ final class ScreenTests: XCTestCase {
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
+        defaults.removePersistentDomain(forName: folder.lastPathComponent)
     }
 
-    private func popover(_ tracker: Tracker) throws -> TimerPopover {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: folder.lastPathComponent))
-        return TimerPopover(
+    private lazy var defaults = UserDefaults(suiteName: folder.lastPathComponent)!
+    private lazy var goal = DailyGoal(defaults: defaults)
+
+    private func popover(_ tracker: Tracker) -> TimerPopover {
+        TimerPopover(
             controller: controller,
             tracker: tracker,
             settings: ConfigurationStore(defaults: defaults),
+            goal: goal,
             loginItem: loginItem(.off)
         )
     }
@@ -40,7 +44,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -60,6 +64,18 @@ final class ScreenTests: XCTestCase {
         pass(1500)
         let screen = try ScreenReader.read("popover after focus", popover(tracker))
         assertShows(screen, ["Short Break", "05:00", "Write report", "1 session, 25 min"])
+    }
+
+    func testPopoverShowsGoalProgressUntilAndPastTheTarget() throws {
+        let tracker = Tracker(store: store)
+        controller.onCompletion = tracker.record
+        goal.setTarget(1)
+        assertShows(try ScreenReader.read("goal not reached", popover(tracker)), ["Daily goal: 0 of 1 session"])
+        for _ in 0..<3 {
+            controller.toggle()
+            pass(controller.timer.phaseDuration)
+        }
+        assertShows(try ScreenReader.read("goal passed", popover(tracker)), ["Daily goal: 2 of 1 session"])
     }
 
     func testTaskRowsShowProgressAndRenameField() throws {
