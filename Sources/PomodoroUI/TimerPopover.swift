@@ -50,6 +50,7 @@ public struct TimerPopover: View {
             TaskListView(tracker: tracker)
             Divider()
             DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now)
+            TaskFocusView(data: tracker.data, now: controller.now)
 
             TimerLengthsView(configuration: controller.timer.configuration) { configuration in
                 controller.updateConfiguration(configuration)

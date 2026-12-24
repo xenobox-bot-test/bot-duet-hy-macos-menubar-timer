@@ -44,7 +44,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -95,6 +95,20 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover storage error", popover(tracker))
         let firstWord = try XCTUnwrap(tracker.storageError?.split(separator: " ").first)
         assertShows(screen, [String(firstWord)])
+    }
+
+    func testFocusByTaskListsEachTaskWithItsTime() throws {
+        let tracker = Tracker(store: store)
+        let report = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        let sessions = [report.id, report.id, nil, UUID()].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date, taskID: $0)
+        }
+        let data = TrackerData(tasks: [report], sessions: sessions)
+        let list = TaskFocusList(items: TaskFocus.breakdown(of: data, days: 1, endingAt: date)).frame(width: 268)
+        assertShows(try ScreenReader.read("focus by task", list), [
+            "Write report", "2 sessions, 50 min", "No task", "Deleted tasks", "1 session, 25 min"
+        ])
+        assertShows(try ScreenReader.read("focus by task empty", TaskFocusList(items: [])), ["No focus sessions yet"])
     }
 
     func testTimerLengthsShowConfiguredValues() throws {
