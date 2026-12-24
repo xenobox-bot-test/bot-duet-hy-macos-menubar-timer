@@ -36,6 +36,11 @@ public struct SessionRecord: Codable, Equatable, Sendable {
     }
 }
 
+public struct RemovedSession: Equatable, Sendable {
+    public let session: SessionRecord
+    let index: Int
+}
+
 public struct TrackerData: Codable, Equatable, Sendable {
     public var tasks: [TaskItem]
     public var activeTaskID: UUID?

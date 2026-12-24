@@ -6,6 +6,7 @@ import Observation
 public final class Tracker {
     public private(set) var data: TrackerData
     public private(set) var storageError: String?
+    public private(set) var removedSession: RemovedSession?
 
     @ObservationIgnored private let store: TrackerStore
     @ObservationIgnored private let timeZone: () -> TimeZone
@@ -75,19 +76,40 @@ public final class Tracker {
 
     public func record(_ completion: PomodoroTimer.Completion) {
         let taskID = completion.phase == .focus ? data.focusTaskID : nil
-        data.sessions.append(
-            SessionRecord(
-                phase: completion.phase,
-                duration: completion.duration,
-                endedAt: completion.endedAt,
-                taskID: taskID,
-                timeZoneIdentifier: timeZone().identifier
-            )
+        let session = SessionRecord(
+            phase: completion.phase,
+            duration: completion.duration,
+            endedAt: completion.endedAt,
+            taskID: taskID,
+            timeZoneIdentifier: timeZone().identifier
         )
-        if let index = data.tasks.firstIndex(where: { $0.id == taskID }) {
-            data.tasks[index].completedFocuses += 1
-        }
+        data.sessions.append(session)
+        addCompletedFocuses(1, for: session)
         save()
+    }
+
+    public func removeSession(at index: Int) {
+        guard data.sessions.indices.contains(index) else { return }
+        let session = data.sessions.remove(at: index)
+        removedSession = RemovedSession(session: session, index: index)
+        addCompletedFocuses(-1, for: session)
+        save()
+    }
+
+    public func restoreRemovedSession() {
+        guard let removed = removedSession else { return }
+        removedSession = nil
+        data.sessions.insert(removed.session, at: min(removed.index, data.sessions.count))
+        addCompletedFocuses(1, for: removed.session)
+        save()
+    }
+
+    private func addCompletedFocuses(_ change: Int, for session: SessionRecord) {
+        guard
+            session.phase == .focus,
+            let index = data.tasks.firstIndex(where: { $0.id == session.taskID })
+        else { return }
+        data.tasks[index].completedFocuses = max(0, data.tasks[index].completedFocuses + change)
     }
 
     private func setActiveTask(_ id: UUID?) {
