@@ -1,6 +1,6 @@
 import AppKit
+import ScreenText
 import SwiftUI
-import Vision
 import XCTest
 
 @MainActor
@@ -36,12 +36,7 @@ enum ScreenReader {
         bitmap.size = host.bounds.size
         host.cacheDisplay(in: host.bounds, to: bitmap)
 
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.recognitionLanguages = ["en-US"]
-        request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: XCTUnwrap(bitmap.cgImage)).perform([request])
-        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let lines = try TextRecognizer.lines(in: XCTUnwrap(bitmap.cgImage)).map(\.text)
         print("[screen] \(name) \(Int(host.bounds.width))x\(Int(host.bounds.height)): \(lines.joined(separator: " | "))")
         return lines.joined(separator: "\n")
     }

@@ -2,12 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swiftc Scripts/read-text.swift -o build/read-text
+swift build --product ReadText
+read_text="$(swift build --show-bin-path)/ReadText"
 
 capture() {
     screencapture -x "build/$1.png"
     echo "--- $1"
-    build/read-text "build/$1.png" | tee "build/$1.txt"
+    "$read_text" "build/$1.png" | tee "build/$1.txt"
 }
 
 press() {
