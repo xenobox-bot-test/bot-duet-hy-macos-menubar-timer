@@ -66,6 +66,19 @@ final class ScreenTests: XCTestCase {
         assertShows(screen, [String(firstWord)])
     }
 
+    func testTimerLengthsShowConfiguredValues() throws {
+        let configuration = TimerConfiguration(
+            focusDuration: 50 * 60,
+            shortBreakDuration: 7 * 60,
+            longBreakDuration: 23 * 60,
+            focusesPerLongBreak: 3
+        )
+        let form = TimerLengthsForm(configuration: configuration) { _ in }.frame(width: 268)
+        assertShows(try ScreenReader.read("timer lengths", form), [
+            "Focus: 50 min", "Short break: 7 min", "Long break: 23 min", "Long break after 3 sessions"
+        ])
+    }
+
     func testMenuBarLabelFollowsTimer() throws {
         assertShows(try ScreenReader.read("menu bar idle", MenuBarLabel(controller: controller)), ["25:00"])
         controller.toggle()
