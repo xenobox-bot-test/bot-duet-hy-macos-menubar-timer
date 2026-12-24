@@ -6,7 +6,7 @@
 "Reset" = "초기화";
 "Start" = "시작";
 "Pause" = "일시정지";
-"Skip" = "건너뛰기";
+"Skip" = "넘기기";
 "Control-Option-Command-P works from any app" = "어느 앱에서나 Control-Option-Command-P를 눌러도 돼요";
 "%lld of %lld focus sessions done" = "집중 %2$lld회 중 %1$lld회 완료";
 "Add a task" = "작업 추가";
