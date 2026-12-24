@@ -46,3 +46,10 @@
 "No focus sessions yet" = "아직 집중 기록이 없어요";
 "No task" = "작업 없음";
 "Deleted tasks" = "지운 작업";
+"Session log" = "세션 기록";
+"No sessions yet" = "아직 기록이 없어요";
+"Session deleted" = "세션을 지웠어요";
+"Undo" = "되돌리기";
+"Delete session" = "세션 지우기";
+"Deleted task" = "지운 작업";
+"%lld min" = "%lld분";

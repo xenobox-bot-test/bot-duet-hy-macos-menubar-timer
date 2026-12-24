@@ -44,7 +44,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -109,6 +109,22 @@ final class ScreenTests: XCTestCase {
             "Write report", "2 sessions, 50 min", "No task", "Deleted tasks", "1 session, 25 min"
         ])
         assertShows(try ScreenReader.read("focus by task empty", TaskFocusList(items: [])), ["No focus sessions yet"])
+    }
+
+    func testSessionLogListsSessionsAndOffersUndo() throws {
+        let tracker = Tracker(store: store)
+        tracker.addTask(titled: "Write report")
+        controller.onCompletion = tracker.record
+        for _ in 0..<2 {
+            controller.toggle()
+            pass(controller.timer.phaseDuration)
+        }
+        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        assertShows(try ScreenReader.read("session log", log), ["Focus", "Write report", "25 min", "Short Break", "5 min"])
+        tracker.removeSession(at: 0)
+        let afterRemoval = try ScreenReader.read("session log after removal", log)
+        assertShows(afterRemoval, ["Session deleted", "Undo", "Short Break"])
+        XCTAssertFalse(afterRemoval.contains("Write report"))
     }
 
     func testTimerLengthsShowConfiguredValues() throws {
