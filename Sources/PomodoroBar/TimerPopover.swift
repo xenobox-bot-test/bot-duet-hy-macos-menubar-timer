@@ -5,6 +5,7 @@ import SwiftUI
 struct TimerPopover: View {
     let controller: TimerController
     let tracker: Tracker
+    let settings: ConfigurationStore
 
     private var phase: SessionPhase { controller.timer.phase }
 
@@ -41,6 +42,11 @@ struct TimerPopover: View {
             TaskListView(tracker: tracker)
             Divider()
             DailyStatisticsView(sessions: tracker.data.sessions, now: controller.now)
+
+            TimerLengthsView(configuration: controller.timer.configuration) { configuration in
+                controller.updateConfiguration(configuration)
+                settings.save(configuration)
+            }
 
             if let storageError = tracker.storageError {
                 Text(storageError)

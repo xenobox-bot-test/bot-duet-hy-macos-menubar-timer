@@ -25,7 +25,7 @@ public final class TimerController {
     }
 
     public var progress: Double {
-        1 - timer.remaining(at: now) / timer.configuration.duration(of: timer.phase)
+        1 - timer.remaining(at: now) / timer.phaseDuration
     }
 
     public func refresh() {
@@ -45,6 +45,10 @@ public final class TimerController {
     public func skip() {
         now = currentDate()
         record(timer.skip(at: now))
+    }
+
+    public func updateConfiguration(_ configuration: TimerConfiguration) {
+        timer.updateConfiguration(configuration)
     }
 
     public func resetPhase() {
