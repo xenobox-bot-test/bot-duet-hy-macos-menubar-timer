@@ -5,9 +5,18 @@ public struct DailyStatistics: Equatable, Sendable {
     public let focusCount: Int
     public let focusTime: TimeInterval
 
-    public init(sessions: [SessionRecord], day: Date, calendar: Calendar = .current) {
-        let focuses = sessions.filter {
-            $0.phase == .focus && calendar.isDate($0.endedAt, inSameDayAs: day)
+    public init(sessions: [SessionRecord], day: Date, calendar: Calendar = .autoupdatingCurrent) {
+        let wanted = calendar.dateComponents([.era, .year, .month, .day], from: day)
+        let focuses = sessions.filter { session in
+            guard
+                session.phase == .focus,
+                abs(session.endedAt.timeIntervalSince(day)) < 3 * 24 * 3600
+            else { return false }
+            var local = calendar
+            if let zone = session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) {
+                local.timeZone = zone
+            }
+            return local.dateComponents([.era, .year, .month, .day], from: session.endedAt) == wanted
         }
         self.day = calendar.startOfDay(for: day)
         self.focusCount = focuses.count
@@ -22,7 +31,7 @@ public struct DailyStatistics: Equatable, Sendable {
         _ count: Int,
         endingAt day: Date,
         sessions: [SessionRecord],
-        calendar: Calendar = .current
+        calendar: Calendar = .autoupdatingCurrent
     ) -> [DailyStatistics] {
         let today = calendar.startOfDay(for: day)
         return (0..<max(0, count)).reversed().compactMap { offset in

@@ -37,6 +37,41 @@ final class DailyStatisticsTests: XCTestCase {
         XCTAssertEqual(two.summary, "2 sessions, 50 min")
     }
 
+    func testSessionsStayOnTheDayTheyEndedAfterTravel() {
+        let sessions = [
+            SessionRecord(
+                phase: .focus,
+                duration: 1500,
+                endedAt: date(25, 9),
+                timeZoneIdentifier: "Asia/Seoul"
+            )
+        ]
+        var newYork = calendar
+        newYork.timeZone = TimeZone(identifier: "America/New_York")!
+        let landed = newYork.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 12))!
+        let days = DailyStatistics.recentDays(2, endingAt: landed, sessions: sessions, calendar: newYork)
+        XCTAssertEqual(days.map(\.focusCount), [0, 1])
+    }
+
+    func testSessionsWithoutATimeZoneUseTheCurrentOne() {
+        let session = SessionRecord(phase: .focus, duration: 1500, endedAt: date(25, 0))
+        XCTAssertEqual(DailyStatistics(sessions: [session], day: date(25, 12), calendar: calendar).focusCount, 1)
+        XCTAssertEqual(DailyStatistics(sessions: [session], day: date(24, 12), calendar: calendar).focusCount, 0)
+    }
+
+    func testDayWithClockChangeKeepsMidnightBoundaries() {
+        var newYork = calendar
+        newYork.timeZone = TimeZone(identifier: "America/New_York")!
+        func local(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
+            newYork.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!
+        }
+        let sessions = [local(1, 0, 1), local(1, 23, 59), local(2, 0, 0)].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: $0)
+        }
+        let days = DailyStatistics.recentDays(3, endingAt: local(2, 9, 0), sessions: sessions, calendar: newYork)
+        XCTAssertEqual(days.map(\.focusCount), [0, 2, 1])
+    }
+
     func testRecentDaysAreOldestFirstAndIncludeEmptyDays() {
         let sessions = [
             SessionRecord(phase: .focus, duration: 1500, endedAt: date(23, 10)),
