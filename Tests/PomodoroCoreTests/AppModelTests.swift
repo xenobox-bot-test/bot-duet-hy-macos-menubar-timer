@@ -11,15 +11,25 @@ final class AppModelTests: XCTestCase {
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
+        defaults.removePersistentDomain(forName: suite)
     }
 
-    private func launch() -> AppModel {
+    private lazy var suite = folder.lastPathComponent
+    private lazy var defaults = UserDefaults(suiteName: suite)!
+    private lazy var timerState = TimerStateStore(defaults: defaults)
+
+    private func launch(_ configuration: TimerConfiguration = .standard) -> AppModel {
         AppModel(
-            controller: TimerController(timeSource: TimeSource(
-                date: { [unowned self] in self.date },
-                uptime: { [unowned self] in self.date.timeIntervalSinceReferenceDate }
-            )),
+            controller: TimerController(
+                configuration: configuration,
+                savedTimer: timerState.load(),
+                timeSource: TimeSource(
+                    date: { [unowned self] in self.date },
+                    uptime: { [unowned self] in self.date.timeIntervalSinceReferenceDate }
+                )
+            ),
             tracker: Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json"))),
+            saveTimer: timerState.save,
             postAlert: { [unowned self] in self.alerts.append($0) },
             setKeepAwake: { [unowned self] in self.keepAwake.append($0) }
         )
@@ -61,6 +71,89 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(relaunched.tracker.data, model.tracker.data)
         XCTAssertEqual(relaunched.tracker.data.sessions.count, 1)
         XCTAssertEqual(relaunched.tracker.activeTask?.completedFocuses, 1)
+    }
+
+    func testRunningSessionContinuesAfterRelaunch() {
+        launch().controller.toggle()
+        date += 600
+        let model = launch()
+        XCTAssertTrue(model.controller.timer.isRunning)
+        XCTAssertEqual(model.controller.remainingText, "15:00")
+        XCTAssertEqual(keepAwake, [true, true])
+        XCTAssertTrue(alerts.isEmpty)
+        date += 900
+        model.controller.refresh()
+        XCTAssertEqual(model.tracker.data.sessions.map(\.endedAt), [date])
+    }
+
+    func testSessionThatEndedWhileClosedIsLoggedOnceAtItsRealEnd() {
+        let first = launch()
+        first.tracker.addTask(titled: "Write report")
+        first.controller.toggle()
+        let end = date + 1500
+        date += 8 * 3600
+        let model = launch()
+        XCTAssertEqual(model.tracker.data.sessions.map(\.endedAt), [end])
+        XCTAssertEqual(model.tracker.activeTask?.completedFocuses, 1)
+        XCTAssertEqual(alerts, [SessionAlert(completed: .focus, next: .shortBreak)])
+        XCTAssertEqual(model.controller.timer.phase, .shortBreak)
+        XCTAssertEqual(keepAwake.last, false)
+        XCTAssertEqual(launch().tracker.data.sessions.count, 1)
+        XCTAssertEqual(alerts.count, 1)
+    }
+
+    func testPausedSessionStaysPausedAfterRelaunch() {
+        let first = launch()
+        first.controller.toggle()
+        date += 600
+        first.controller.toggle()
+        date += 8 * 3600
+        let model = launch()
+        XCTAssertFalse(model.controller.timer.isRunning)
+        XCTAssertEqual(model.controller.remainingText, "15:00")
+        model.controller.toggle()
+        date += 60
+        model.controller.refresh()
+        XCTAssertEqual(model.controller.remainingText, "14:00")
+    }
+
+    func testPhaseAndCycleSurviveRelaunch() {
+        let first = launch()
+        for _ in 0..<6 { finishPhase(first) }
+        finishPhase(first)
+        let model = launch()
+        XCTAssertEqual(model.controller.timer, first.controller.timer)
+        XCTAssertEqual(model.controller.timer.phase, .longBreak)
+    }
+
+    func testChangedLengthsApplyAfterTheRestoredSession() {
+        launch().controller.toggle()
+        date += 60
+        let shorter = TimerConfiguration(
+            focusDuration: 600,
+            shortBreakDuration: 120,
+            longBreakDuration: 900,
+            focusesPerLongBreak: 4
+        )
+        let model = launch(shorter)
+        XCTAssertEqual(model.controller.remainingText, "24:00")
+        model.controller.skip()
+        XCTAssertEqual(model.controller.remainingText, "02:00")
+    }
+
+    func testUnreadableStateStartsFresh() {
+        defaults.set(Data("not json".utf8), forKey: TimerStateStore.key)
+        XCTAssertEqual(launch().controller.timer, PomodoroTimer())
+    }
+
+    func testClockMovedBackWhileClosedNeverExceedsTheSessionLength() {
+        launch().controller.toggle()
+        date -= 7200
+        let model = launch()
+        XCTAssertEqual(model.controller.remainingText, "25:00")
+        date += 60
+        model.controller.refresh()
+        XCTAssertEqual(model.controller.remainingText, "24:00")
     }
 
     func testStaysAwakeOnlyWhileRunning() {

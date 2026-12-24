@@ -21,9 +21,11 @@ struct PomodoroBarApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = ConfigurationStore(defaults: .standard)
+    private let timerState = TimerStateStore(defaults: .standard)
     lazy var model = AppModel(
-        controller: TimerController(configuration: settings.load()),
+        controller: TimerController(configuration: settings.load(), savedTimer: timerState.load()),
         tracker: Tracker(store: .applicationSupport()),
+        saveTimer: timerState.save,
         postAlert: notifier.post,
         setKeepAwake: napGuard.setActive
     )
