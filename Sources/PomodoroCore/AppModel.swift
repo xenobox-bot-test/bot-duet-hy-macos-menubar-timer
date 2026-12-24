@@ -1,0 +1,26 @@
+import Foundation
+
+@MainActor
+public final class AppModel {
+    public let controller: TimerController
+    public let tracker: Tracker
+
+    public init(
+        controller: TimerController,
+        tracker: Tracker,
+        postAlert: @escaping (SessionAlert) -> Void,
+        setKeepAwake: @escaping (Bool) -> Void
+    ) {
+        self.controller = controller
+        self.tracker = tracker
+        controller.onRunningChange = setKeepAwake
+        controller.onCompletion = { [unowned controller] completion in
+            tracker.record(completion)
+            postAlert(SessionAlert(
+                completed: completion.phase,
+                next: controller.timer.phase,
+                taskTitle: tracker.activeTask?.title
+            ))
+        }
+    }
+}

@@ -7,21 +7,30 @@ struct TimerLengthsView: View {
 
     var body: some View {
         DisclosureGroup("Timer lengths") {
-            VStack(spacing: 6) {
-                minutes("Focus", configuration.focusDuration, 1...180) { apply(focus: $0) }
-                minutes("Short break", configuration.shortBreakDuration, 1...60) { apply(shortBreak: $0) }
-                minutes("Long break", configuration.longBreakDuration, 1...120) { apply(longBreak: $0) }
-                Stepper(
-                    "Long break after \(configuration.focusesPerLongBreak) sessions",
-                    value: Binding(
-                        get: { configuration.focusesPerLongBreak },
-                        set: { apply(focusesPerLongBreak: $0) }
-                    ),
-                    in: 1...12
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.top, 6)
+            TimerLengthsForm(configuration: configuration, onChange: onChange)
+                .padding(.top, 6)
+        }
+    }
+}
+
+struct TimerLengthsForm: View {
+    let configuration: TimerConfiguration
+    let onChange: (TimerConfiguration) -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            minutes("Focus", configuration.focusDuration, 1...180) { apply(focus: $0) }
+            minutes("Short break", configuration.shortBreakDuration, 1...60) { apply(shortBreak: $0) }
+            minutes("Long break", configuration.longBreakDuration, 1...120) { apply(longBreak: $0) }
+            Stepper(
+                "Long break after \(configuration.focusesPerLongBreak) sessions",
+                value: Binding(
+                    get: { configuration.focusesPerLongBreak },
+                    set: { apply(focusesPerLongBreak: $0) }
+                ),
+                in: 1...12
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
