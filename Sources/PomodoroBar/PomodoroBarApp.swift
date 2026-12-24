@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let ticker = Ticker()
     private let notifier = SessionNotifier()
     private var toggleHotKey: GlobalHotKey?
+    private var wakeObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
@@ -36,6 +37,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         notifier.requestAuthorization()
         ticker.start(action: controller.refresh)
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.controller.refresh() }
+        }
     }
 
     private func sessionEnded(_ completion: PomodoroTimer.Completion) {

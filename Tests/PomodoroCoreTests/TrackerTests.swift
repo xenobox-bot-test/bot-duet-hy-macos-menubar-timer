@@ -93,7 +93,10 @@ final class TrackerTests: XCTestCase {
     func testControllerCompletionReachesTracker() {
         var date = endedAt
         let tracker = Tracker(store: makeStore())
-        let controller = TimerController(currentDate: { date })
+        let controller = TimerController(timeSource: TimeSource(
+            date: { date },
+            uptime: { date.timeIntervalSinceReferenceDate }
+        ))
         controller.onCompletion = tracker.record
         controller.toggle()
         date += 1500

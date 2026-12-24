@@ -15,7 +15,10 @@ final class TimerControllerTests: XCTestCase {
                 longBreakDuration: 60,
                 focusesPerLongBreak: 2
             ),
-            currentDate: { clock.date }
+            timeSource: TimeSource(
+                date: { clock.date },
+                uptime: { clock.date.timeIntervalSinceReferenceDate }
+            )
         )
     }
 
