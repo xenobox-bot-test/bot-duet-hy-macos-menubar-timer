@@ -8,9 +8,11 @@ public final class Tracker {
     public private(set) var storageError: String?
 
     @ObservationIgnored private let store: TrackerStore
+    @ObservationIgnored private let timeZone: () -> TimeZone
 
-    public init(store: TrackerStore) {
+    public init(store: TrackerStore, timeZone: @escaping () -> TimeZone = { .autoupdatingCurrent }) {
         self.store = store
+        self.timeZone = timeZone
         do {
             data = try store.load()
         } catch {
@@ -78,7 +80,8 @@ public final class Tracker {
                 phase: completion.phase,
                 duration: completion.duration,
                 endedAt: completion.endedAt,
-                taskID: taskID
+                taskID: taskID,
+                timeZoneIdentifier: timeZone().identifier
             )
         )
         if let index = data.tasks.firstIndex(where: { $0.id == taskID }) {

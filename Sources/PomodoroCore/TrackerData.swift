@@ -19,12 +19,20 @@ public struct SessionRecord: Codable, Equatable, Sendable {
     public let duration: TimeInterval
     public let endedAt: Date
     public let taskID: UUID?
+    public let timeZoneIdentifier: String?
 
-    public init(phase: SessionPhase, duration: TimeInterval, endedAt: Date, taskID: UUID? = nil) {
+    public init(
+        phase: SessionPhase,
+        duration: TimeInterval,
+        endedAt: Date,
+        taskID: UUID? = nil,
+        timeZoneIdentifier: String? = nil
+    ) {
         self.phase = phase
         self.duration = duration
         self.endedAt = endedAt
         self.taskID = taskID
+        self.timeZoneIdentifier = timeZoneIdentifier
     }
 }
 

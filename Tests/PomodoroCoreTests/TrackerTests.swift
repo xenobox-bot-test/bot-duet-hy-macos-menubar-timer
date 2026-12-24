@@ -39,6 +39,19 @@ final class TrackerTests: XCTestCase {
         XCTAssertNotEqual(tracker.data.sessions.first?.taskID, first.id)
     }
 
+    func testSessionRemembersTheTimeZoneItEndedIn() {
+        let store = makeStore()
+        var zone = TimeZone(identifier: "Asia/Seoul")!
+        let tracker = Tracker(store: store, timeZone: { zone })
+        tracker.record(focus())
+        zone = TimeZone(identifier: "America/New_York")!
+        tracker.record(focus())
+        XCTAssertEqual(
+            Tracker(store: store).data.sessions.map(\.timeZoneIdentifier),
+            ["Asia/Seoul", "America/New_York"]
+        )
+    }
+
     func testBreakIsNotCreditedToTask() {
         let tracker = Tracker(store: makeStore())
         tracker.addTask(titled: "First")
@@ -135,6 +148,13 @@ final class TrackerTests: XCTestCase {
         controller.toggle()
         date += 1500
         controller.refresh()
-        XCTAssertEqual(tracker.data.sessions, [SessionRecord(phase: .focus, duration: 1500, endedAt: date)])
+        XCTAssertEqual(tracker.data.sessions, [
+            SessionRecord(
+                phase: .focus,
+                duration: 1500,
+                endedAt: date,
+                timeZoneIdentifier: TimeZone.autoupdatingCurrent.identifier
+            )
+        ])
     }
 }
