@@ -9,15 +9,17 @@ public final class TimerController {
     public private(set) var lastCompletion: PomodoroTimer.Completion?
 
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
-    @ObservationIgnored private let currentDate: () -> Date
+    @ObservationIgnored private let timeSource: TimeSource
+    @ObservationIgnored private var lastUptime: TimeInterval
 
     public init(
         configuration: TimerConfiguration = .standard,
-        currentDate: @escaping () -> Date = { Date() }
+        timeSource: TimeSource = .system()
     ) {
         self.timer = PomodoroTimer(configuration: configuration)
-        self.currentDate = currentDate
-        self.now = currentDate()
+        self.timeSource = timeSource
+        self.now = timeSource.date()
+        self.lastUptime = timeSource.uptime()
     }
 
     public var remainingText: String {
@@ -29,12 +31,12 @@ public final class TimerController {
     }
 
     public func refresh() {
-        now = currentDate()
+        synchronize()
         record(timer.tick(at: now))
     }
 
     public func toggle() {
-        now = currentDate()
+        synchronize()
         if timer.isRunning {
             record(timer.pause(at: now))
         } else {
@@ -43,7 +45,7 @@ public final class TimerController {
     }
 
     public func skip() {
-        now = currentDate()
+        synchronize()
         record(timer.skip(at: now))
     }
 
@@ -52,13 +54,22 @@ public final class TimerController {
     }
 
     public func resetPhase() {
-        now = currentDate()
+        synchronize()
         timer.resetPhase()
     }
 
     public func resetCycle() {
-        now = currentDate()
+        synchronize()
         timer.resetCycle()
+    }
+
+    private func synchronize() {
+        let date = timeSource.date()
+        let uptime = timeSource.uptime()
+        let clockChange = date.timeIntervalSince(now) - (uptime - lastUptime)
+        if abs(clockChange) >= 1 { timer.shiftEnd(by: clockChange) }
+        now = date
+        lastUptime = uptime
     }
 
     private func record(_ completion: PomodoroTimer.Completion?) {

@@ -83,6 +83,11 @@ public struct PomodoroTimer: Equatable, Sendable {
         return nil
     }
 
+    public mutating func shiftEnd(by offset: TimeInterval) {
+        guard case .running(let endsAt) = status else { return }
+        status = .running(endsAt: endsAt.addingTimeInterval(offset))
+    }
+
     public mutating func resetPhase() {
         stop()
     }
