@@ -14,6 +14,7 @@ struct PomodoroBarApp: App {
                 controller: delegate.model.controller,
                 tracker: delegate.model.tracker,
                 settings: delegate.settings,
+                goal: delegate.goal,
                 loginItem: delegate.loginItem
             )
         } label: {
@@ -26,6 +27,7 @@ struct PomodoroBarApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = ConfigurationStore(defaults: .standard)
+    let goal = DailyGoal(defaults: .standard)
     let loginItem = LoginItem(service: .mainApp())
     private let timerState = TimerStateStore(defaults: .standard)
     lazy var model = AppModel(

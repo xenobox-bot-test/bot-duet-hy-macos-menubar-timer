@@ -4,6 +4,7 @@ import SwiftUI
 
 struct DailyStatisticsView: View {
     let sessions: [SessionRecord]
+    let goal: DailyGoal
     let now: Date
 
     private var today: DailyStatistics {
@@ -18,6 +19,7 @@ struct DailyStatisticsView: View {
                 Text(today.summary)
                     .foregroundStyle(.secondary)
             }
+            DailyGoalView(goal: goal, today: today)
             Chart(DailyStatistics.recentDays(7, endingAt: now, sessions: sessions), id: \.day) { item in
                 BarMark(
                     x: .value("Day", item.day, unit: .day),
