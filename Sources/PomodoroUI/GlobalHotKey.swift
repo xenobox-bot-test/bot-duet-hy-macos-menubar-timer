@@ -1,12 +1,13 @@
 import Carbon.HIToolbox
 
 @MainActor
-final class GlobalHotKey {
+public final class GlobalHotKey {
     private let action: @MainActor () -> Void
     private var hotKey: EventHotKeyRef?
+    public private(set) var isRegistered = false
     private var handler: EventHandlerRef?
 
-    init(keyCode: Int, modifiers: Int, action: @escaping @MainActor () -> Void) {
+    public init(keyCode: Int, modifiers: Int, action: @escaping @MainActor () -> Void) {
         self.action = action
         var eventType = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),
@@ -25,13 +26,18 @@ final class GlobalHotKey {
             Unmanaged.passUnretained(self).toOpaque(),
             &handler
         )
-        RegisterEventHotKey(
+        isRegistered = RegisterEventHotKey(
             UInt32(keyCode),
             UInt32(modifiers),
             EventHotKeyID(signature: OSType(0x504F_4D4F), id: 1),
             GetApplicationEventTarget(),
             0,
             &hotKey
-        )
+        ) == noErr
+    }
+
+    deinit {
+        if let hotKey { UnregisterEventHotKey(hotKey) }
+        if let handler { RemoveEventHandler(handler) }
     }
 }
