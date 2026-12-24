@@ -57,6 +57,16 @@ final class ScreenTests: XCTestCase {
         assertShows(screen, ["Short Break", "05:00", "Write report", "1 session, 25 min"])
     }
 
+    func testTaskRowsShowProgressAndRenameField() throws {
+        let tracker = Tracker(store: store)
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        let row = TaskRow(task: task, isActive: true, tracker: tracker).frame(width: 268)
+        assertShows(try ScreenReader.read("task row", row), ["Write report"])
+        let renaming = TaskRow(task: task, isActive: true, tracker: tracker, draft: "Send report")
+            .frame(width: 268)
+        assertShows(try ScreenReader.read("task row renaming", renaming), ["Send report"])
+    }
+
     func testPopoverShowsStorageError() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("not json".utf8).write(to: store.fileURL)

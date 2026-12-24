@@ -73,6 +73,45 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(relaunched.tracker.activeTask?.completedFocuses, 1)
     }
 
+    func testTaskFinishedDuringItsFocusStillGetsTheSession() throws {
+        let model = launch()
+        let task = try XCTUnwrap(model.tracker.addTask(titled: "Write report"))
+        model.controller.toggle()
+        date += 1400
+        model.tracker.toggleDone(task.id)
+        date += 100
+        let relaunched = launch()
+        XCTAssertEqual(relaunched.tracker.data.tasks.map(\.completedFocuses), [1])
+        XCTAssertEqual(relaunched.tracker.data.sessions.map(\.taskID), [task.id])
+    }
+
+    func testFocusStartedAfterFinishingATaskIsNotCreditedToIt() throws {
+        let model = launch()
+        let task = try XCTUnwrap(model.tracker.addTask(titled: "Write report"))
+        model.tracker.toggleDone(task.id)
+        finishPhase(model)
+        XCTAssertEqual(model.tracker.data.tasks.map(\.completedFocuses), [0])
+        XCTAssertEqual(model.tracker.data.sessions.map(\.taskID), [nil])
+    }
+
+    func testSwitchingOrDeletingTheTaskDuringFocusMovesTheCredit() throws {
+        let model = launch()
+        let first = try XCTUnwrap(model.tracker.addTask(titled: "First"))
+        let second = try XCTUnwrap(model.tracker.addTask(titled: "Second"))
+        model.controller.toggle()
+        model.tracker.selectTask(second.id)
+        date += 1500
+        model.controller.refresh()
+        XCTAssertEqual(model.tracker.data.tasks.map(\.completedFocuses), [0, 1])
+        finishPhase(model)
+        model.controller.toggle()
+        model.tracker.removeTask(second.id)
+        date += 1500
+        model.controller.refresh()
+        XCTAssertEqual(model.tracker.data.tasks, [first])
+        XCTAssertEqual(model.tracker.data.sessions.last?.taskID, nil)
+    }
+
     func testRunningSessionContinuesAfterRelaunch() {
         launch().controller.toggle()
         date += 600

@@ -31,6 +31,7 @@ public struct SessionRecord: Codable, Equatable, Sendable {
 public struct TrackerData: Codable, Equatable, Sendable {
     public var tasks: [TaskItem]
     public var activeTaskID: UUID?
+    public var focusTaskID: UUID?
     public var sessions: [SessionRecord]
 
     public init(tasks: [TaskItem] = [], activeTaskID: UUID? = nil, sessions: [SessionRecord] = []) {

@@ -24,10 +24,19 @@ struct TaskListView: View {
     }
 }
 
-private struct TaskRow: View {
+struct TaskRow: View {
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
+    @State private var draft: String?
+    @FocusState private var isEditing: Bool
+
+    init(task: TaskItem, isActive: Bool, tracker: Tracker, draft: String? = nil) {
+        self.task = task
+        self.isActive = isActive
+        self.tracker = tracker
+        _draft = State(initialValue: draft)
+    }
 
     var body: some View {
         HStack {
@@ -37,26 +46,51 @@ private struct TaskRow: View {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
             }
             .accessibilityLabel(task.isDone ? "Mark as not done" : "Mark as done")
-            Button {
-                tracker.selectTask(task.id)
-            } label: {
-                Text(task.title)
-                    .strikethrough(task.isDone)
-                    .fontWeight(isActive ? .semibold : .regular)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+            if draft != nil {
+                TextField("Task name", text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
+                    .textFieldStyle(.roundedBorder)
+                    .focused($isEditing)
+                    .onSubmit(finishRenaming)
+                    .onExitCommand { draft = nil }
+                    .onAppear { isEditing = true }
+            } else {
+                title
+                if isActive { Image(systemName: "target").foregroundStyle(.red) }
+                Text("\(task.completedFocuses)").monospacedDigit().foregroundStyle(.secondary)
+                Button {
+                    draft = task.title
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .accessibilityLabel("Rename task")
+                Button {
+                    tracker.removeTask(task.id)
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .accessibilityLabel("Delete task")
             }
-            .disabled(task.isDone)
-            if isActive { Image(systemName: "target").foregroundStyle(.red) }
-            Text("\(task.completedFocuses)").monospacedDigit().foregroundStyle(.secondary)
-            Button {
-                tracker.removeTask(task.id)
-            } label: {
-                Image(systemName: "trash")
-            }
-            .accessibilityLabel("Delete task")
         }
         .buttonStyle(.plain)
+    }
+
+    private var title: some View {
+        Button {
+            tracker.selectTask(task.id)
+        } label: {
+            Text(task.title)
+                .strikethrough(task.isDone)
+                .fontWeight(isActive ? .semibold : .regular)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .disabled(task.isDone)
+        .help(task.title)
+    }
+
+    private func finishRenaming() {
+        if let draft { tracker.renameTask(task.id, to: draft) }
+        draft = nil
     }
 }
