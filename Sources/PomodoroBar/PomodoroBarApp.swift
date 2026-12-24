@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import PomodoroCore
+import PomodoroUI
 import SwiftUI
 
 @main
@@ -53,16 +54,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             next: controller.timer.phase,
             taskTitle: tracker.activeTask?.title
         ))
-    }
-}
-
-private struct MenuBarLabel: View {
-    let controller: TimerController
-
-    var body: some View {
-        HStack {
-            Image(systemName: controller.timer.phase.symbolName)
-            Text(controller.remainingText).monospacedDigit()
-        }
     }
 }

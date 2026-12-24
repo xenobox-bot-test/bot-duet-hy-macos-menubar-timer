@@ -2,14 +2,20 @@ import AppKit
 import PomodoroCore
 import SwiftUI
 
-struct TimerPopover: View {
+public struct TimerPopover: View {
     let controller: TimerController
     let tracker: Tracker
     let settings: ConfigurationStore
 
+    public init(controller: TimerController, tracker: Tracker, settings: ConfigurationStore) {
+        self.controller = controller
+        self.tracker = tracker
+        self.settings = settings
+    }
+
     private var phase: SessionPhase { controller.timer.phase }
 
-    var body: some View {
+    public var body: some View {
         VStack(spacing: 16) {
             Label(phase.title, systemImage: phase.symbolName)
                 .font(.headline)

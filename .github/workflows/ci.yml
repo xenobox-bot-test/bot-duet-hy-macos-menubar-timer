@@ -24,14 +24,10 @@ jobs:
       - name: Package app
         run: Scripts/package-app.sh
       - name: Launch app
-        run: |
-          build/PomodoroBar.app/Contents/MacOS/PomodoroBar &
-          pid=$!
-          sleep 3
-          screencapture -x build/screen.png || echo "screencapture failed"
-          kill "$pid"
+        run: Scripts/check-launched-app.sh
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: PomodoroBar-screen
-          path: build/screen.png
+          path: build/*.png
           if-no-files-found: warn

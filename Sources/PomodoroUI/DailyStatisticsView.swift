@@ -15,7 +15,7 @@ struct DailyStatisticsView: View {
             HStack {
                 Text("Today").font(.headline)
                 Spacer()
-                Text("\(today.focusCount) sessions, \(Int(today.focusTime / 60)) min")
+                Text(today.summary)
                     .foregroundStyle(.secondary)
             }
             Chart(DailyStatistics.recentDays(7, endingAt: now, sessions: sessions), id: \.day) { item in
