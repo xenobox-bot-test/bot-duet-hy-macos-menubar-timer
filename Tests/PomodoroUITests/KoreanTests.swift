@@ -24,7 +24,7 @@ final class KoreanTests: XCTestCase {
         for case let file as URL in files where file.pathExtension == "swift" {
             let code = try String(contentsOf: file, encoding: .utf8)
             for match in code.matches(of: #/strings\("([^"]*)"\)/#) {
-                keys.insert(match.1.replacing(#/\\\([^()]*\)/#, with: "%"))
+                keys.insert(String(match.1).replacing(#/\\\([^()]*\)/#, with: "%"))
             }
         }
         return keys
