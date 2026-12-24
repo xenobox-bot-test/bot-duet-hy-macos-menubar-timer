@@ -10,7 +10,12 @@ struct PomodoroBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            TimerPopover(controller: delegate.model.controller, tracker: delegate.model.tracker, settings: delegate.settings)
+            TimerPopover(
+                controller: delegate.model.controller,
+                tracker: delegate.model.tracker,
+                settings: delegate.settings,
+                loginItem: delegate.loginItem
+            )
         } label: {
             MenuBarLabel(controller: delegate.model.controller)
         }
@@ -21,6 +26,7 @@ struct PomodoroBarApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = ConfigurationStore(defaults: .standard)
+    let loginItem = LoginItem(service: .mainApp())
     private let timerState = TimerStateStore(defaults: .standard)
     lazy var model = AppModel(
         controller: TimerController(configuration: settings.load(), savedTimer: timerState.load()),

@@ -27,6 +27,9 @@ jobs:
       - name: Launch app
         if: ${{ !cancelled() }}
         run: Scripts/check-launched-app.sh
+      - name: Check login item
+        if: ${{ !cancelled() }}
+        run: Scripts/check-login-item.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
