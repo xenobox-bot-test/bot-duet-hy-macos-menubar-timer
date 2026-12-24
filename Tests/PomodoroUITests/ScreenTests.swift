@@ -101,13 +101,24 @@ final class ScreenTests: XCTestCase {
         assertShows(try ScreenReader.read("task row renaming", renaming), ["Send report"])
     }
 
-    func testPopoverShowsStorageError() throws {
+    func testPopoverTellsWhenTheSavedFileWasUnreadable() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("not json".utf8).write(to: store.fileURL)
         let tracker = Tracker(store: store)
-        let screen = try ScreenReader.read("popover storage error", popover(tracker))
-        let firstWord = try XCTUnwrap(tracker.storageError?.split(separator: " ").first)
-        assertShows(screen, [String(firstWord)])
+        assertShows(try ScreenReader.read("popover unreadable file", popover(tracker)), [
+            "could not be read", "Show in Finder", "Dismiss"
+        ])
+        tracker.dismissUnreadableFileNotice()
+        let screen = try ScreenReader.read("popover notice dismissed", popover(tracker))
+        XCTAssertFalse(screen.contains("Show in Finder"))
+    }
+
+    func testPopoverTellsWhenRecordsAreNotSaved() throws {
+        XCTAssertTrue(FileManager.default.createFile(atPath: folder.path, contents: nil))
+        let tracker = Tracker(store: store)
+        tracker.addTask(titled: "Write report")
+        XCTAssertNotNil(tracker.storageError)
+        assertShows(try ScreenReader.read("popover not saved", popover(tracker)), ["Records are not saved yet"])
     }
 
     func testFocusByTaskListsEachTaskWithItsTime() throws {

@@ -28,4 +28,9 @@ public final class AppModel {
         if controller.timer.isRunning { setKeepAwake(true) }
         controller.refresh()
     }
+
+    public func tick() {
+        controller.refresh()
+        tracker.retryFailedSave(at: controller.now)
+    }
 }

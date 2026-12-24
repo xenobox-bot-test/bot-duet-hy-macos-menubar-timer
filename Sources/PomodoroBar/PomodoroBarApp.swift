@@ -51,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             action: model.controller.toggle
         )
         notifier.requestAuthorization()
-        ticker.start(action: model.controller.refresh)
+        ticker.start(action: model.tick)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
@@ -59,5 +59,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.model.controller.refresh() }
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        model.tracker.saveBeforeQuitting()
     }
 }

@@ -28,10 +28,12 @@ public struct TrackerStore: Sendable {
         try JSONEncoder().encode(data).write(to: fileURL, options: .atomic)
     }
 
-    public func setAsideUnreadableFile() throws {
+    public func setAsideUnreadableFile() throws -> URL? {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return nil }
         let backup = fileURL.deletingPathExtension()
             .appendingPathExtension("unreadable-\(UUID().uuidString)")
             .appendingPathExtension("json")
         try FileManager.default.moveItem(at: fileURL, to: backup)
+        return backup
     }
 }

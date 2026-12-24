@@ -77,10 +77,8 @@ public struct TimerPopover: View {
 
             LoginItemToggle(loginItem: loginItem)
 
-            if let storageError = tracker.storageError {
-                Text(storageError)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+            if tracker.storageError != nil || tracker.unreadableFileCopy != nil {
+                StorageNotice(tracker: tracker)
             }
 
             Divider()

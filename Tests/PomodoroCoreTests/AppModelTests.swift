@@ -55,6 +55,17 @@ final class AppModelTests: XCTestCase {
         ])
     }
 
+    func testTickSavesRecordsThatCouldNotBeSavedEarlier() {
+        XCTAssertTrue(FileManager.default.createFile(atPath: folder.path, contents: nil))
+        let model = launch()
+        model.tracker.addTask(titled: "Write report")
+        XCTAssertNotNil(model.tracker.storageError)
+        XCTAssertNoThrow(try FileManager.default.removeItem(at: folder))
+        model.tick()
+        XCTAssertNil(model.tracker.storageError)
+        XCTAssertEqual(launch().tracker.data, model.tracker.data)
+    }
+
     func testSkippingDoesNotAlertOrLog() {
         let model = launch()
         model.controller.toggle()
