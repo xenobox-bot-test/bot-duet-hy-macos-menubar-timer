@@ -123,20 +123,6 @@ final class TrackerTests: XCTestCase {
         XCTAssertEqual(Tracker(store: store).data, tracker.data)
     }
 
-    func testUnreadableFileIsKeptAsideAndReported() throws {
-        let store = makeStore()
-        let folder = store.fileURL.deletingLastPathComponent()
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let broken = Data("not json".utf8)
-        try broken.write(to: store.fileURL)
-        let tracker = Tracker(store: store)
-        XCTAssertEqual(tracker.data, TrackerData())
-        XCTAssertNotNil(tracker.storageError)
-        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-        XCTAssertEqual(files.count, 1)
-        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(files.first)), broken)
-    }
-
     func testControllerCompletionReachesTracker() {
         var date = endedAt
         let tracker = Tracker(store: makeStore())

@@ -6,8 +6,11 @@ import Observation
 public final class Tracker {
     public private(set) var data: TrackerData
     public private(set) var storageError: String?
+    public private(set) var unreadableFileCopy: URL?
     public private(set) var removedSession: RemovedSession?
 
+    @ObservationIgnored private var unreadableFileInPlace = false
+    @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private let store: TrackerStore
     @ObservationIgnored private let timeZone: () -> TimeZone
 
@@ -18,8 +21,8 @@ public final class Tracker {
             data = try store.load()
         } catch {
             data = TrackerData()
-            storageError = error.localizedDescription
-            try? store.setAsideUnreadableFile()
+            unreadableFileInPlace = true
+            attempt(setAsideUnreadableFile)
         }
     }
 
@@ -104,6 +107,20 @@ public final class Tracker {
         save()
     }
 
+    public func dismissUnreadableFileNotice() {
+        unreadableFileCopy = nil
+    }
+
+    public func retryFailedSave(at now: Date) {
+        guard storageError != nil, abs(now.timeIntervalSince(lastRetry)) >= 30 else { return }
+        lastRetry = now
+        save()
+    }
+
+    public func saveBeforeQuitting() {
+        if storageError != nil { save() }
+    }
+
     private func addCompletedFocuses(_ change: Int, for session: SessionRecord) {
         guard
             session.phase == .focus,
@@ -123,8 +140,21 @@ public final class Tracker {
     }
 
     private func save() {
-        do {
+        attempt {
+            try setAsideUnreadableFile()
             try store.save(data)
+        }
+    }
+
+    private func setAsideUnreadableFile() throws {
+        guard unreadableFileInPlace else { return }
+        unreadableFileCopy = try store.setAsideUnreadableFile()
+        unreadableFileInPlace = false
+    }
+
+    private func attempt(_ work: () throws -> Void) {
+        do {
+            try work()
             storageError = nil
         } catch {
             storageError = error.localizedDescription

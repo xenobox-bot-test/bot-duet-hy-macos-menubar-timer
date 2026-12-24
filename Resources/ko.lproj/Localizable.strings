@@ -53,3 +53,7 @@
 "Delete session" = "세션 지우기";
 "Deleted task" = "지운 작업";
 "%lld min" = "%lld분";
+"Your saved records could not be read. The old file was kept, and new records start from zero." = "저장된 기록을 읽지 못했어요. 예전 파일은 그대로 보관했고, 새 기록은 처음부터 쌓여요.";
+"Show in Finder" = "Finder에서 보기";
+"Dismiss" = "닫기";
+"Records are not saved yet. The app keeps trying." = "아직 기록을 저장하지 못했어요. 앱이 계속 다시 시도해요.";
