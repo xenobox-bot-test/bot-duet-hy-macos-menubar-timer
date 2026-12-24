@@ -69,6 +69,9 @@ public struct TimerPopover: View {
             HStack {
                 Button("Restart Cycle", action: controller.resetCycle)
                 Spacer()
+                Button("Export CSV") { SessionExporter.run(tracker.data) }
+                    .disabled(tracker.data.sessions.isEmpty)
+                Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q")
             }
