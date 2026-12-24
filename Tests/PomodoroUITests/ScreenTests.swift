@@ -22,8 +22,13 @@ final class ScreenTests: XCTestCase {
         return TimerPopover(
             controller: controller,
             tracker: tracker,
-            settings: ConfigurationStore(defaults: defaults)
+            settings: ConfigurationStore(defaults: defaults),
+            loginItem: loginItem(.off)
         )
+    }
+
+    private func loginItem(_ status: LoginItemStatus) -> LoginItem {
+        LoginItem(service: LoginItemService(status: { status }, register: {}, unregister: {}))
     }
 
     private func pass(_ seconds: TimeInterval) {
@@ -35,7 +40,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Timer lengths", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -87,6 +92,11 @@ final class ScreenTests: XCTestCase {
         assertShows(try ScreenReader.read("timer lengths", form), [
             "Focus: 50 min", "Short break: 7 min", "Long break: 23 min", "Long break after 3 sessions"
         ])
+    }
+
+    func testLoginItemAsksForApprovalWhenMacOSNeedsIt() throws {
+        let toggle = LoginItemToggle(loginItem: loginItem(.needsApproval)).frame(width: 268)
+        assertShows(try ScreenReader.read("login item", toggle), ["Open at login", "Allow in System Settings"])
     }
 
     func testMenuBarLabelFollowsTimer() throws {

@@ -6,11 +6,18 @@ public struct TimerPopover: View {
     let controller: TimerController
     let tracker: Tracker
     let settings: ConfigurationStore
+    let loginItem: LoginItem
 
-    public init(controller: TimerController, tracker: Tracker, settings: ConfigurationStore) {
+    public init(
+        controller: TimerController,
+        tracker: Tracker,
+        settings: ConfigurationStore,
+        loginItem: LoginItem
+    ) {
         self.controller = controller
         self.tracker = tracker
         self.settings = settings
+        self.loginItem = loginItem
     }
 
     private var phase: SessionPhase { controller.timer.phase }
@@ -57,6 +64,8 @@ public struct TimerPopover: View {
                 controller.updateConfiguration(configuration)
                 settings.save(configuration)
             }
+
+            LoginItemToggle(loginItem: loginItem)
 
             if let storageError = tracker.storageError {
                 Text(storageError)
