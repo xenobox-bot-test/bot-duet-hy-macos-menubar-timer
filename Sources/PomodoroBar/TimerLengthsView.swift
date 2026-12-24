@@ -1,0 +1,56 @@
+import PomodoroCore
+import SwiftUI
+
+struct TimerLengthsView: View {
+    let configuration: TimerConfiguration
+    let onChange: (TimerConfiguration) -> Void
+
+    var body: some View {
+        DisclosureGroup("Timer lengths") {
+            VStack(spacing: 6) {
+                minutes("Focus", configuration.focusDuration, 1...180) { apply(focus: $0) }
+                minutes("Short break", configuration.shortBreakDuration, 1...60) { apply(shortBreak: $0) }
+                minutes("Long break", configuration.longBreakDuration, 1...120) { apply(longBreak: $0) }
+                Stepper(
+                    "Long break after \(configuration.focusesPerLongBreak) sessions",
+                    value: Binding(
+                        get: { configuration.focusesPerLongBreak },
+                        set: { apply(focusesPerLongBreak: $0) }
+                    ),
+                    in: 1...12
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.top, 6)
+        }
+    }
+
+    private func minutes(
+        _ title: String,
+        _ duration: TimeInterval,
+        _ range: ClosedRange<Int>,
+        set: @escaping (TimeInterval) -> Void
+    ) -> some View {
+        let value = Int((duration / 60).rounded())
+        return Stepper(
+            "\(title): \(value) min",
+            value: Binding(get: { value }, set: { set(TimeInterval($0 * 60)) }),
+            in: range
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func apply(
+        focus: TimeInterval? = nil,
+        shortBreak: TimeInterval? = nil,
+        longBreak: TimeInterval? = nil,
+        focusesPerLongBreak: Int? = nil
+    ) {
+        onChange(TimerConfiguration(
+            focusDuration: focus ?? configuration.focusDuration,
+            shortBreakDuration: shortBreak ?? configuration.shortBreakDuration,
+            longBreakDuration: longBreak ?? configuration.longBreakDuration,
+            focusesPerLongBreak: focusesPerLongBreak ?? configuration.focusesPerLongBreak
+        ))
+    }
+}

@@ -19,10 +19,11 @@ public struct PomodoroTimer: Equatable, Sendable {
         }
     }
 
-    public let configuration: TimerConfiguration
+    public private(set) var configuration: TimerConfiguration
     public private(set) var phase: SessionPhase = .focus
     public private(set) var status: Status = .idle
     public private(set) var completedFocusesInCycle = 0
+    private var startedDuration: TimeInterval?
 
     public init(configuration: TimerConfiguration = .standard) {
         self.configuration = configuration
@@ -33,13 +34,16 @@ public struct PomodoroTimer: Equatable, Sendable {
         return false
     }
 
+    public var phaseDuration: TimeInterval {
+        startedDuration ?? configuration.duration(of: phase)
+    }
+
     public func remaining(at now: Date) -> TimeInterval {
-        let duration = configuration.duration(of: phase)
         switch status {
         case .idle:
-            return duration
+            return phaseDuration
         case .running(let endsAt):
-            return min(duration, max(0, endsAt.timeIntervalSince(now)))
+            return min(phaseDuration, max(0, endsAt.timeIntervalSince(now)))
         case .paused(let remaining):
             return remaining
         }
@@ -47,6 +51,7 @@ public struct PomodoroTimer: Equatable, Sendable {
 
     public mutating func start(at now: Date) {
         guard !isRunning else { return }
+        startedDuration = phaseDuration
         status = .running(endsAt: now.addingTimeInterval(remaining(at: now)))
     }
 
@@ -63,7 +68,7 @@ public struct PomodoroTimer: Equatable, Sendable {
         guard case .running(let endsAt) = status, now >= endsAt else { return nil }
         let completion = Completion(
             phase: phase,
-            duration: configuration.duration(of: phase),
+            duration: phaseDuration,
             endedAt: endsAt
         )
         if phase == .focus { completedFocusesInCycle += 1 }
@@ -79,13 +84,22 @@ public struct PomodoroTimer: Equatable, Sendable {
     }
 
     public mutating func resetPhase() {
-        status = .idle
+        stop()
+    }
+
+    public mutating func updateConfiguration(_ configuration: TimerConfiguration) {
+        self.configuration = configuration
     }
 
     public mutating func resetCycle() {
         phase = .focus
-        status = .idle
+        stop()
         completedFocusesInCycle = 0
+    }
+
+    private mutating func stop() {
+        status = .idle
+        startedDuration = nil
     }
 
     private mutating func advance() {
@@ -98,6 +112,6 @@ public struct PomodoroTimer: Equatable, Sendable {
             phase = .focus
             completedFocusesInCycle = 0
         }
-        status = .idle
+        stop()
     }
 }

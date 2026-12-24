@@ -25,6 +25,16 @@ public struct TimerConfiguration: Codable, Equatable, Sendable {
         self.focusesPerLongBreak = max(1, focusesPerLongBreak)
     }
 
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            focusDuration: try container.decode(TimeInterval.self, forKey: .focusDuration),
+            shortBreakDuration: try container.decode(TimeInterval.self, forKey: .shortBreakDuration),
+            longBreakDuration: try container.decode(TimeInterval.self, forKey: .longBreakDuration),
+            focusesPerLongBreak: try container.decode(Int.self, forKey: .focusesPerLongBreak)
+        )
+    }
+
     public func duration(of phase: SessionPhase) -> TimeInterval {
         switch phase {
         case .focus: return focusDuration
