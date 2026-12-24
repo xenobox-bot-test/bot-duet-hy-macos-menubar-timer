@@ -4,6 +4,7 @@ import SwiftUI
 
 struct TimerPopover: View {
     let controller: TimerController
+    let tracker: Tracker
 
     private var phase: SessionPhase { controller.timer.phase }
 
@@ -34,6 +35,17 @@ struct TimerPopover: View {
                 )
                 .buttonStyle(.borderedProminent)
                 Button("Skip", systemImage: "forward.end", action: controller.skip)
+            }
+
+            Divider()
+            TaskListView(tracker: tracker)
+            Divider()
+            DailyStatisticsView(sessions: tracker.data.sessions, now: controller.now)
+
+            if let storageError = tracker.storageError {
+                Text(storageError)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
             }
 
             Divider()

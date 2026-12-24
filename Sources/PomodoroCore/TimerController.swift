@@ -8,6 +8,7 @@ public final class TimerController {
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
 
+    @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored private let currentDate: () -> Date
 
     public init(
@@ -57,6 +58,8 @@ public final class TimerController {
     }
 
     private func record(_ completion: PomodoroTimer.Completion?) {
-        if let completion { lastCompletion = completion }
+        guard let completion else { return }
+        lastCompletion = completion
+        onCompletion?(completion)
     }
 }

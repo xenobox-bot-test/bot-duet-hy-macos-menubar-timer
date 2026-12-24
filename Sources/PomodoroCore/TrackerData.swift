@@ -1,0 +1,41 @@
+import Foundation
+
+public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
+    public let id: UUID
+    public var title: String
+    public var isDone: Bool
+    public var completedFocuses: Int
+
+    public init(id: UUID = UUID(), title: String, isDone: Bool = false, completedFocuses: Int = 0) {
+        self.id = id
+        self.title = title
+        self.isDone = isDone
+        self.completedFocuses = completedFocuses
+    }
+}
+
+public struct SessionRecord: Codable, Equatable, Sendable {
+    public let phase: SessionPhase
+    public let duration: TimeInterval
+    public let endedAt: Date
+    public let taskID: UUID?
+
+    public init(phase: SessionPhase, duration: TimeInterval, endedAt: Date, taskID: UUID? = nil) {
+        self.phase = phase
+        self.duration = duration
+        self.endedAt = endedAt
+        self.taskID = taskID
+    }
+}
+
+public struct TrackerData: Codable, Equatable, Sendable {
+    public var tasks: [TaskItem]
+    public var activeTaskID: UUID?
+    public var sessions: [SessionRecord]
+
+    public init(tasks: [TaskItem] = [], activeTaskID: UUID? = nil, sessions: [SessionRecord] = []) {
+        self.tasks = tasks
+        self.activeTaskID = activeTaskID
+        self.sessions = sessions
+    }
+}
