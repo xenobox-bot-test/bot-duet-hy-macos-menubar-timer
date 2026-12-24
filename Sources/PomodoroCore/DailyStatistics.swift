@@ -23,8 +23,11 @@ public struct DailyStatistics: Equatable, Sendable {
         self.focusTime = focuses.reduce(0) { $0 + $1.duration }
     }
 
-    public var summary: String {
-        "\(focusCount) \(focusCount == 1 ? "session" : "sessions"), \(Int(focusTime / 60)) min"
+    public func summary(in strings: Strings = .main) -> String {
+        let minutes = Int(focusTime / 60)
+        return focusCount == 1
+            ? strings("\(focusCount) session, \(minutes) min")
+            : strings("\(focusCount) sessions, \(minutes) min")
     }
 
     public static func recentDays(

@@ -30,6 +30,9 @@ jobs:
       - name: Check login item
         if: ${{ !cancelled() }}
         run: Scripts/check-login-item.sh
+      - name: Check languages
+        if: ${{ !cancelled() }}
+        run: Scripts/check-languages.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

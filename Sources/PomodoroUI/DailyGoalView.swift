@@ -2,10 +2,12 @@ import PomodoroCore
 import SwiftUI
 
 struct DailyGoalView: View {
+    @Environment(\.strings) private var strings
     let goal: DailyGoal
     let today: DailyStatistics
 
     private var progress: GoalProgress? { goal.progress(on: today) }
+    private var status: String { progress?.summary(in: strings) ?? strings("off") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -14,11 +16,11 @@ struct DailyGoalView: View {
                 in: DailyGoal.range
             ) {
                 HStack(spacing: 4) {
-                    Text("Daily goal: \(progress?.summary ?? "off")")
+                    Text(strings("Daily goal: \(status)"))
                     if progress?.isReached == true {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(.green)
-                            .accessibilityLabel("Goal reached")
+                            .accessibilityLabel(strings("Goal reached"))
                     }
                 }
             }

@@ -3,6 +3,7 @@ import PomodoroCore
 import SwiftUI
 
 public struct TimerPopover: View {
+    @Environment(\.strings) private var strings
     let controller: TimerController
     let tracker: Tracker
     let settings: ConfigurationStore
@@ -27,7 +28,7 @@ public struct TimerPopover: View {
 
     public var body: some View {
         VStack(spacing: 16) {
-            Label(phase.title, systemImage: phase.symbolName)
+            Label(phase.title(in: strings), systemImage: phase.symbolName)
                 .font(.headline)
                 .foregroundStyle(phase.tint)
 
@@ -43,20 +44,7 @@ public struct TimerPopover: View {
                 total: controller.timer.configuration.focusesPerLongBreak
             )
 
-            HStack {
-                Button("Reset", systemImage: "arrow.counterclockwise", action: controller.resetPhase)
-                    .keyboardShortcut("r")
-                Button(
-                    controller.timer.isRunning ? "Pause" : "Start",
-                    systemImage: controller.timer.isRunning ? "pause.fill" : "play.fill",
-                    action: controller.toggle
-                )
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut("p")
-                .help("Control-Option-Command-P works from any app")
-                Button("Skip", systemImage: "forward.end", action: controller.skip)
-                    .keyboardShortcut("k")
-            }
+            TimerControls(controller: controller)
 
             Divider()
             TaskListView(tracker: tracker)
@@ -78,23 +66,56 @@ public struct TimerPopover: View {
 
             Divider()
 
-            HStack {
-                Button("Restart Cycle", action: controller.resetCycle)
-                Spacer()
-                Button("Export CSV") { SessionExporter.run(tracker.data) }
-                    .disabled(tracker.data.sessions.isEmpty)
-                Spacer()
-                Button("Quit") { NSApplication.shared.terminate(nil) }
-                    .keyboardShortcut("q")
-            }
-            .buttonStyle(.link)
+            SessionActions(controller: controller, tracker: tracker)
         }
         .padding()
         .frame(width: 300)
     }
 }
 
+struct TimerControls: View {
+    @Environment(\.strings) private var strings
+    let controller: TimerController
+
+    var body: some View {
+        HStack {
+            Button(strings("Reset"), systemImage: "arrow.counterclockwise", action: controller.resetPhase)
+                .keyboardShortcut("r")
+            Button(
+                controller.timer.isRunning ? strings("Pause") : strings("Start"),
+                systemImage: controller.timer.isRunning ? "pause.fill" : "play.fill",
+                action: controller.toggle
+            )
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut("p")
+            .help(strings("Control-Option-Command-P works from any app"))
+            Button(strings("Skip"), systemImage: "forward.end", action: controller.skip)
+                .keyboardShortcut("k")
+        }
+    }
+}
+
+struct SessionActions: View {
+    @Environment(\.strings) private var strings
+    let controller: TimerController
+    let tracker: Tracker
+
+    var body: some View {
+        HStack {
+            Button(strings("Restart Cycle"), action: controller.resetCycle)
+            Spacer()
+            Button(strings("Export CSV")) { SessionExporter.run(tracker.data, strings: strings) }
+                .disabled(tracker.data.sessions.isEmpty)
+            Spacer()
+            Button(strings("Quit")) { NSApplication.shared.terminate(nil) }
+                .keyboardShortcut("q")
+        }
+        .buttonStyle(.link)
+    }
+}
+
 private struct CycleIndicator: View {
+    @Environment(\.strings) private var strings
     let completed: Int
     let total: Int
 
@@ -107,6 +128,6 @@ private struct CycleIndicator: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("\(completed) of \(total) focus sessions done")
+        .accessibilityLabel(strings("\(completed) of \(total) focus sessions done"))
     }
 }

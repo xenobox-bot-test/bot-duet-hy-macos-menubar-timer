@@ -2,11 +2,11 @@ import PomodoroCore
 import SwiftUI
 
 extension SessionPhase {
-    var title: String {
+    func title(in strings: Strings) -> String {
         switch self {
-        case .focus: return "Focus"
-        case .shortBreak: return "Short Break"
-        case .longBreak: return "Long Break"
+        case .focus: return strings("Focus")
+        case .shortBreak: return strings("Short Break")
+        case .longBreak: return strings("Long Break")
         }
     }
 
