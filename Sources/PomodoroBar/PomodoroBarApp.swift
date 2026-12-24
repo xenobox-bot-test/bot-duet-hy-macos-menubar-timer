@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import PomodoroCore
 import SwiftUI
 
@@ -22,11 +23,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     lazy var controller = TimerController(configuration: settings.load())
     let tracker = Tracker(store: .applicationSupport())
     private let ticker = Ticker()
+    private let notifier = SessionNotifier()
+    private var toggleHotKey: GlobalHotKey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
-        controller.onCompletion = tracker.record
+        controller.onCompletion = { [weak self] in self?.sessionEnded($0) }
+        toggleHotKey = GlobalHotKey(
+            keyCode: kVK_ANSI_P,
+            modifiers: controlKey | optionKey | cmdKey,
+            action: controller.toggle
+        )
+        notifier.requestAuthorization()
         ticker.start(action: controller.refresh)
+    }
+
+    private func sessionEnded(_ completion: PomodoroTimer.Completion) {
+        tracker.record(completion)
+        notifier.post(SessionAlert(
+            completed: completion.phase,
+            next: controller.timer.phase,
+            taskTitle: tracker.activeTask?.title
+        ))
     }
 }
 

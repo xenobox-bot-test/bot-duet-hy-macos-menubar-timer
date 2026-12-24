@@ -21,3 +21,17 @@ jobs:
         run: swift build
       - name: Run tests
         run: swift test
+      - name: Package app
+        run: Scripts/package-app.sh
+      - name: Launch app
+        run: |
+          build/PomodoroBar.app/Contents/MacOS/PomodoroBar &
+          pid=$!
+          sleep 3
+          screencapture -x build/screen.png || echo "screencapture failed"
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PomodoroBar-screen
+          path: build/screen.png
+          if-no-files-found: warn
