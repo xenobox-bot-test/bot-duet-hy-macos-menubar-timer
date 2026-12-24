@@ -1,5 +1,7 @@
+import AppKit
 import PomodoroCore
 @testable import PomodoroUI
+import SwiftUI
 import XCTest
 
 @MainActor
@@ -21,13 +23,14 @@ final class ScreenTests: XCTestCase {
     private lazy var defaults = UserDefaults(suiteName: folder.lastPathComponent)!
     private lazy var goal = DailyGoal(defaults: defaults)
 
-    private func popover(_ tracker: Tracker) -> TimerPopover {
+    private func popover(_ tracker: Tracker, maxHeight: CGFloat = 2000) -> TimerPopover {
         TimerPopover(
             controller: controller,
             tracker: tracker,
             settings: ConfigurationStore(defaults: defaults),
             goal: goal,
-            loginItem: loginItem(.off)
+            loginItem: loginItem(.off),
+            maxHeight: maxHeight
         )
     }
 
@@ -46,6 +49,16 @@ final class ScreenTests: XCTestCase {
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
             "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
+    }
+
+    func testPopoverStaysWithinTheScreenHeight() {
+        let tracker = Tracker(store: store)
+        let full = NSHostingView(rootView: popover(tracker)).fittingSize.height
+        let limited = NSHostingView(rootView: popover(tracker, maxHeight: 400)).fittingSize.height
+        print("[height] popover full \(full), limited \(limited)")
+        XCTAssertGreaterThan(full, 600)
+        XCTAssertLessThan(full, 800)
+        XCTAssertEqual(limited, 400)
     }
 
     func testRunningPopoverCountsDownAndOffersPause() throws {
