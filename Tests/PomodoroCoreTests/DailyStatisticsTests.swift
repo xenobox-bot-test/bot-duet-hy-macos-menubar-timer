@@ -27,6 +27,16 @@ final class DailyStatisticsTests: XCTestCase {
         XCTAssertEqual(statistics.focusTime, 2100)
     }
 
+    func testSummaryUsesSingularForOneSession() {
+        let session = SessionRecord(phase: .focus, duration: 1500, endedAt: date(25, 10))
+        let empty = DailyStatistics(sessions: [], day: date(25, 12), calendar: calendar)
+        let one = DailyStatistics(sessions: [session], day: date(25, 12), calendar: calendar)
+        let two = DailyStatistics(sessions: [session, session], day: date(25, 12), calendar: calendar)
+        XCTAssertEqual(empty.summary, "0 sessions, 0 min")
+        XCTAssertEqual(one.summary, "1 session, 25 min")
+        XCTAssertEqual(two.summary, "2 sessions, 50 min")
+    }
+
     func testRecentDaysAreOldestFirstAndIncludeEmptyDays() {
         let sessions = [
             SessionRecord(phase: .focus, duration: 1500, endedAt: date(23, 10)),

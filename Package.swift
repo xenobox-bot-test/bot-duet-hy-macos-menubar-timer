@@ -10,7 +10,11 @@ let package = Package(
     ],
     targets: [
         .target(name: "PomodoroCore"),
-        .executableTarget(name: "PomodoroBar", dependencies: ["PomodoroCore"]),
-        .testTarget(name: "PomodoroCoreTests", dependencies: ["PomodoroCore"])
+        .target(name: "PomodoroUI", dependencies: ["PomodoroCore"]),
+        .executableTarget(name: "PomodoroBar", dependencies: ["PomodoroCore", "PomodoroUI"]),
+        .target(name: "ScreenText"),
+        .executableTarget(name: "ReadText", dependencies: ["ScreenText"]),
+        .testTarget(name: "PomodoroCoreTests", dependencies: ["PomodoroCore"]),
+        .testTarget(name: "PomodoroUITests", dependencies: ["PomodoroCore", "PomodoroUI", "ScreenText"])
     ]
 )
