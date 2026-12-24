@@ -16,7 +16,10 @@ public struct MenuBarLabel: View {
             Text(controller.remainingText).monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(controller.timer.phase.title(in: strings))
-        .accessibilityValue(controller.spokenRemaining(locale: locale))
+        .accessibilityLabel(
+            [controller.timer.phase.title(in: strings), controller.spokenRemaining(locale: locale)]
+                .joined(separator: ", ")
+        )
+        .accessibilityAddTraits(.isStaticText)
     }
 }

@@ -36,6 +36,7 @@ final class AccessibilityTests: XCTestCase {
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
+        defaults.removePersistentDomain(forName: folder.lastPathComponent)
     }
 
     private func pass(_ seconds: TimeInterval) {
@@ -66,13 +67,15 @@ final class AccessibilityTests: XCTestCase {
         }
     }
 
-    private func popover() throws -> TimerPopover {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: folder.lastPathComponent))
-        return TimerPopover(
+    private lazy var defaults = UserDefaults(suiteName: folder.lastPathComponent)!
+    private lazy var goal = DailyGoal(defaults: defaults)
+
+    private func popover() -> TimerPopover {
+        TimerPopover(
             controller: controller,
             tracker: tracker,
             settings: ConfigurationStore(defaults: defaults),
-            goal: DailyGoal(defaults: defaults),
+            goal: goal,
             loginItem: LoginItem(service: LoginItemService(status: { .off }, register: {}, unregister: {})),
             maxHeight: 2000
         )
@@ -81,10 +84,10 @@ final class AccessibilityTests: XCTestCase {
     func testTimerIsReadAsTimeLeft() throws {
         controller.toggle()
         pass(30)
-        assertReads(read("popover en", try popover(), in: english), [
+        assertReads(read("popover en", popover(), in: english), [
             "Time left, 24 minutes, 30 seconds", "0 of 4 focus sessions done", "Reset", "Pause", "Skip"
         ])
-        assertReads(read("popover ko", try popover(), in: try korean()), [
+        assertReads(read("popover ko", popover(), in: try korean()), [
             "남은 시간, 24분 30초", "집중 4회 중 0회 완료", "초기화", "일시정지", "넘기기"
         ])
     }
@@ -124,5 +127,39 @@ final class AccessibilityTests: XCTestCase {
         let list = TaskFocusList(items: TaskFocus.breakdown(of: data, days: 1, endingAt: date)).frame(width: 268)
         assertReads(read("focus by task en", list, in: english), ["No task, 1 session, 25 min"])
         assertReads(read("focus by task ko", list, in: try korean()), ["작업 없음, 집중 1회, 25분"])
+    }
+
+    func testDailyGoalIsReadAndAdjusted() throws {
+        let today = DailyStatistics(
+            sessions: [SessionRecord(phase: .focus, duration: 1500, endedAt: date)],
+            day: date
+        )
+        let view = DailyGoalView(goal: goal, today: today).frame(width: 268)
+        assertReads(read("goal off en", view, in: english), ["Daily goal, off"])
+        assertReads(read("goal off ko", view, in: try korean()), ["하루 목표, 꺼짐"])
+        XCTAssertTrue(AccessibilityReader.increment("Daily goal", in: view))
+        XCTAssertEqual(goal.target, 1)
+        assertReads(read("goal reached en", view, in: english), ["Daily goal, 1 of 1 session, Goal reached"])
+        assertReads(read("goal reached ko", view, in: try korean()), ["하루 목표, 1회 중 1회, 목표 달성"])
+    }
+
+    func testTimerLengthsAreReadAndAdjusted() throws {
+        var changed: TimerConfiguration?
+        let form = TimerLengthsForm(configuration: .standard) { changed = $0 }.frame(width: 268)
+        assertReads(read("lengths en", form, in: english), [
+            "Focus, 25 min", "Short break, 5 min", "Long break, 15 min", "Long break, after 4 sessions"
+        ])
+        assertReads(read("lengths ko", form, in: try korean()), [
+            "집중, 25분", "짧은 휴식, 5분", "긴 휴식, 15분", "긴 휴식, 집중 4회 뒤"
+        ])
+        XCTAssertTrue(AccessibilityReader.increment("Short break", in: form))
+        XCTAssertEqual(changed?.shortBreakDuration, 360)
+    }
+
+    func testChartReadsEachDayWithItsTotal() throws {
+        let sessions = [SessionRecord(phase: .focus, duration: 1500, endedAt: date)]
+        let view = DailyStatisticsView(sessions: sessions, goal: goal, now: date).frame(width: 268)
+        assertReads(read("chart en", view, in: english), ["Saturday, May 9, 1 session, 25 min", "Friday, May 8, 0 sessions, 0 min"])
+        assertReads(read("chart ko", view, in: try korean()), ["5월 9일 토요일, 집중 1회, 25분"])
     }
 }

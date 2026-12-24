@@ -60,3 +60,5 @@
 "Delete %@, %@" = "%@ 지우기, %@";
 "%lld focus session" = "집중 %lld회";
 "%lld focus sessions" = "집중 %lld회";
+"Daily goal" = "하루 목표";
+"after %lld sessions" = "집중 %lld회 뒤";

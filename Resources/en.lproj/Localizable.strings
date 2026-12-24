@@ -60,3 +60,5 @@
 "Delete %@, %@" = "Delete %@, %@";
 "%lld focus session" = "%lld focus session";
 "%lld focus sessions" = "%lld focus sessions";
+"Daily goal" = "Daily goal";
+"after %lld sessions" = "after %lld sessions";

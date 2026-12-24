@@ -151,5 +151,6 @@ private struct CycleIndicator: View {
         }
         .accessibilityElement()
         .accessibilityLabel(strings("\(completed) of \(total) focus sessions done"))
+        .accessibilityAddTraits(.isStaticText)
     }
 }
