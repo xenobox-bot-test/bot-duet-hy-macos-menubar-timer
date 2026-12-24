@@ -4,10 +4,15 @@ import Observation
 @MainActor
 @Observable
 public final class TimerController {
-    public private(set) var timer: PomodoroTimer
+    public private(set) var timer: PomodoroTimer {
+        didSet {
+            if oldValue.isRunning != timer.isRunning { onRunningChange?(timer.isRunning) }
+        }
+    }
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
 
+    @ObservationIgnored public var onRunningChange: ((Bool) -> Void)?
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored private let timeSource: TimeSource
     @ObservationIgnored private var lastUptime: TimeInterval

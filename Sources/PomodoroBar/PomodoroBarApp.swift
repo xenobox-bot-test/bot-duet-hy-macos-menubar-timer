@@ -10,9 +10,9 @@ struct PomodoroBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            TimerPopover(controller: delegate.controller, tracker: delegate.tracker, settings: delegate.settings)
+            TimerPopover(controller: delegate.model.controller, tracker: delegate.model.tracker, settings: delegate.settings)
         } label: {
-            MenuBarLabel(controller: delegate.controller)
+            MenuBarLabel(controller: delegate.model.controller)
         }
         .menuBarExtraStyle(.window)
     }
@@ -21,38 +21,33 @@ struct PomodoroBarApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = ConfigurationStore(defaults: .standard)
-    lazy var controller = TimerController(configuration: settings.load())
-    let tracker = Tracker(store: .applicationSupport())
+    lazy var model = AppModel(
+        controller: TimerController(configuration: settings.load()),
+        tracker: Tracker(store: .applicationSupport()),
+        postAlert: notifier.post,
+        setKeepAwake: napGuard.setActive
+    )
     private let ticker = Ticker()
     private let notifier = SessionNotifier()
+    private let napGuard = AppNapGuard()
     private var toggleHotKey: GlobalHotKey?
     private var wakeObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
-        controller.onCompletion = { [weak self] in self?.sessionEnded($0) }
         toggleHotKey = GlobalHotKey(
             keyCode: kVK_ANSI_P,
             modifiers: controlKey | optionKey | cmdKey,
-            action: controller.toggle
+            action: model.controller.toggle
         )
         notifier.requestAuthorization()
-        ticker.start(action: controller.refresh)
+        ticker.start(action: model.controller.refresh)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.controller.refresh() }
+            MainActor.assumeIsolated { self?.model.controller.refresh() }
         }
-    }
-
-    private func sessionEnded(_ completion: PomodoroTimer.Completion) {
-        tracker.record(completion)
-        notifier.post(SessionAlert(
-            completed: completion.phase,
-            next: controller.timer.phase,
-            taskTitle: tracker.activeTask?.title
-        ))
     }
 }
