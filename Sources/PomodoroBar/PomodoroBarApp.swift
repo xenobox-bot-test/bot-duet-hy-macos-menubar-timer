@@ -8,7 +8,7 @@ struct PomodoroBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            TimerPopover(controller: delegate.controller)
+            TimerPopover(controller: delegate.controller, tracker: delegate.tracker)
         } label: {
             MenuBarLabel(controller: delegate.controller)
         }
@@ -19,10 +19,12 @@ struct PomodoroBarApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = TimerController()
+    let tracker = Tracker(store: .applicationSupport())
     private let ticker = Ticker()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
+        controller.onCompletion = tracker.record
         ticker.start(action: controller.refresh)
     }
 }
