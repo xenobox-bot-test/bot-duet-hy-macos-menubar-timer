@@ -2,11 +2,12 @@ import PomodoroCore
 import SwiftUI
 
 struct TimerLengthsView: View {
+    @Environment(\.strings) private var strings
     let configuration: TimerConfiguration
     let onChange: (TimerConfiguration) -> Void
 
     var body: some View {
-        DisclosureGroup("Timer lengths") {
+        DisclosureGroup(strings("Timer lengths")) {
             TimerLengthsForm(configuration: configuration, onChange: onChange)
                 .padding(.top, 6)
         }
@@ -14,16 +15,17 @@ struct TimerLengthsView: View {
 }
 
 struct TimerLengthsForm: View {
+    @Environment(\.strings) private var strings
     let configuration: TimerConfiguration
     let onChange: (TimerConfiguration) -> Void
 
     var body: some View {
         VStack(spacing: 6) {
-            minutes("Focus", configuration.focusDuration, 1...180) { apply(focus: $0) }
-            minutes("Short break", configuration.shortBreakDuration, 1...60) { apply(shortBreak: $0) }
-            minutes("Long break", configuration.longBreakDuration, 1...120) { apply(longBreak: $0) }
+            minutes(strings("Focus"), configuration.focusDuration, 1...180) { apply(focus: $0) }
+            minutes(strings("Short break"), configuration.shortBreakDuration, 1...60) { apply(shortBreak: $0) }
+            minutes(strings("Long break"), configuration.longBreakDuration, 1...120) { apply(longBreak: $0) }
             Stepper(
-                "Long break after \(configuration.focusesPerLongBreak) sessions",
+                strings("Long break after \(configuration.focusesPerLongBreak) sessions"),
                 value: Binding(
                     get: { configuration.focusesPerLongBreak },
                     set: { apply(focusesPerLongBreak: $0) }
@@ -42,7 +44,7 @@ struct TimerLengthsForm: View {
     ) -> some View {
         let value = Int((duration / 60).rounded())
         return Stepper(
-            "\(title): \(value) min",
+            strings("\(title): \(value) min"),
             value: Binding(get: { value }, set: { set(TimeInterval($0 * 60)) }),
             in: range
         )

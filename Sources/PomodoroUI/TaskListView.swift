@@ -2,12 +2,13 @@ import PomodoroCore
 import SwiftUI
 
 struct TaskListView: View {
+    @Environment(\.strings) private var strings
     let tracker: Tracker
     @State private var newTitle = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Add a task", text: $newTitle)
+            TextField(strings("Add a task"), text: $newTitle)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit {
                     if tracker.addTask(titled: newTitle) != nil { newTitle = "" }
@@ -25,6 +26,7 @@ struct TaskListView: View {
 }
 
 struct TaskRow: View {
+    @Environment(\.strings) private var strings
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
@@ -45,9 +47,9 @@ struct TaskRow: View {
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
             }
-            .accessibilityLabel(task.isDone ? "Mark as not done" : "Mark as done")
+            .accessibilityLabel(task.isDone ? strings("Mark as not done") : strings("Mark as done"))
             if draft != nil {
-                TextField("Task name", text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
+                TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
                     .textFieldStyle(.roundedBorder)
                     .focused($isEditing)
                     .onSubmit(finishRenaming)
@@ -62,13 +64,13 @@ struct TaskRow: View {
                 } label: {
                     Image(systemName: "pencil")
                 }
-                .accessibilityLabel("Rename task")
+                .accessibilityLabel(strings("Rename task"))
                 Button {
                     tracker.removeTask(task.id)
                 } label: {
                     Image(systemName: "trash")
                 }
-                .accessibilityLabel("Delete task")
+                .accessibilityLabel(strings("Delete task"))
             }
         }
         .buttonStyle(.plain)

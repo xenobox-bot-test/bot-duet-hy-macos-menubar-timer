@@ -43,7 +43,9 @@ public struct GoalProgress: Equatable, Sendable {
 
     public var fraction: Double { min(1, Double(completed) / Double(target)) }
 
-    public var summary: String {
-        "\(completed) of \(target) \(target == 1 ? "session" : "sessions")"
+    public func summary(in strings: Strings = .main) -> String {
+        target == 1
+            ? strings("\(completed) of \(target) session")
+            : strings("\(completed) of \(target) sessions")
     }
 }

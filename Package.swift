@@ -13,6 +13,7 @@ let package = Package(
         .target(name: "PomodoroUI", dependencies: ["PomodoroCore"]),
         .executableTarget(name: "PomodoroBar", dependencies: ["PomodoroCore", "PomodoroUI"]),
         .executableTarget(name: "LoginItemCheck", dependencies: ["PomodoroCore", "PomodoroUI"]),
+        .executableTarget(name: "LanguageCheck", dependencies: ["PomodoroCore"]),
         .target(name: "ScreenText"),
         .executableTarget(name: "ReadText", dependencies: ["ScreenText"]),
         .testTarget(name: "PomodoroCoreTests", dependencies: ["PomodoroCore"]),

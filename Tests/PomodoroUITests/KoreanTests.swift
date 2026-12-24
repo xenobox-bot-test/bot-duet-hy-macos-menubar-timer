@@ -1,0 +1,92 @@
+import PomodoroCore
+@testable import PomodoroUI
+import SwiftUI
+import XCTest
+
+@MainActor
+final class KoreanTests: XCTestCase {
+    private let root = URL(filePath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+    private func table(_ language: String) throws -> [String: String] {
+        let file = root.appending(path: "Resources/\(language).lproj/Localizable.strings")
+        return try XCTUnwrap(NSDictionary(contentsOf: file) as? [String: String])
+    }
+
+    private func korean() throws -> Strings {
+        Strings(bundle: try XCTUnwrap(Bundle(url: root.appending(path: "Resources/ko.lproj"))))
+    }
+
+    private func keysInSources() throws -> Set<String> {
+        let sources = root.appending(path: "Sources")
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        var keys: Set<String> = []
+        for case let file as URL in files where file.pathExtension == "swift" {
+            let code = try String(contentsOf: file, encoding: .utf8)
+            for match in code.matches(of: #/strings\("([^"]*)"\)/#) {
+                keys.insert(match.1.replacing(#/\\\([^()]*\)/#, with: "%"))
+            }
+        }
+        return keys
+    }
+
+    private func withoutTypes(_ key: String) -> String {
+        key.replacing(#/%(lld|@)/#, with: "%")
+    }
+
+    private func placeholders(in text: String) -> [String] {
+        text.matches(of: #/%(?:\d\$)?(lld|@)/#).map { String($0.1) }.sorted()
+    }
+
+    func testEveryTextInTheSourcesHasAnEntryInBothLanguages() throws {
+        let keys = try keysInSources()
+        XCTAssertGreaterThan(keys.count, 30)
+        for language in ["en", "ko"] {
+            let entries = Set(try table(language).keys.map(withoutTypes))
+            XCTAssertEqual(keys.subtracting(entries), [], "missing in \(language)")
+            XCTAssertEqual(entries.subtracting(keys), [], "unused in \(language)")
+        }
+    }
+
+    func testTranslationsKeepTheirPlaceholders() throws {
+        for (key, value) in try table("ko") {
+            XCTAssertEqual(placeholders(in: value), placeholders(in: key), key)
+            XCTAssertNotNil(value.firstMatch(of: #/[가-힣]/#), key)
+        }
+        for (key, value) in try table("en") { XCTAssertEqual(key, value) }
+    }
+
+    func testAlertsAndSummariesAreKorean() throws {
+        let strings = try korean()
+        let toBreak = SessionAlert(completed: .focus, next: .longBreak, strings: strings)
+        XCTAssertEqual(toBreak.title, "집중 시간이 끝났어요")
+        XCTAssertEqual(toBreak.body, "길게 쉴 시간이에요.")
+        let toFocus = SessionAlert(completed: .longBreak, next: .focus, taskTitle: "보고서", strings: strings)
+        XCTAssertEqual(toFocus.title, "휴식이 끝났어요")
+        XCTAssertEqual(toFocus.body, "다음 작업에 집중할까요? 보고서")
+        let now = Date()
+        let session = SessionRecord(phase: .focus, duration: 1500, endedAt: now)
+        XCTAssertEqual(DailyStatistics(sessions: [session], day: now).summary(in: strings), "집중 1회, 25분")
+        XCTAssertEqual(GoalProgress(completed: 3, target: 8)?.summary(in: strings), "8회 중 3회")
+    }
+
+    func testButtonRowsFitThePopoverInBothLanguages() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "KoreanTests-\(UUID().uuidString)")
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        let controller = TimerController()
+        for (language, strings) in [("en", Strings.main), ("ko", try korean())] {
+            for isRunning in [false, true] {
+                if controller.timer.isRunning != isRunning { controller.toggle() }
+                let controls = width(of: TimerControls(controller: controller), strings)
+                let actions = width(of: SessionActions(controller: controller, tracker: tracker), strings)
+                print("[width] \(language) running \(isRunning): controls \(controls), actions \(actions)")
+                XCTAssertLessThanOrEqual(controls, 268)
+                XCTAssertLessThanOrEqual(actions, 268)
+            }
+        }
+    }
+
+    private func width(of view: some View, _ strings: Strings) -> CGFloat {
+        NSHostingView(rootView: view.environment(\.strings, strings).fixedSize()).fittingSize.width
+    }
+}

@@ -83,6 +83,6 @@ final class DailyGoalTests: XCTestCase {
         let past = try XCTUnwrap(GoalProgress(completed: 9, target: 4))
         XCTAssertEqual(past.fraction, 1)
         XCTAssertTrue(past.isReached)
-        XCTAssertEqual(past.summary, "9 of 4 sessions")
+        XCTAssertEqual(past.summary(), "9 of 4 sessions")
     }
 }

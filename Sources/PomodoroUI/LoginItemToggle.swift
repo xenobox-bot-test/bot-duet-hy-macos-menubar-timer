@@ -4,16 +4,17 @@ import ServiceManagement
 import SwiftUI
 
 struct LoginItemToggle: View {
+    @Environment(\.strings) private var strings
     let loginItem: LoginItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle("Open at login", isOn: Binding(
+            Toggle(strings("Open at login"), isOn: Binding(
                 get: { loginItem.status != .off },
                 set: { loginItem.setEnabled($0) }
             ))
             if loginItem.status == .needsApproval {
-                Button("Allow in System Settings") { SMAppService.openSystemSettingsLoginItems() }
+                Button(strings("Allow in System Settings")) { SMAppService.openSystemSettingsLoginItems() }
                     .buttonStyle(.link)
             }
             if let errorMessage = loginItem.errorMessage {
