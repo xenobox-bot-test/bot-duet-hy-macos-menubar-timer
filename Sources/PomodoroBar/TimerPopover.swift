@@ -29,13 +29,17 @@ struct TimerPopover: View {
 
             HStack {
                 Button("Reset", systemImage: "arrow.counterclockwise", action: controller.resetPhase)
+                    .keyboardShortcut("r")
                 Button(
                     controller.timer.isRunning ? "Pause" : "Start",
                     systemImage: controller.timer.isRunning ? "pause.fill" : "play.fill",
                     action: controller.toggle
                 )
                 .buttonStyle(.borderedProminent)
+                .keyboardShortcut("p")
+                .help("Control-Option-Command-P works from any app")
                 Button("Skip", systemImage: "forward.end", action: controller.skip)
+                    .keyboardShortcut("k")
             }
 
             Divider()
@@ -60,6 +64,7 @@ struct TimerPopover: View {
                 Button("Restart Cycle", action: controller.resetCycle)
                 Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
             }
             .buttonStyle(.link)
         }
