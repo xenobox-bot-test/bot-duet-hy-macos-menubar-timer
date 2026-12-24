@@ -1,0 +1,68 @@
+import AppKit
+import PomodoroCore
+import SwiftUI
+
+struct TimerPopover: View {
+    let controller: TimerController
+
+    private var phase: SessionPhase { controller.timer.phase }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Label(phase.title, systemImage: phase.symbolName)
+                .font(.headline)
+                .foregroundStyle(phase.tint)
+
+            Text(controller.remainingText)
+                .font(.system(size: 48, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+
+            ProgressView(value: controller.progress)
+                .tint(phase.tint)
+
+            CycleIndicator(
+                completed: controller.timer.completedFocusesInCycle,
+                total: controller.timer.configuration.focusesPerLongBreak
+            )
+
+            HStack {
+                Button("Reset", systemImage: "arrow.counterclockwise", action: controller.resetPhase)
+                Button(
+                    controller.timer.isRunning ? "Pause" : "Start",
+                    systemImage: controller.timer.isRunning ? "pause.fill" : "play.fill",
+                    action: controller.toggle
+                )
+                .buttonStyle(.borderedProminent)
+                Button("Skip", systemImage: "forward.end", action: controller.skip)
+            }
+
+            Divider()
+
+            HStack {
+                Button("Restart Cycle", action: controller.resetCycle)
+                Spacer()
+                Button("Quit") { NSApplication.shared.terminate(nil) }
+            }
+            .buttonStyle(.link)
+        }
+        .padding()
+        .frame(width: 300)
+    }
+}
+
+private struct CycleIndicator: View {
+    let completed: Int
+    let total: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<total, id: \.self) { index in
+                Circle()
+                    .fill(index < completed ? Color.red : Color.secondary.opacity(0.3))
+                    .frame(width: 8, height: 8)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(completed) of \(total) focus sessions done")
+    }
+}
