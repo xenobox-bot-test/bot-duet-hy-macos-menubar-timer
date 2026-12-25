@@ -72,7 +72,7 @@ struct AppWindowCheck {
     }
 
     private func scroll(to element: AXUIElement, above footer: AXUIElement) throws {
-        try require("visible \(names(element))") {
+        try require("visible \(names(element))") { () -> Bool? in
             guard let target = frame(of: element), let edge = frame(of: footer)?.minY else { return nil }
             if target.maxY < edge { return true }
             let event = CGEvent(
