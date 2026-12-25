@@ -6,10 +6,11 @@ struct SessionLogView: View {
     let tracker: Tracker
     let now: Date
     let focusDuration: TimeInterval
+    @Bindable var selection: SessionLogSelection
 
     var body: some View {
-        DisclosureGroup(strings("Session log")) {
-            SessionLog(tracker: tracker, now: now, focusDuration: focusDuration)
+        DisclosureGroup(strings("Session log"), isExpanded: $selection.isOpen) {
+            SessionLog(tracker: tracker, now: now, focusDuration: focusDuration, selection: selection)
                 .padding(.top, 6)
         }
     }
@@ -19,6 +20,7 @@ struct SessionLog: View {
     let tracker: Tracker
     let now: Date
     let focusDuration: TimeInterval
+    let selection: SessionLogSelection
     @State private var editing: SavedSession?
 
     var body: some View {
@@ -29,7 +31,7 @@ struct SessionLog: View {
             } else {
                 MissedSessionEntry(tracker: tracker, now: now, focusDuration: focusDuration)
             }
-            SessionLogList(tracker: tracker) { editing = $0 }
+            SessionLogList(tracker: tracker, selection: selection) { editing = $0 }
         }
     }
 }
@@ -66,12 +68,12 @@ struct SessionLogList: View {
 
     @Environment(\.strings) private var strings
     let tracker: Tracker
+    @Bindable var selection: SessionLogSelection
     var onEdit: (SavedSession) -> Void = { _ in }
-    @State private var day: Date?
 
     private var shownIndices: [Int] {
         let sessions = tracker.data.sessions
-        guard let day else { return sessions.indices.suffix(Self.limit).reversed() }
+        guard let day = selection.day else { return sessions.indices.suffix(Self.limit).reversed() }
         return SessionLogDays.indices(on: day, in: sessions).reversed()
     }
 
@@ -109,7 +111,7 @@ struct SessionLogList: View {
                     .foregroundStyle(.secondary)
             } else {
                 let indices = shownIndices
-                SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $day)
+                SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $selection.day)
                 ScrollView {
                     VStack(spacing: 8) {
                         ForEach(indices, id: \.self) { index in
@@ -124,7 +126,7 @@ struct SessionLogList: View {
                     }
                 }
                 .frame(height: min(160, CGFloat(indices.count) * 40))
-                .id(day)
+                .id(selection.day)
             }
         }
     }

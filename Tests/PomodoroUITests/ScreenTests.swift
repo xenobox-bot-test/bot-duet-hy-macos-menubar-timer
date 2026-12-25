@@ -260,7 +260,7 @@ final class ScreenTests: XCTestCase {
             controller.toggle()
             pass(controller.timer.phaseDuration)
         }
-        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        let log = SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
         assertShows(try ScreenReader.read("session log", log), ["Focus", "Write report", "25 min", "Short Break", "5 min"])
         tracker.removeSession(at: 0)
         let afterRemoval = try ScreenReader.read("session log after removal", log)

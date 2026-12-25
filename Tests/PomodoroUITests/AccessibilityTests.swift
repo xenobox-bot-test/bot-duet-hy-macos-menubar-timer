@@ -201,7 +201,7 @@ final class AccessibilityTests: XCTestCase {
         controller.onCompletion = tracker.record
         controller.toggle()
         pass(1500)
-        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        let log = SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
         assertReads(read("log en", log, in: english), ["Focus: Write report, May 9, 2026", "Delete Focus: Write report, May 9, 2026"])
         assertReads(read("log ko", log, in: try korean()), ["집중: Write report, 2026년 5월 9일", "집중: Write report 지우기, 2026년 5월 9일"])
     }
@@ -211,34 +211,38 @@ final class AccessibilityTests: XCTestCase {
         for hoursAgo in [97.0, 96, 24, 0] {
             tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - hoursAgo * hour))
         }
-        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        func log() -> some View {
+            SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
+        }
         let earlier = AccessibilityReader.Step.press("Earlier day")
         let later = AccessibilityReader.Step.press("Later day")
-        XCTAssertTrue(read("log latest", log, in: english).contains("StaticText: Latest sessions"))
-        assertReads(read("log latest ko", log, in: try korean()), ["이전 날짜", "최근 세션", "다음 날짜"])
-        assertReads(read("log one day", log, in: english, after: [earlier]), ["Sat, May 9, 2026", "1 session, 25 min"])
-        let twoDays = read("log two days", log, in: english, after: [earlier, earlier])
+        XCTAssertTrue(read("log latest", log(), in: english).contains("StaticText: Latest sessions"))
+        assertReads(read("log latest ko", log(), in: try korean()), ["이전 날짜", "최근 세션", "다음 날짜"])
+        assertReads(read("log one day", log(), in: english, after: [earlier]), ["Sat, May 9, 2026", "1 session, 25 min"])
+        let twoDays = read("log two days", log(), in: english, after: [earlier, earlier])
         assertReads(twoDays, ["Fri, May 8, 2026", "Delete Focus, May 8, 2026"])
         XCTAssertFalse(twoDays.contains { $0.contains("May 9") || $0.contains("May 5") })
-        let oldest = read("log oldest day", log, in: english, after: [earlier, earlier, earlier])
+        let oldest = read("log oldest day", log(), in: english, after: [earlier, earlier, earlier])
         assertReads(oldest, ["Tue, May 5, 2026", "2 sessions, 50 min"])
-        XCTAssertEqual(read("log past oldest", log, in: english, after: [earlier, earlier, earlier, earlier]), oldest)
-        XCTAssertEqual(read("log back a day", log, in: english, after: [earlier, earlier, earlier, later]), twoDays)
-        assertReads(read("log back to latest", log, in: english, after: [earlier, later]), ["Latest sessions"])
+        XCTAssertEqual(read("log past oldest", log(), in: english, after: [earlier, earlier, earlier, earlier]), oldest)
+        XCTAssertEqual(read("log back a day", log(), in: english, after: [earlier, earlier, earlier, later]), twoDays)
+        assertReads(read("log back to latest", log(), in: english, after: [earlier, later]), ["Latest sessions"])
     }
 
     func testDeletingTheLastSessionOfADayCanBeUndoneThere() throws {
         for daysAgo in [2.0, 1, 0] {
             tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
         }
-        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        func log() -> some View {
+            SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
+        }
         let name = "Delete Focus, \(rowDate(date - 24 * 3600))"
         let earlier = AccessibilityReader.Step.press("Earlier day")
-        let emptied = read("log day emptied", log, in: english, after: [earlier, earlier, .press(name)])
+        let emptied = read("log day emptied", log(), in: english, after: [earlier, earlier, .press(name)])
         assertReads(emptied, ["Session deleted", "Undo", "Fri, May 8, 2026", "0 sessions, 0 min"])
         XCTAssertEqual(tracker.data.sessions.count, 2)
         tracker.restoreRemovedSession()
-        let undone = read("log day restored", log, in: english, after: [earlier, earlier, .press(name), .press("Undo")])
+        let undone = read("log day restored", log(), in: english, after: [earlier, earlier, .press(name), .press("Undo")])
         assertReads(undone, ["Fri, May 8, 2026", "1 session, 25 min", name])
         XCTAssertEqual(tracker.data.sessions.count, 3)
     }
@@ -275,7 +279,7 @@ final class AccessibilityTests: XCTestCase {
         _ = AccessibilityReader.read("missed pressed", form(0, 30), after: [.press("Add session")])
         XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500, 1800])
         XCTAssertEqual(tracker.data.sessions[1].taskID, tracker.data.tasks[0].id)
-        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        let log = SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
         assertReads(read("added ko", log, in: try korean()), ["세션을 추가했어요", "되돌리기"])
         assertReads(AccessibilityReader.read("added undone", log, after: [.press("Undo")]), ["Focus: Write report"])
         XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500])
@@ -285,7 +289,8 @@ final class AccessibilityTests: XCTestCase {
         tracker.addTask(titled: "Write report")
         tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 3600))
         tracker.record(PomodoroTimer.Completion(phase: .shortBreak, duration: 300, endedAt: date - 3300))
-        let log = SessionLog(tracker: tracker, now: date, focusDuration: 1500).frame(width: 268)
+        let log = SessionLog(tracker: tracker, now: date, focusDuration: 1500, selection: SessionLogSelection())
+            .frame(width: 268)
         let name = "Edit Focus: Write report, \(rowDate(date - 3600))"
         let opened = read("edit opened", log, in: english, after: [.press(name)])
         assertReads(opened, [
@@ -466,6 +471,21 @@ final class AccessibilityTests: XCTestCase {
         return WeekChart(sessions: sessions, now: date)
             .frame(width: 268)
             .environment(\.locale, english.locale)
+    }
+
+    func testPressingADayInTheChartOpensItsSessions() throws {
+        for daysAgo in [2.0, 1, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
+        }
+        let closed = read("chart before press", popover(), in: english)
+        XCTAssertFalse(closed.contains { $0.contains("Earlier day") })
+        let opened = read("chart pressed", popover(), in: english, after: [.press("Friday, May 8")])
+        assertReads(opened, ["Fri, May 8, 2026, 1 session, 25 min", "Earlier day", "Later day", "Delete Focus, May 8, 2026"])
+        XCTAssertFalse(opened.contains { $0.contains("Delete Focus, May 9") })
+        let turned = read("chart pressed and turned", popover(), in: english, after: [
+            .press("Friday, May 8"), .press("Later day")
+        ])
+        assertReads(turned, ["Sat, May 9, 2026, 1 session, 25 min"])
     }
 
     func testChartTurnsToEarlierWeeksWithVoiceOver() throws {

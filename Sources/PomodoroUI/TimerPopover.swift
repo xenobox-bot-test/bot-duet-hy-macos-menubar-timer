@@ -5,11 +5,14 @@ import SwiftUI
 public struct TimerPopover: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    private static let logID = "log"
+
     let controller: TimerController
     let tracker: Tracker
     let goal: DailyGoal
     let openSettings: () -> Void
     let maxHeight: CGFloat?
+    @State private var log = SessionLogSelection()
 
     public init(
         controller: TimerController,
@@ -33,10 +36,15 @@ public struct TimerPopover: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                content
+            ScrollViewReader { scroll in
+                ScrollView {
+                    content
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: log.day) { _, day in
+                    if day != nil { Task { scroll.scrollTo(Self.logID, anchor: .bottom) } }
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
             Divider()
             SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
                 .padding(.horizontal)
@@ -75,13 +83,15 @@ public struct TimerPopover: View {
             Divider()
             TaskListView(tracker: tracker)
             Divider()
-            DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now)
+            DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now, onOpen: log.open)
             TaskFocusView(data: tracker.data, now: controller.now)
             SessionLogView(
                 tracker: tracker,
                 now: controller.now,
-                focusDuration: controller.timer.configuration.focusDuration
+                focusDuration: controller.timer.configuration.focusDuration,
+                selection: log
             )
+            .id(Self.logID)
 
             if tracker.storageError != nil || tracker.unreadableFileCopy != nil {
                 StorageNotice(tracker: tracker)

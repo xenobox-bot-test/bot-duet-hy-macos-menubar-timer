@@ -7,6 +7,7 @@ struct WeekChart: View {
     @Environment(\.locale) private var locale
     let sessions: [SessionRecord]
     let now: Date
+    var onOpen: (Date) -> Void = { _ in }
     @State private var chosenPage = 0
 
     private var lastPage: Int { StatisticsPages.count(for: sessions, endingAt: now) - 1 }
@@ -54,15 +55,36 @@ struct WeekChart: View {
                 y: .value(strings("Minutes"), item.focusTime / 60)
             )
             .foregroundStyle(.red)
-            .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide).month().day().locale(locale)))
-            .accessibilityValue(item.summary(in: strings))
+            .accessibilityHidden(true)
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .day)) { _ in
                 AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
             }
         }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let plot = proxy.plotFrame.map({ geometry[$0] }) {
+                    HStack(spacing: 0) {
+                        ForEach(days, id: \.day, content: dayButton)
+                    }
+                    .frame(width: plot.width, height: plot.height)
+                    .offset(x: plot.minX, y: plot.minY)
+                }
+            }
+        }
         .frame(height: 80)
+    }
+
+    private func dayButton(_ item: DailyStatistics) -> some View {
+        Button { onOpen(item.day) } label: {
+            Color.clear.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(item.focusCount == 0)
+        .help(strings("Click a day to see its sessions"))
+        .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide).month().day().locale(locale)))
+        .accessibilityValue(item.summary(in: strings))
     }
 
     private func dates(of days: [DailyStatistics]) -> String {
