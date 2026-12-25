@@ -59,12 +59,13 @@ struct SettingsWindowCheck {
     }
 
     private func openPopover() throws {
-        if popoverIsOpen {
+        guard !popoverIsOpen else { throw CheckFailure(description: "the popover is still open") }
+        for attempt in 1...3 {
             try click(try require("menu bar item") { menuBarItem })
-            try require("closed popover") { popoverIsOpen ? nil : true }
+            if wait({ popoverIsOpen }) { return Self.report("popover opened with click \(attempt)") }
+            Self.report("popover did not open, front app \(frontApp)")
         }
-        try click(try require("menu bar item") { menuBarItem })
-        try require("popover") { popoverIsOpen ? true : nil }
+        throw CheckFailure(description: "no popover")
     }
 
     private var popoverIsOpen: Bool { find(in: root) { names($0).contains("Restart Cycle") } != nil }
@@ -76,6 +77,7 @@ struct SettingsWindowCheck {
                 ? true : nil
         }
         Self.report("\(moment): front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
+        Self.report("popover still open: \(popoverIsOpen)")
     }
 
     private var frontApp: String { NSWorkspace.shared.frontmostApplication?.localizedName ?? "none" }

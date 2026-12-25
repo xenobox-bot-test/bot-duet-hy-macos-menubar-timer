@@ -111,6 +111,7 @@ struct TimerControls: View {
 
 struct SessionActions: View {
     @Environment(\.strings) private var strings
+    @Environment(\.dismiss) private var dismiss
     let controller: TimerController
     let tracker: Tracker
     let openSettings: () -> Void
@@ -122,8 +123,11 @@ struct SessionActions: View {
             Button(strings("Export CSV")) { SessionExporter.run(tracker.data, strings: strings) }
                 .disabled(tracker.data.sessions.isEmpty)
             Spacer(minLength: 0)
-            Button(strings("Settings"), action: openSettings)
-                .keyboardShortcut(",")
+            Button(strings("Settings")) {
+                dismiss()
+                openSettings()
+            }
+            .keyboardShortcut(",")
             Spacer(minLength: 0)
             Button(strings("Quit")) { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q")
