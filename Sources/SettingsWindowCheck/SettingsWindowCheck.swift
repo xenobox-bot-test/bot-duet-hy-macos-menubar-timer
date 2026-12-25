@@ -104,7 +104,7 @@ struct SettingsWindowCheck {
             .filter { $0[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier }
             .map { window in
                 let bounds = (window[kCGWindowBounds as String] as? NSDictionary)
-                    .flatMap { CGRect(dictionaryRepresentation: $0) } ?? .zero
+                    .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) } ?? .zero
                 return "layer \(window[kCGWindowLayer as String] ?? "?") \(bounds)"
             }
     }
@@ -151,13 +151,13 @@ struct SettingsWindowCheck {
 
     private func click(_ element: AXUIElement) throws {
         var last: CGRect?
-        let frame = try require("steady position for \(names(element))") {
+        let steady = try require("steady position for \(names(element))") {
             let previous = last
             pause(0.2)
             last = frame(of: element)
             return last == previous ? last : nil
         }
-        let point = CGPoint(x: frame.midX, y: frame.midY)
+        let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
             CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)?
