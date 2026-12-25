@@ -1,0 +1,174 @@
+import AppKit
+import ApplicationServices
+
+struct CheckFailure: Error, CustomStringConvertible {
+    let description: String
+}
+
+@main
+@MainActor
+struct SettingsWindowCheck {
+    let app: NSRunningApplication
+    var root: AXUIElement { AXUIElementCreateApplication(app.processIdentifier) }
+
+    static func main() throws {
+        guard
+            let app = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == "PomodoroBar" })
+        else { throw CheckFailure(description: "PomodoroBar is not running") }
+        report("accessibility allowed: \(AXIsProcessTrusted()), events allowed: \(CGPreflightPostEventAccess())")
+        let check = SettingsWindowCheck(app: app)
+        switch CommandLine.arguments.last {
+        case "open": try check.openFromPopover()
+        case "close": try check.closeAndReopen()
+        default: throw CheckFailure(description: "usage: SettingsWindowCheck open|close")
+        }
+    }
+
+    private func openFromPopover() throws {
+        NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.finder" }?.activate()
+        _ = wait { frontApp == "Finder" }
+        Self.report("front app before: \(frontApp)")
+        try openPopover()
+        let button = try require("Settings button") { find(in: root) { role($0) == "AXButton" && names($0).contains("Settings") } }
+        try click(button)
+        try expectSettingsWindow("after a click")
+    }
+
+    private func closeAndReopen() throws {
+        try closeWithTheKeyboard()
+        try openPopover()
+        press(43, .maskCommand)
+        try expectSettingsWindow("after Command-comma")
+        try closeWithTheKeyboard()
+    }
+
+    private func closeWithTheKeyboard() throws {
+        press(13, .maskCommand)
+        try require("closed window") { settingsWindow == nil ? true : nil }
+        guard !app.isTerminated, menuBarItem != nil else { throw CheckFailure(description: "the app left the menu bar") }
+        Self.report("closed with Command-W, still in the menu bar")
+    }
+
+    private func openPopover() throws {
+        try click(try require("menu bar item") { menuBarItem })
+        try require("popover") { find(in: root) { names($0).contains("Restart Cycle") } }
+    }
+
+    private func expectSettingsWindow(_ moment: String) throws {
+        try require("settings window \(moment)") { settingsWindow }
+        try require("settings window in front \(moment)") {
+            frontApp == "PomodoroBar" && focusedWindowTitle == "Settings" && topWindowOwner == app.processIdentifier
+                ? true : nil
+        }
+        Self.report("\(moment): front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
+    }
+
+    private var frontApp: String { NSWorkspace.shared.frontmostApplication?.localizedName ?? "none" }
+
+    private var menuBarItem: AXUIElement? {
+        let bar: AXUIElement? = attribute("AXExtrasMenuBar", of: root)
+        return bar.flatMap { children($0).first }
+    }
+
+    private var settingsWindow: AXUIElement? {
+        let windows: [AXUIElement] = attribute(kAXWindowsAttribute, of: root) ?? []
+        return windows.first { attribute(kAXTitleAttribute, of: $0) == "Settings" }
+    }
+
+    private var focusedWindowTitle: String? {
+        let window: AXUIElement? = attribute(kAXFocusedWindowAttribute, of: root)
+        return window.flatMap { attribute(kAXTitleAttribute, of: $0) }
+    }
+
+    private var topWindowOwner: pid_t? {
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
+        let top = windows.first { $0[kCGWindowLayer as String] as? Int == 0 }
+        return top?[kCGWindowOwnerPID as String] as? pid_t
+    }
+
+    private func attribute<Value>(_ name: String, of element: AXUIElement) -> Value? {
+        var value: CFTypeRef?
+        AXUIElementCopyAttributeValue(element, name as CFString, &value)
+        return value as? Value
+    }
+
+    private func children(_ element: AXUIElement) -> [AXUIElement] {
+        attribute(kAXChildrenAttribute, of: element) ?? []
+    }
+
+    private func role(_ element: AXUIElement) -> String? { attribute(kAXRoleAttribute, of: element) }
+
+    private func names(_ element: AXUIElement) -> [String] {
+        [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute].compactMap { attribute($0, of: element) }
+    }
+
+    private func find(in element: AXUIElement, where matches: (AXUIElement) -> Bool) -> AXUIElement? {
+        if matches(element) { return element }
+        for child in children(element) {
+            if let found = find(in: child, where: matches) { return found }
+        }
+        return nil
+    }
+
+    private func outline(_ element: AXUIElement, depth: Int = 0) -> String {
+        let line = String(repeating: "  ", count: depth) + "\(role(element) ?? "?") \(names(element))\n"
+        return line + children(element).map { outline($0, depth: depth + 1) }.joined()
+    }
+
+    private func click(_ element: AXUIElement) throws {
+        var position = CGPoint.zero
+        var size = CGSize.zero
+        guard
+            let positionValue: AXValue = attribute(kAXPositionAttribute, of: element),
+            let sizeValue: AXValue = attribute(kAXSizeAttribute, of: element),
+            AXValueGetValue(positionValue, .cgPoint, &position),
+            AXValueGetValue(sizeValue, .cgSize, &size)
+        else { throw CheckFailure(description: "no position for \(names(element))") }
+        let point = CGPoint(x: position.x + size.width / 2, y: position.y + size.height / 2)
+        Self.report("clicking \(names(element)) at \(point)")
+        for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+            CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)?
+                .post(tap: .cghidEventTap)
+            pause(0.1)
+        }
+    }
+
+    private func press(_ key: CGKeyCode, _ flags: CGEventFlags) {
+        for isDown in [true, false] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: isDown)
+            event?.flags = flags
+            event?.post(tap: .cghidEventTap)
+            pause(0.05)
+        }
+    }
+
+    private func pause(_ seconds: TimeInterval) {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
+    }
+
+    private func wait(_ condition: () -> Bool) -> Bool {
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while !condition() {
+            guard Date() < deadline else { return false }
+            pause(0.05)
+        }
+        return true
+    }
+
+    @discardableResult
+    private func require<Value>(_ name: String, _ value: () -> Value?) throws -> Value {
+        var found: Value?
+        guard wait({ found = value(); return found != nil }), let found else {
+            Self.report("front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
+            print(outline(root))
+            throw CheckFailure(description: "no \(name)")
+        }
+        return found
+    }
+
+    private static func report(_ message: String) {
+        print("[settings window] \(message)")
+        fflush(stdout)
+    }
+}
