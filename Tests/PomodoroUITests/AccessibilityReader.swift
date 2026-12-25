@@ -72,8 +72,7 @@ enum AccessibilityReader {
         defer { window.close() }
         host.layoutSubtreeIfNeeded()
         _ = children(of: host)
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
-
+        Settling.wait("accessibility", isReady: { !$0.isEmpty }) { describe(host) }
         return body(host)
     }
 

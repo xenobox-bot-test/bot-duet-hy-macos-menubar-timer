@@ -18,13 +18,17 @@ enum ScreenReader {
         window.isReleasedWhenClosed = false
         window.contentView = host
         host.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        try Settling.wait(name, isReady: { $0.contains { $0 != 255 } }) { try pixels(host) }
 
         let lines = try [2, 3, 4].flatMap { scale in
             try TextRecognizer.lines(in: draw(host, scale: scale)).map(\.text)
         }
         print("[screen] \(name) \(Int(host.bounds.width))x\(Int(host.bounds.height)): \(lines.joined(separator: " | "))")
         return lines.joined(separator: "\n")
+    }
+
+    private static func pixels(_ host: NSView) throws -> Data {
+        try XCTUnwrap(draw(host, scale: 1).dataProvider?.data as Data?)
     }
 
     private static func draw(_ host: NSView, scale: Int) throws -> CGImage {
@@ -37,8 +41,8 @@ enum ScreenReader {
             hasAlpha: true,
             isPlanar: false,
             colorSpaceName: .deviceRGB,
-            bytesPerRow: 0,
-            bitsPerPixel: 0
+            bytesPerRow: Int(host.bounds.width) * scale * 4,
+            bitsPerPixel: 32
         ))
         bitmap.size = host.bounds.size
         host.cacheDisplay(in: host.bounds, to: bitmap)
