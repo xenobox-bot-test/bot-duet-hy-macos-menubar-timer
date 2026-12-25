@@ -32,3 +32,29 @@ struct SessionDays {
         return local.dateComponents(units, from: session.endedAt)
     }
 }
+
+struct DayFinder {
+    private let calendar: Calendar
+    private var last: (zone: String?, times: DateInterval, day: Date)?
+
+    init(calendar: Calendar) {
+        self.calendar = calendar
+    }
+
+    mutating func day(of session: SessionRecord) -> Date? {
+        if let last,
+           last.zone == session.timeZoneIdentifier,
+           last.times.start <= session.endedAt,
+           session.endedAt < last.times.end {
+            return last.day
+        }
+        var local = calendar
+        if let zone = session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) { local.timeZone = zone }
+        guard
+            let times = local.dateInterval(of: .day, for: session.endedAt),
+            let day = SessionDays.day(of: session, in: calendar).map(calendar.startOfDay)
+        else { return nil }
+        last = (session.timeZoneIdentifier, times, day)
+        return day
+    }
+}

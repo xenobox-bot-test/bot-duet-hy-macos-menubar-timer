@@ -205,6 +205,43 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("log ko", log, in: try korean()), ["집중: Write report, 2026년 5월 9일", "집중: Write report 지우기, 2026년 5월 9일"])
     }
 
+    func testSessionLogTurnsThroughDaysWithSessions() throws {
+        let hour: TimeInterval = 3600
+        for hoursAgo in [97.0, 96, 24, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - hoursAgo * hour))
+        }
+        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        let earlier = AccessibilityReader.Step.press("Earlier day")
+        let later = AccessibilityReader.Step.press("Later day")
+        XCTAssertTrue(read("log latest", log, in: english).contains("StaticText: Latest sessions"))
+        assertReads(read("log latest ko", log, in: try korean()), ["이전 날짜", "최근 세션", "다음 날짜"])
+        assertReads(read("log one day", log, in: english, after: [earlier]), ["Sat, May 9, 2026", "1 session, 25 min"])
+        let twoDays = read("log two days", log, in: english, after: [earlier, earlier])
+        assertReads(twoDays, ["Fri, May 8, 2026", "Delete Focus, May 8, 2026"])
+        XCTAssertFalse(twoDays.contains { $0.contains("May 9") || $0.contains("May 5") })
+        let oldest = read("log oldest day", log, in: english, after: [earlier, earlier, earlier])
+        assertReads(oldest, ["Tue, May 5, 2026", "2 sessions, 50 min"])
+        XCTAssertEqual(read("log past oldest", log, in: english, after: [earlier, earlier, earlier, earlier]), oldest)
+        XCTAssertEqual(read("log back a day", log, in: english, after: [earlier, earlier, earlier, later]), twoDays)
+        assertReads(read("log back to latest", log, in: english, after: [earlier, later]), ["Latest sessions"])
+    }
+
+    func testDeletingTheLastSessionOfADayCanBeUndoneThere() throws {
+        for daysAgo in [2.0, 1, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
+        }
+        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        let name = "Delete Focus, \(rowDate(date - 24 * 3600))"
+        let earlier = AccessibilityReader.Step.press("Earlier day")
+        let emptied = read("log day emptied", log, in: english, after: [earlier, earlier, .press(name)])
+        assertReads(emptied, ["Session deleted", "Undo", "Fri, May 8, 2026", "0 sessions, 0 min"])
+        XCTAssertEqual(tracker.data.sessions.count, 2)
+        tracker.restoreRemovedSession()
+        let undone = read("log day restored", log, in: english, after: [earlier, earlier, .press(name), .press("Undo")])
+        assertReads(undone, ["Fri, May 8, 2026", "1 session, 25 min", name])
+        XCTAssertEqual(tracker.data.sessions.count, 3)
+    }
+
     func testMissedSessionFormIsReadAndAddsASession() throws {
         tracker.addTask(titled: "Write report")
         controller.onCompletion = tracker.record

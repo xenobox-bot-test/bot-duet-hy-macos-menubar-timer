@@ -49,6 +49,9 @@
 "No task" = "No task";
 "Deleted tasks" = "Deleted tasks";
 "Session log" = "Session log";
+"Latest sessions" = "Latest sessions";
+"Earlier day" = "Earlier day";
+"Later day" = "Later day";
 "Focused for %lld min" = "Focused for %lld min";
 "Add to log" = "Add to log";
 "No sessions yet" = "No sessions yet";

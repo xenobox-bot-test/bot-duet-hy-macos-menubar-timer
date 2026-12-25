@@ -67,9 +67,12 @@ struct SessionLogList: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
     var onEdit: (SavedSession) -> Void = { _ in }
+    @State private var day: Date?
 
-    private var recentSessions: [EnumeratedSequence<[SessionRecord]>.Element] {
-        tracker.data.sessions.enumerated().suffix(Self.limit).reversed()
+    private var shownIndices: [Int] {
+        let sessions = tracker.data.sessions
+        guard let day else { return sessions.indices.suffix(Self.limit).reversed() }
+        return SessionLogDays.indices(on: day, in: sessions).reversed()
     }
 
     var body: some View {
@@ -105,9 +108,12 @@ struct SessionLogList: View {
                 Text(strings("No sessions yet"))
                     .foregroundStyle(.secondary)
             } else {
+                let indices = shownIndices
+                SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $day)
                 ScrollView {
                     VStack(spacing: 8) {
-                        ForEach(recentSessions, id: \.offset) { index, session in
+                        ForEach(indices, id: \.self) { index in
+                            let session = tracker.data.sessions[index]
                             SessionRow(
                                 session: session,
                                 taskName: taskName(of: session),
@@ -117,7 +123,8 @@ struct SessionLogList: View {
                         }
                     }
                 }
-                .frame(height: min(160, CGFloat(tracker.data.sessions.count) * 40))
+                .frame(height: min(160, CGFloat(indices.count) * 40))
+                .id(day)
             }
         }
     }
@@ -126,6 +133,49 @@ struct SessionLogList: View {
         session.taskID.map { id in
             tracker.data.tasks.first { $0.id == id }?.title ?? strings("Deleted task")
         }
+    }
+}
+
+private struct SessionLogDayPicker: View {
+    @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
+    let sessions: [SessionRecord]
+    let shown: [Int]
+    @Binding var day: Date?
+
+    var body: some View {
+        let earlier = SessionLogDays.previous(before: day, in: sessions)
+        HStack {
+            turnButton(strings("Earlier day"), "chevron.left", isEnabled: earlier != nil) { day = earlier }
+            VStack(spacing: 0) {
+                if let day {
+                    Text(day.formatted(.dateTime.weekday().month().day().year().locale(locale)))
+                    Text(DailyStatistics(sessions: shown.map { sessions[$0] }, day: day).summary(in: strings))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(strings("Latest sessions"))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+            turnButton(strings("Later day"), "chevron.right", isEnabled: day != nil) {
+                day = day.flatMap { SessionLogDays.next(after: $0, in: sessions) }
+            }
+        }
+    }
+
+    private func turnButton(
+        _ title: String,
+        _ symbol: String,
+        isEnabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) { Image(systemName: symbol) }
+            .buttonStyle(.borderless)
+            .disabled(!isEnabled)
+            .help(title)
+            .accessibilityLabel(title)
     }
 }
 

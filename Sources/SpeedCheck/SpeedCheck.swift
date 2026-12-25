@@ -41,6 +41,11 @@ struct SpeedCheck {
         try report(label, "load") { _ = try store.load() }
         report(label, "today") { _ = DailyStatistics(sessions: data.sessions, day: now) }
         report(label, "days in a row") { _ = FocusStreak.days(in: data.sessions, endingAt: now) }
+        report(label, "turn the log to an earlier day") {
+            let day = SessionLogDays.previous(before: nil, in: data.sessions) ?? now
+            _ = SessionLogDays.previous(before: day, in: data.sessions)
+            _ = SessionLogDays.indices(on: day, in: data.sessions)
+        }
         report(label, "week chart") {
             _ = StatisticsPages.count(for: data.sessions, endingAt: now)
             _ = StatisticsPages.statistics(onPage: 0, endingAt: now, sessions: data.sessions)
