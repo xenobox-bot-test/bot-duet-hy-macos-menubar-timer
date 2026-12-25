@@ -1,0 +1,56 @@
+import XCTest
+@testable import PomodoroCore
+
+@MainActor
+final class TaskOrderTests: XCTestCase {
+    private let folder = FileManager.default.temporaryDirectory
+        .appending(path: "PomodoroCoreTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    private lazy var store = TrackerStore(fileURL: folder.appending(path: "tracker.json"))
+    private lazy var tracker = Tracker(store: store)
+    private lazy var ids = ["First", "Second", "Third"].compactMap { tracker.addTask(titled: $0)?.id }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    private var titles: [String] { tracker.data.tasks.map(\.title) }
+
+    func testMovesOneStepAndStopsAtTheEnds() {
+        tracker.moveTask(ids[0], by: 1)
+        XCTAssertEqual(titles, ["Second", "First", "Third"])
+        tracker.moveTask(ids[0], by: 1)
+        XCTAssertEqual(titles, ["Second", "Third", "First"])
+        XCTAssertFalse(tracker.canMoveTask(ids[0], by: 1))
+        tracker.moveTask(ids[0], by: 1)
+        XCTAssertEqual(titles, ["Second", "Third", "First"])
+        XCTAssertFalse(tracker.canMoveTask(ids[1], by: -1))
+        tracker.moveTask(ids[2], by: -1)
+        XCTAssertEqual(titles, ["Third", "Second", "First"])
+        XCTAssertFalse(tracker.canMoveTask(UUID(), by: 1))
+    }
+
+    func testOrderSurvivesRelaunch() {
+        tracker.moveTask(ids[2], by: -1)
+        XCTAssertEqual(Tracker(store: store).data.tasks.map(\.title), ["First", "Third", "Second"])
+    }
+
+    func testDoneAndPickedTasksStayTheSameTasks() {
+        tracker.toggleDone(ids[0])
+        tracker.selectTask(ids[2])
+        tracker.moveTask(ids[0], by: 1)
+        tracker.moveTask(ids[2], by: -1)
+        XCTAssertEqual(titles, ["Second", "Third", "First"])
+        let relaunched = Tracker(store: store)
+        XCTAssertEqual(relaunched.data.tasks.filter(\.isDone).map(\.title), ["First"])
+        XCTAssertEqual(relaunched.activeTask?.title, "Third")
+    }
+
+    func testFocusInProgressStaysWithItsTask() {
+        tracker.selectTask(ids[1])
+        tracker.beginFocus()
+        tracker.moveTask(ids[1], by: -1)
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: Date()))
+        XCTAssertEqual(tracker.data.tasks.map(\.completedFocuses), [1, 0, 0])
+        XCTAssertEqual(tracker.data.sessions.map(\.taskID), [ids[1]])
+    }
+}

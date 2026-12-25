@@ -72,6 +72,26 @@ public final class Tracker {
         save()
     }
 
+    public func canMoveTask(_ id: UUID, by offset: Int) -> Bool {
+        destination(of: id, movedBy: offset) != nil
+    }
+
+    public func moveTask(_ id: UUID, by offset: Int) {
+        guard let (index, target) = destination(of: id, movedBy: offset) else { return }
+        let task = data.tasks.remove(at: index)
+        data.tasks.insert(task, at: target)
+        save()
+    }
+
+    private func destination(of id: UUID, movedBy offset: Int) -> (index: Int, target: Int)? {
+        guard
+            offset != 0,
+            let index = data.tasks.firstIndex(where: { $0.id == id }),
+            data.tasks.indices.contains(index + offset)
+        else { return nil }
+        return (index, index + offset)
+    }
+
     public func removeTask(_ id: UUID) {
         data.tasks.removeAll { $0.id == id }
         if data.focusTaskID == id { data.focusTaskID = nil }

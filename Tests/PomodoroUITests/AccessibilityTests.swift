@@ -181,4 +181,26 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("estimate en", row(estimated, nil), in: english), ["Write report, 0 of 1 focus sessions done"])
         assertReads(read("estimate ko", row(estimated, nil), in: try korean()), ["Write report, 집중 1회 중 0회 완료"])
     }
+
+    func testTasksMoveWithVoiceOverActions() throws {
+        for title in ["First", "Second", "Third"] { tracker.addTask(titled: title) }
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let koreanList = list.environment(\.strings, try korean().strings)
+        XCTAssertEqual(AccessibilityReader.actions(on: "First", in: list).map(\.name), ["Move down"])
+        XCTAssertEqual(AccessibilityReader.actions(on: "Second", in: list).map(\.name), ["Move up", "Move down"])
+        XCTAssertEqual(AccessibilityReader.actions(on: "Third", in: koreanList).map(\.name), ["위로 옮기기"])
+        XCTAssertTrue(AccessibilityReader.perform("Move up", on: "Third", in: list))
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["First", "Third", "Second"])
+    }
+
+    func testPickedTaskMovesWithTheKeyboard() {
+        for title in ["First", "Second", "Third"] { tracker.addTask(titled: title) }
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let modifiers: NSEvent.ModifierFlags = [.command, .option, .numericPad, .function]
+        XCTAssertTrue(AccessibilityReader.press(125, NSDownArrowFunctionKey, modifiers, in: list))
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Second", "First", "Third"])
+        XCTAssertTrue(AccessibilityReader.press(126, NSUpArrowFunctionKey, modifiers, in: list))
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["First", "Second", "Third"])
+        XCTAssertEqual(tracker.activeTask?.title, "First")
+    }
 }
