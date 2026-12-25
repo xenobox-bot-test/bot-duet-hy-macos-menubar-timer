@@ -22,6 +22,21 @@ struct TaskListView: View {
             }
             .frame(height: tracker.data.tasks.isEmpty ? 0 : min(140, CGFloat(tracker.data.tasks.count) * 26))
         }
+        .background {
+            Group {
+                moveButton(strings("Move up"), by: -1, key: .upArrow)
+                moveButton(strings("Move down"), by: 1, key: .downArrow)
+            }
+            .opacity(0)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func moveButton(_ title: String, by offset: Int, key: KeyEquivalent) -> some View {
+        Button(title) {
+            if let id = tracker.data.activeTaskID { tracker.moveTask(id, by: offset) }
+        }
+        .keyboardShortcut(key, modifiers: [.command, .option])
     }
 }
 
@@ -83,6 +98,14 @@ struct TaskRow: View {
             }
         }
         .buttonStyle(.plain)
+        .contextMenu { moveButtons }
+    }
+
+    @ViewBuilder private var moveButtons: some View {
+        Button(strings("Move up")) { tracker.moveTask(task.id, by: -1) }
+            .disabled(!tracker.canMoveTask(task.id, by: -1))
+        Button(strings("Move down")) { tracker.moveTask(task.id, by: 1) }
+            .disabled(!tracker.canMoveTask(task.id, by: 1))
     }
 
     private var title: some View {
@@ -100,6 +123,14 @@ struct TaskRow: View {
         .help(task.title)
         .accessibilityValue(progress)
         .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityActions {
+            if tracker.canMoveTask(task.id, by: -1) {
+                Button(strings("Move up")) { tracker.moveTask(task.id, by: -1) }
+            }
+            if tracker.canMoveTask(task.id, by: 1) {
+                Button(strings("Move down")) { tracker.moveTask(task.id, by: 1) }
+            }
+        }
     }
 
     private var estimate: some View {
