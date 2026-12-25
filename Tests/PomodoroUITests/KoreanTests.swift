@@ -74,7 +74,14 @@ final class KoreanTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appending(path: "KoreanTests-\(UUID().uuidString)")
         let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
         let controller = TimerController()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: folder.lastPathComponent))
+        defer { defaults.removePersistentDomain(forName: folder.lastPathComponent) }
+        let preferences = AppPreferences(defaults: defaults)
+        preferences.setMenuBarContent(.task)
         for (language, strings) in [("en", Strings.main), ("ko", try korean())] {
+            let picker = width(of: PreferencesView(preferences: preferences), strings)
+            print("[width] \(language) preferences \(picker)")
+            XCTAssertLessThanOrEqual(picker, 268)
             for isRunning in [false, true] {
                 if controller.timer.isRunning != isRunning { controller.toggle() }
                 let controls = width(of: TimerControls(controller: controller), strings)

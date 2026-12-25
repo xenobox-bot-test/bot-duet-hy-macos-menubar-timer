@@ -6,11 +6,22 @@ swift build --product ReadText
 read_text="$(swift build --show-bin-path)/ReadText"
 bundle_id="$(plutil -extract CFBundleIdentifier raw Resources/Info.plist)"
 
+records="$HOME/Library/Application Support/PomodoroBar/tracker.json"
+if [ -e "$records" ]; then
+    echo "$records already exists, not running on a Mac that uses the app"
+    exit 1
+fi
+
 quit() {
     pkill -x PomodoroBar || true
     while pgrep -x PomodoroBar >/dev/null; do sleep 0.2; done
 }
-trap quit EXIT
+cleanup() {
+    quit
+    rm -f "$records"
+    defaults delete "$bundle_id" menuBarContent 2>/dev/null || true
+}
+trap cleanup EXIT
 
 capture() {
     for attempt in {1..10}; do
@@ -39,4 +50,9 @@ launch_and_expect first-launch 25:00
 
 state='{"configuration":{"focusDuration":1500,"shortBreakDuration":300,"longBreakDuration":900,"focusesPerLongBreak":4},"phase":"focus","status":{"paused":{"remaining":754}},"completedFocusesInCycle":1,"startedDuration":1500}'
 defaults write "$bundle_id" timerState -data "$(printf '%s' "$state" | xxd -p | tr -d '\n')"
+defaults write "$bundle_id" menuBarContent task
+mkdir -p "$(dirname "$records")"
+task=8B1C2E0A-5D0F-4C3E-9C55-0D2A7F1B6E11
+printf '{"tasks":[{"id":"%s","title":"Write report","isDone":false,"completedFocuses":0}],"activeTaskID":"%s","sessions":[]}' "$task" "$task" > "$records"
 launch_and_expect relaunch-with-paused-session 12:34
+grep -q "y[0-3]% .*Write report" build/relaunch-with-paused-session.txt
