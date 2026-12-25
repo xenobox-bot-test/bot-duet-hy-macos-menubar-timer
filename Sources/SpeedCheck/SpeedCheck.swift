@@ -14,12 +14,13 @@ struct SpeedCheck {
         NSApplication.shared.setActivationPolicy(.accessory)
         defer { try? FileManager.default.removeItem(at: folder) }
         for sessions in [100, 10_000] {
-            try measure(records(sessions: sessions, tasks: 300), label: "\(sessions) sessions")
+            try measure(records(sessions: sessions, tasks: 300, open: 30), label: "\(sessions) sessions")
         }
+        try measure(records(sessions: 10_000, tasks: 300, open: 300), label: "10000 sessions, 300 open tasks")
     }
 
-    private static func records(sessions count: Int, tasks: Int) -> TrackerData {
-        let tasks = (0..<tasks).map { TaskItem(title: "Task number \($0)", isDone: $0 >= 30, completedFocuses: $0) }
+    private static func records(sessions count: Int, tasks: Int, open: Int) -> TrackerData {
+        let tasks = (0..<tasks).map { TaskItem(title: "Task number \($0)", isDone: $0 >= open, completedFocuses: $0) }
         let sessions = (0..<count).reversed().map { index in
             SessionRecord(
                 phase: index.isMultiple(of: 2) ? .focus : .shortBreak,

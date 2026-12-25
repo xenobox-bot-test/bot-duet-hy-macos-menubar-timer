@@ -4,10 +4,13 @@ public enum SessionCSV {
     public static func text(from data: TrackerData, currentTimeZone: TimeZone = .autoupdatingCurrent) -> String {
         let titles = Dictionary(data.tasks.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
         let header = ["Ended at", "Time zone", "Type", "Minutes", "Task"]
+        var formatters: [TimeZone: ISO8601DateFormatter] = [:]
         let rows = data.sessions.map { session in
             let zone = session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) ?? currentTimeZone
+            let formatter = formatters[zone] ?? timestampFormatter(in: zone)
+            formatters[zone] = formatter
             return [
-                timestamp(session.endedAt, in: zone),
+                formatter.string(from: session.endedAt),
                 zone.identifier,
                 name(of: session.phase),
                 String(format: "%g", session.duration / 60),
@@ -28,10 +31,10 @@ public enum SessionCSV {
         return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 
-    private static func timestamp(_ date: Date, in zone: TimeZone) -> String {
+    private static func timestampFormatter(in zone: TimeZone) -> ISO8601DateFormatter {
         let formatter = ISO8601DateFormatter()
         formatter.timeZone = zone
-        return formatter.string(from: date)
+        return formatter
     }
 
     private static func name(of phase: SessionPhase) -> String {
