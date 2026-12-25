@@ -20,9 +20,21 @@ public struct MenuBarLabel: View {
         phase == .focus && preferences.menuBarContent == .task ? tracker.activeTask?.title : nil
     }
 
+    private var showsProgress: Bool {
+        preferences.menuBarContent == .icon && controller.timer.status != .idle
+    }
+
+    private var icon: Image {
+        guard showsProgress else { return Image(systemName: phase.symbolName) }
+        return Image(nsImage: ProgressRing.image(
+            progress: controller.progress,
+            center: ProgressRing.center(for: controller.timer)
+        ))
+    }
+
     public var body: some View {
         HStack {
-            Image(systemName: phase.symbolName)
+            icon
             if let text = preferences.menuBarContent.text(timeLeft: controller.remainingText, taskTitle: taskTitle) {
                 Text(text).monospacedDigit()
             }
