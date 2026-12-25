@@ -124,8 +124,11 @@ struct SessionActions: View {
         HStack {
             Button(strings("Restart Cycle"), action: controller.resetCycle)
             Spacer(minLength: 0)
-            Button(strings("Export CSV")) { SessionExporter.run(tracker.data, strings: strings) }
-                .disabled(tracker.data.sessions.isEmpty)
+            Button(strings("Export CSV")) {
+                dismiss()
+                SessionExporter.run(tracker.data, strings: strings)
+            }
+            .disabled(tracker.data.sessions.isEmpty)
             Spacer(minLength: 0)
             Button(strings("Settings")) {
                 dismiss()
