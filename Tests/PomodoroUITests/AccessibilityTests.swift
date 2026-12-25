@@ -185,8 +185,8 @@ final class AccessibilityTests: XCTestCase {
             )
             .frame(width: 268)
         }
-        assertReads(read("missed en", form(0, 30), in: english), ["Task, Write report", "Ended at", "Minutes, 30", "Cancel", "Add session"])
-        assertReads(read("missed ko", form(0, 30), in: try korean()), ["작업, Write report", "끝난 시각", "취소", "세션 추가"])
+        assertReads(read("missed en", form(0, 30), in: english), ["Task, Write report", "Ended at, 2026-05-09", "Minutes, 30", "Cancel", "Add session"])
+        assertReads(read("missed ko", form(0, 30), in: try korean()), ["작업, Write report", "끝난 시각, 2026-05-09", "분, 30", "취소", "세션 추가"])
         assertReads(read("missed overlap en", form(3600, 30), in: english), ["Overlaps a saved session: Focus, "])
         assertReads(read("missed overlap ko", form(3600, 30), in: try korean()), ["저장된 세션과 겹쳐요: 집중, "])
         assertReads(read("missed zero en", form(0, 0), in: english), ["Enter a length from 1 to 180 minutes"])

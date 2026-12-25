@@ -46,18 +46,36 @@ struct MissedSessionForm: View {
         return strings("Overlaps a saved session: \(name), \(times)")
     }
 
+    private var taskName: String {
+        tracker.data.tasks.first { $0.id == taskID }?.title ?? strings("No task")
+    }
+
+    private func row(_ title: String, @ViewBuilder control: () -> some View) -> some View {
+        HStack {
+            Text(title)
+                .accessibilityHidden(true)
+            Spacer()
+            control()
+                .labelsHidden()
+                .accessibilityLabel(title)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker(strings("Task"), selection: $taskID) {
-                Text(strings("No task")).tag(UUID?.none)
-                ForEach(tracker.openTasks + tracker.doneTasks) { task in
-                    Text(task.title).tag(UUID?.some(task.id))
+            row(strings("Task")) {
+                Picker(strings("Task"), selection: $taskID) {
+                    Text(strings("No task")).tag(UUID?.none)
+                    ForEach(tracker.openTasks + tracker.doneTasks) { task in
+                        Text(task.title).tag(UUID?.some(task.id))
+                    }
                 }
+                .accessibilityValue(taskName)
             }
-            DatePicker(strings("Ended at"), selection: $endedAt, in: ...now)
-            HStack {
-                Text(strings("Minutes"))
-                    .accessibilityHidden(true)
+            row(strings("Ended at")) {
+                DatePicker(strings("Ended at"), selection: $endedAt, in: ...now)
+            }
+            row(strings("Minutes")) {
                 TextField(strings("Minutes"), text: $minutes)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 56)
