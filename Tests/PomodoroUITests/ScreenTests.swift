@@ -47,7 +47,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer lengths", "Open at login", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer settings", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -160,7 +160,8 @@ final class ScreenTests: XCTestCase {
         )
         let form = TimerLengthsForm(configuration: configuration) { _ in }.frame(width: 268)
         assertShows(try ScreenReader.read("timer lengths", form), [
-            "Focus: 50 min", "Short break: 7 min", "Long break: 23 min", "Long break after 3 sessions"
+            "Focus: 50 min", "Short break: 7 min", "Long break: 23 min", "Long break after 3 sessions",
+            "Start breaks automatically", "Start focus automatically"
         ])
     }
 

@@ -19,6 +19,8 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         }
     }
 
+    static let longestGapBeforeAutomaticStart: TimeInterval = 60
+
     public private(set) var configuration: TimerConfiguration
     public private(set) var phase: SessionPhase = .focus
     public private(set) var status: Status = .idle
@@ -57,7 +59,7 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
 
     @discardableResult
     public mutating func pause(at now: Date) -> Completion? {
-        if let completion = tick(at: now) { return completion }
+        if let completion = finishPhase(at: now) { return completion }
         guard isRunning else { return nil }
         status = .paused(remaining: remaining(at: now))
         return nil
@@ -65,6 +67,15 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
 
     @discardableResult
     public mutating func tick(at now: Date) -> Completion? {
+        guard let completion = finishPhase(at: now) else { return nil }
+        let gap = now.timeIntervalSince(completion.endedAt)
+        if configuration.startsAutomatically(phase), gap <= Self.longestGapBeforeAutomaticStart {
+            start(at: completion.endedAt)
+        }
+        return completion
+    }
+
+    private mutating func finishPhase(at now: Date) -> Completion? {
         guard case .running(let endsAt) = status, now >= endsAt else { return nil }
         let completion = Completion(
             phase: phase,
@@ -78,7 +89,7 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
 
     @discardableResult
     public mutating func skip(at now: Date) -> Completion? {
-        if let completion = tick(at: now) { return completion }
+        if let completion = finishPhase(at: now) { return completion }
         advance()
         return nil
     }

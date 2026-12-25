@@ -93,5 +93,6 @@ public final class TimerController {
         guard let completion else { return }
         lastCompletion = completion
         onCompletion?(completion)
+        if timer.isRunning { onPhaseStart?(timer.phase) }
     }
 }

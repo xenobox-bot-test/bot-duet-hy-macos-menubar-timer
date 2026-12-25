@@ -21,7 +21,6 @@
 "Goal reached" = "Goal reached";
 "%lld of %lld session" = "%lld of %lld session";
 "%lld of %lld sessions" = "%lld of %lld sessions";
-"Timer lengths" = "Timer lengths";
 "%@: %lld min" = "%@: %lld min";
 "Long break after %lld sessions" = "Long break after %lld sessions";
 "Open at login" = "Open at login";
@@ -62,3 +61,8 @@
 "%lld focus sessions" = "%lld focus sessions";
 "Daily goal" = "Daily goal";
 "after %lld sessions" = "after %lld sessions";
+"Timer settings" = "Timer settings";
+"Start breaks automatically" = "Start breaks automatically";
+"Start focus automatically" = "Start focus automatically";
+"Focus has started." = "Focus has started.";
+"Focus has started: %@" = "Focus has started: %@";

@@ -2,7 +2,13 @@ public struct SessionAlert: Equatable, Sendable {
     public let title: String
     public let body: String
 
-    public init(completed: SessionPhase, next: SessionPhase, taskTitle: String? = nil, strings: Strings = .main) {
+    public init(
+        completed: SessionPhase,
+        next: SessionPhase,
+        taskTitle: String? = nil,
+        nextHasStarted: Bool = false,
+        strings: Strings = .main
+    ) {
         switch completed {
         case .focus:
             title = strings("Focus session done")
@@ -10,6 +16,8 @@ public struct SessionAlert: Equatable, Sendable {
             title = strings("Break is over")
         }
         switch next {
+        case .focus where nextHasStarted:
+            body = taskTitle.map { strings("Focus has started: \($0)") } ?? strings("Focus has started.")
         case .focus:
             body = taskTitle.map { strings("Ready to focus on \($0)?") } ?? strings("Ready to focus?")
         case .shortBreak:
