@@ -16,7 +16,8 @@ struct PomodoroBarApp: App {
                 settings: delegate.settings,
                 goal: delegate.goal,
                 loginItem: delegate.loginItem,
-                preferences: delegate.preferences
+                preferences: delegate.preferences,
+                backup: delegate.backup
             )
         } label: {
             MenuBarLabel(
@@ -42,6 +43,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         saveTimer: timerState.save,
         postAlert: { [notifier, preferences] in notifier.post($0, playsSound: preferences.playsAlertSound) },
         setKeepAwake: napGuard.setActive
+    )
+    lazy var backup = BackupManager(
+        controller: model.controller,
+        tracker: model.tracker,
+        configurationStore: settings,
+        goal: goal,
+        preferences: preferences,
+        folder: TrackerStore.applicationSupport().fileURL.deletingLastPathComponent()
     )
     private let ticker = Ticker()
     private let notifier = SessionNotifier()

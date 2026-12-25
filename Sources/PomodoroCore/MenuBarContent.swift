@@ -1,6 +1,6 @@
 import Foundation
 
-public enum MenuBarContent: String, CaseIterable, Sendable {
+public enum MenuBarContent: String, CaseIterable, Codable, Sendable {
     case icon
     case timeLeft
     case task

@@ -1,0 +1,90 @@
+import Foundation
+
+public enum BackupError: Error, Equatable {
+    case unreadable
+    case newerFormat
+    case currentRecordsNotKept
+
+    public func message(in strings: Strings = .main) -> String {
+        switch self {
+        case .unreadable:
+            return strings("This file is not a backup or is damaged. Nothing was changed.")
+        case .newerFormat:
+            return strings("This backup was made by a newer version of the app. Nothing was changed.")
+        case .currentRecordsNotKept:
+            return strings("Your current records could not be kept in a separate file, so nothing was changed.")
+        }
+    }
+}
+
+public struct Backup: Codable, Equatable, Sendable {
+    public struct Settings: Codable, Equatable, Sendable {
+        public let timer: TimerConfiguration
+        public let dailyGoal: Int
+        public let menuBarContent: MenuBarContent
+        public let playsAlertSound: Bool
+
+        public init(
+            timer: TimerConfiguration,
+            dailyGoal: Int,
+            menuBarContent: MenuBarContent,
+            playsAlertSound: Bool
+        ) {
+            self.timer = timer
+            self.dailyGoal = dailyGoal
+            self.menuBarContent = menuBarContent
+            self.playsAlertSound = playsAlertSound
+        }
+    }
+
+    private struct Header: Decodable {
+        let format: Int
+    }
+
+    static let currentFormat = 1
+
+    public let format: Int
+    public let savedAt: Date
+    public let records: TrackerData
+    public let settings: Settings
+
+    public init(savedAt: Date, records: TrackerData, settings: Settings) {
+        self.format = Self.currentFormat
+        self.savedAt = savedAt
+        self.records = records
+        self.settings = settings
+    }
+
+    public init(fileContents: Data) throws {
+        let decoder = JSONDecoder()
+        guard let format = try? decoder.decode(Header.self, from: fileContents).format, format > 0 else {
+            throw BackupError.unreadable
+        }
+        guard format <= Self.currentFormat else { throw BackupError.newerFormat }
+        guard let backup = try? decoder.decode(Backup.self, from: fileContents), backup.isUsable else {
+            throw BackupError.unreadable
+        }
+        self = backup
+    }
+
+    public func fileContents() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(self)
+    }
+
+    private var isUsable: Bool {
+        let day: TimeInterval = 24 * 3600
+        let dates = Date(timeIntervalSinceReferenceDate: 0)..<Date(timeIntervalSinceReferenceDate: 36_525 * day)
+        let timer = settings.timer
+        return Set(records.tasks.map(\.id)).count == records.tasks.count
+            && records.tasks.allSatisfy {
+                (0...1_000_000).contains($0.completedFocuses)
+                    && TaskItem.estimateRange.contains($0.estimatedFocuses ?? 0)
+            }
+            && records.sessions.allSatisfy { (0...day).contains($0.duration) && dates.contains($0.endedAt) }
+            && [timer.focusDuration, timer.shortBreakDuration, timer.longBreakDuration].allSatisfy { $0 <= day }
+            && timer.focusesPerLongBreak <= 12
+            && dates.contains(savedAt)
+    }
+}

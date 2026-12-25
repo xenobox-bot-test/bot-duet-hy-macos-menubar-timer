@@ -24,6 +24,17 @@ final class ScreenTests: XCTestCase {
     private lazy var goal = DailyGoal(defaults: defaults)
     private lazy var preferences = AppPreferences(defaults: defaults)
 
+    private func backup(_ tracker: Tracker) -> BackupManager {
+        BackupManager(
+            controller: controller,
+            tracker: tracker,
+            configurationStore: ConfigurationStore(defaults: defaults),
+            goal: goal,
+            preferences: preferences,
+            folder: folder
+        )
+    }
+
     private func popover(_ tracker: Tracker, maxHeight: CGFloat = 2000) -> TimerPopover {
         TimerPopover(
             controller: controller,
@@ -32,6 +43,7 @@ final class ScreenTests: XCTestCase {
             goal: goal,
             loginItem: loginItem(.off),
             preferences: preferences,
+            backup: backup(tracker),
             maxHeight: maxHeight
         )
     }
@@ -49,7 +61,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer settings", "Menu bar", "Play a sound with alerts", "Open at login", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer settings", "Menu bar", "Play a sound with alerts", "Open at login", "Back up", "Restore from a backup", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -140,6 +152,23 @@ final class ScreenTests: XCTestCase {
         tracker.dismissUnreadableFileNotice()
         let screen = try ScreenReader.read("popover notice dismissed", popover(tracker))
         XCTAssertFalse(screen.contains("Show in Finder"))
+    }
+
+    func testRestoredBackupCanBeUndoneFromThePopover() throws {
+        let tracker = Tracker(store: store)
+        let manager = backup(tracker)
+        let empty = manager.currentBackup()
+        tracker.addTask(titled: "Write report")
+        try manager.restore(empty)
+        let view = BackupView(backup: manager).frame(width: 268)
+        assertShows(try ScreenReader.read("backup restored", view), ["Back up", "Backup restored.", "Undo", "Dismiss"])
+        try manager.undoRestore()
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
+        let undone = try ScreenReader.read("backup undone", view)
+        assertShows(undone, ["Your earlier records are", "Dismiss"])
+        XCTAssertFalse(undone.contains("Undo"))
+        manager.dismissNotice()
+        XCTAssertFalse(try ScreenReader.read("backup dismissed", view).contains("Dismiss"))
     }
 
     func testPopoverTellsWhenRecordsAreNotSaved() throws {
