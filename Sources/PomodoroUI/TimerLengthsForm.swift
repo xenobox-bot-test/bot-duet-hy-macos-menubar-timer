@@ -1,19 +1,6 @@
 import PomodoroCore
 import SwiftUI
 
-struct TimerLengthsView: View {
-    @Environment(\.strings) private var strings
-    let configuration: TimerConfiguration
-    let onChange: (TimerConfiguration) -> Void
-
-    var body: some View {
-        DisclosureGroup(strings("Timer settings")) {
-            TimerLengthsForm(configuration: configuration, onChange: onChange)
-                .padding(.top, 6)
-        }
-    }
-}
-
 struct TimerLengthsForm: View {
     @Environment(\.strings) private var strings
     let configuration: TimerConfiguration
