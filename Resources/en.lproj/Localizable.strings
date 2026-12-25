@@ -113,3 +113,6 @@
 "Ended at" = "Ended at";
 "Add session" = "Add session";
 "Length in minutes" = "Length in minutes";
+"Session changed" = "Session changed";
+"Edit %@, %@" = "Edit %@, %@";
+"Save changes" = "Save changes";

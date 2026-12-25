@@ -173,10 +173,10 @@ final class AccessibilityTests: XCTestCase {
         pass(1500)
         pass(3600)
         func form(_ secondsAgo: TimeInterval, _ minutes: Int) -> some View {
-            MissedSessionForm(
+            SessionForm(
                 tracker: tracker,
                 now: date,
-                session: MissedSession(
+                session: SessionEntry(
                     taskID: tracker.data.activeTaskID,
                     endedAt: date - secondsAgo,
                     minutes: minutes
@@ -202,6 +202,60 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("added ko", log, in: try korean()), ["세션을 추가했어요", "되돌리기"])
         assertReads(AccessibilityReader.read("added undone", log, after: [.press("Undo")]), ["Focus: Write report"])
         XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500])
+    }
+
+    func testSavedSessionIsEditedFromTheLog() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 3600))
+        tracker.record(PomodoroTimer.Completion(phase: .shortBreak, duration: 300, endedAt: date - 3300))
+        let log = SessionLog(tracker: tracker, now: date, focusDuration: 1500).frame(width: 268)
+        let name = "Edit Focus: Write report, \(rowDate(date - 3600))"
+        let opened = read("edit opened", log, in: english, after: [.press(name)])
+        assertReads(opened, [
+            "PopUpButton: Task, Write report", "DateTimeArea: Ended at, ", "TextField: Length in minutes, 25",
+            "Button: Cancel", "Button: Save changes"
+        ])
+        XCTAssertFalse(opened.contains { $0.contains("Overlaps") || $0.contains("Add a missed session") })
+        let brief = read("edit break", log, in: english, after: [.press("Edit Short Break, \(rowDate(date - 3300))")])
+        assertReads(brief, ["TextField: Length in minutes, 5"])
+        XCTAssertFalse(brief.contains { $0.contains("PopUpButton") })
+        let korean = try korean()
+        assertReads(read("edit ko", log, in: korean), ["집중: Write report 고치기, 2026년 5월 9일"])
+        let saved = SavedSession(session: tracker.data.sessions[0], index: 0)
+        assertReads(
+            read("edit form ko", SessionForm(tracker: tracker, now: date, editing: saved, onClose: {}), in: korean),
+            ["PopUpButton: 작업, Write report", "TextField: 길이(분), 25", "Button: 고친 내용 저장"]
+        )
+        XCTAssertTrue(tracker.updateSession(
+            saved,
+            to: SessionEntry(taskID: nil, endedAt: date - 7200, minutes: 50),
+            at: date
+        ))
+        assertReads(read("edited ko", log, in: korean), ["세션을 고쳤어요", "되돌리기"])
+        assertReads(read("edit undone", log, in: english, after: [.press("Undo")]), ["Focus: Write report, "])
+        XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500, 300])
+    }
+
+    private func rowDate(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(
+            date: .abbreviated,
+            time: .shortened,
+            locale: english.locale,
+            timeZone: TimeZone(identifier: "Asia/Seoul")!
+        ))
+    }
+
+    private func read(
+        _ name: String,
+        _ view: some View,
+        in language: Language,
+        after steps: [AccessibilityReader.Step]
+    ) -> [String] {
+        AccessibilityReader.read(
+            name,
+            view.environment(\.strings, language.strings).environment(\.locale, language.locale),
+            after: steps
+        )
     }
 
     func testMissedSessionStartsFromNowAndTheFocusLength() {

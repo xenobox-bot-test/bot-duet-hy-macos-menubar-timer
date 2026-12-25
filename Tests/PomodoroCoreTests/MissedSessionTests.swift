@@ -21,8 +21,8 @@ final class MissedSessionTests: XCTestCase {
         return calendar
     }
 
-    private func missed(_ minutesAfterMidnight: Double, length: Int = 25, task: UUID? = nil) -> MissedSession {
-        MissedSession(taskID: task, endedAt: midnight.addingTimeInterval(minutesAfterMidnight * 60), minutes: length)
+    private func missed(_ minutesAfterMidnight: Double, length: Int = 25, task: UUID? = nil) -> SessionEntry {
+        SessionEntry(taskID: task, endedAt: midnight.addingTimeInterval(minutesAfterMidnight * 60), minutes: length)
     }
 
     private func record(_ phase: SessionPhase, _ minutesAfterMidnight: Double, minutes: Double) {

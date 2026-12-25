@@ -94,8 +94,8 @@ final class KoreanTests: XCTestCase {
             print("[width] \(language) preferences \(picker)")
             XCTAssertLessThanOrEqual(picker, 268)
             for minutes in [0, 25] {
-                let session = MissedSession(taskID: nil, endedAt: Date(), minutes: minutes)
-                let form = MissedSessionForm(tracker: tracker, now: Date(), session: session, onClose: {})
+                let session = SessionEntry(taskID: nil, endedAt: Date(), minutes: minutes)
+                let form = SessionForm(tracker: tracker, now: Date(), session: session, onClose: {})
                 let missed = width(of: form, strings)
                 print("[width] \(language) missed session \(minutes): \(missed)")
                 XCTAssertLessThanOrEqual(missed, 268)
