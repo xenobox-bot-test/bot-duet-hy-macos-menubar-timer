@@ -107,6 +107,15 @@ final class KoreanTests: XCTestCase {
                 print("[width] \(language) running \(isRunning): controls \(controls), actions \(actions)")
                 XCTAssertLessThanOrEqual(controls, 268)
                 XCTAssertLessThanOrEqual(actions, 268)
+                controller.updateConfiguration(TimerConfiguration(
+                    focusDuration: 1500,
+                    shortBreakDuration: 300,
+                    longBreakDuration: 900,
+                    focusesPerLongBreak: 12
+                ))
+                let cycle = width(of: CycleRow(controller: controller), strings)
+                print("[width] \(language) running \(isRunning): cycle \(cycle)")
+                XCTAssertLessThanOrEqual(cycle, 268)
             }
         }
     }

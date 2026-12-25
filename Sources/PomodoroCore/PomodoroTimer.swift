@@ -20,6 +20,7 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
     }
 
     static let longestGapBeforeAutomaticStart: TimeInterval = 60
+    static let longestPhase = TimeInterval(SessionEntry.minutesRange.upperBound * 60)
 
     public private(set) var configuration: TimerConfiguration
     public private(set) var phase: SessionPhase = .focus
@@ -92,6 +93,24 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         if let completion = finishPhase(at: now) { return completion }
         advance()
         return nil
+    }
+
+    public func canChangeLength(by change: TimeInterval, at now: Date) -> Bool {
+        let left = remaining(at: now)
+        return status != .idle && left > 0 && left + change > 0 && phaseDuration + change <= Self.longestPhase
+    }
+
+    public mutating func changeLength(by change: TimeInterval, at now: Date) {
+        guard canChangeLength(by: change, at: now) else { return }
+        startedDuration = phaseDuration + change
+        switch status {
+        case .idle:
+            break
+        case .running(let endsAt):
+            status = .running(endsAt: endsAt.addingTimeInterval(change))
+        case .paused(let remaining):
+            status = .paused(remaining: remaining + change)
+        }
     }
 
     public mutating func shiftEnd(by offset: TimeInterval) {

@@ -105,6 +105,20 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testRunningSessionChangesLengthByButtonAndShortcut() throws {
+        let command = NSEvent.ModifierFlags.command
+        controller.toggle()
+        pass(30)
+        assertReads(read("extend en", popover(), in: english), ["Shorten by 5 minutes", "Extend by 5 minutes"])
+        assertReads(read("extend ko", popover(), in: try korean()), ["5분 줄이기", "5분 늘리기"])
+        let extended = read("extended", popover(), in: english, after: [.press("Extend by 5 minutes")])
+        assertReads(extended, ["Time left, 29 minutes, 30 seconds"])
+        XCTAssertTrue(AccessibilityReader.press(24, 0x3D, command, in: popover()))
+        XCTAssertEqual(controller.remainingText, "34:30")
+        XCTAssertTrue(AccessibilityReader.press(27, 0x2D, command, in: popover()))
+        XCTAssertEqual(controller.remainingText, "29:30")
+    }
+
     func testPopoverShortcutsStillWork() {
         let command = NSEvent.ModifierFlags.command
         XCTAssertTrue(AccessibilityReader.press(43, 0x2C, command, in: popover()))

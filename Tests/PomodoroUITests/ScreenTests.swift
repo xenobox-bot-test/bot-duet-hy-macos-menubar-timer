@@ -102,6 +102,18 @@ final class ScreenTests: XCTestCase {
         XCTAssertFalse(screen.contains("Start"))
     }
 
+    func testRunningSessionIsExtendedAndShortenedOnScreen() throws {
+        let popover = popover(Tracker(store: store))
+        controller.toggle()
+        pass(30)
+        assertShows(try ScreenReader.read("popover before extending", popover), ["24:30", "-5 min", "+5 min"])
+        controller.changeLength(byMinutes: 5)
+        assertShows(try ScreenReader.read("popover extended", popover), ["29:30"])
+        controller.changeLength(byMinutes: -5)
+        controller.changeLength(byMinutes: -5)
+        assertShows(try ScreenReader.read("popover shortened", popover), ["19:30"])
+    }
+
     func testPopoverAfterFocusShowsBreakTaskAndStatistics() throws {
         let tracker = Tracker(store: store)
         controller.onCompletion = tracker.record
