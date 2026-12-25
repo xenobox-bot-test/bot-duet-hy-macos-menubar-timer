@@ -57,7 +57,6 @@ struct MissedSessionForm: View {
             Spacer()
             control()
                 .labelsHidden()
-                .accessibilityLabel(title)
         }
     }
 
@@ -79,6 +78,7 @@ struct MissedSessionForm: View {
                 TextField(strings("Length in minutes"), text: $minutes)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 56)
+                    .accessibilityLabel(strings("Length in minutes"))
             }
             if let message {
                 Text(message)
