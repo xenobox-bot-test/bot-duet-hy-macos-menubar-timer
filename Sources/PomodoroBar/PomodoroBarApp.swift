@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             modifiers: controlKey | optionKey | cmdKey,
             action: model.controller.toggle
         )
+        notifier.onStart = { [weak self] in self?.model.accept($0) }
         notifier.requestAuthorization()
         ticker.start(action: model.tick)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
