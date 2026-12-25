@@ -32,10 +32,16 @@ public struct TimerPopover: View {
     private var phase: SessionPhase { controller.timer.phase }
 
     public var body: some View {
-        ScrollView {
-            content
+        VStack(spacing: 0) {
+            ScrollView {
+                content
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Divider()
+            SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
+                .padding(.horizontal)
+                .padding(.vertical, 12)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .frame(width: 300)
         .frame(maxHeight: heightLimit)
         .fixedSize(horizontal: false, vertical: true)
@@ -75,10 +81,6 @@ public struct TimerPopover: View {
             if tracker.storageError != nil || tracker.unreadableFileCopy != nil {
                 StorageNotice(tracker: tracker)
             }
-
-            Divider()
-
-            SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
         }
         .padding()
         .frame(width: 300)
