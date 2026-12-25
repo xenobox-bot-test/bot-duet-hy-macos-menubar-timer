@@ -73,3 +73,4 @@
 "Move down" = "아래로 옮기기";
 "Start break" = "휴식 시작";
 "Start focus" = "집중 시작";
+"Completed tasks: %lld" = "완료한 작업 %lld개";

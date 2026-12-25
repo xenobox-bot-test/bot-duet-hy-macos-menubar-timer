@@ -30,6 +30,14 @@ public final class Tracker {
         data.tasks.first { $0.id == data.activeTaskID }
     }
 
+    public var openTasks: [TaskItem] {
+        data.tasks.filter { !$0.isDone }
+    }
+
+    public var doneTasks: [TaskItem] {
+        data.tasks.filter(\.isDone)
+    }
+
     @discardableResult
     public func addTask(titled title: String) -> TaskItem? {
         guard let title = Self.cleaned(title) else { return nil }
@@ -86,10 +94,14 @@ public final class Tracker {
     private func destination(of id: UUID, movedBy offset: Int) -> (index: Int, target: Int)? {
         guard
             offset != 0,
-            let index = data.tasks.firstIndex(where: { $0.id == id }),
-            data.tasks.indices.contains(index + offset)
+            let index = data.tasks.firstIndex(where: { $0.id == id })
         else { return nil }
-        return (index, index + offset)
+        let group = data.tasks.indices.filter { data.tasks[$0].isDone == data.tasks[index].isDone }
+        guard
+            let position = group.firstIndex(of: index),
+            group.indices.contains(position + offset)
+        else { return nil }
+        return (index, group[position + offset])
     }
 
     public func removeTask(_ id: UUID) {

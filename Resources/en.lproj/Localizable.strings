@@ -73,3 +73,4 @@
 "Move down" = "Move down";
 "Start break" = "Start break";
 "Start focus" = "Start focus";
+"Completed tasks: %lld" = "Completed tasks: %lld";
