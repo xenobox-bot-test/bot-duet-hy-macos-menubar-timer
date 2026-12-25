@@ -54,7 +54,6 @@
 "Time left" = "남은 시간";
 "Mark %@ as done" = "%@ 완료로 표시";
 "Mark %@ as not done" = "%@ 완료 표시 해제";
-"Rename %@" = "%@ 이름 바꾸기";
 "Delete %@" = "%@ 지우기";
 "Delete %@, %@" = "%@ 지우기, %@";
 "%lld focus session" = "집중 %lld회";
@@ -66,3 +65,7 @@
 "Start focus automatically" = "집중을 자동으로 시작";
 "Focus has started." = "집중을 시작했어요.";
 "Focus has started: %@" = "집중을 시작했어요: %@";
+"Edit %@" = "%@ 고치기";
+"Finish editing" = "고치기 끝내기";
+"Estimated focus sessions" = "예상 집중 횟수";
+"not set" = "정하지 않음";

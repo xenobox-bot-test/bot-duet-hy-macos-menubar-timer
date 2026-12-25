@@ -54,7 +54,6 @@
 "Time left" = "Time left";
 "Mark %@ as done" = "Mark %@ as done";
 "Mark %@ as not done" = "Mark %@ as not done";
-"Rename %@" = "Rename %@";
 "Delete %@" = "Delete %@";
 "Delete %@, %@" = "Delete %@, %@";
 "%lld focus session" = "%lld focus session";
@@ -66,3 +65,7 @@
 "Start focus automatically" = "Start focus automatically";
 "Focus has started." = "Focus has started.";
 "Focus has started: %@" = "Focus has started: %@";
+"Edit %@" = "Edit %@";
+"Finish editing" = "Finish editing";
+"Estimated focus sessions" = "Estimated focus sessions";
+"not set" = "not set";
