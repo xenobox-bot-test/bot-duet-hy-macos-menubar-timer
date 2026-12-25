@@ -59,9 +59,15 @@ struct SettingsWindowCheck {
     }
 
     private func openPopover() throws {
+        if popoverIsOpen {
+            try click(try require("menu bar item") { menuBarItem })
+            try require("closed popover") { popoverIsOpen ? nil : true }
+        }
         try click(try require("menu bar item") { menuBarItem })
-        try require("popover") { find(in: root) { names($0).contains("Restart Cycle") } }
+        try require("popover") { popoverIsOpen ? true : nil }
     }
+
+    private var popoverIsOpen: Bool { find(in: root) { names($0).contains("Restart Cycle") } != nil }
 
     private func expectSettingsWindow(_ moment: String) throws {
         try require("settings window \(moment)") { settingsWindow }
