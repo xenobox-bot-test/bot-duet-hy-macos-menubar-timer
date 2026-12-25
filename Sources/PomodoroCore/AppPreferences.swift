@@ -5,18 +5,26 @@ import Observation
 @Observable
 public final class AppPreferences {
     static let menuBarContentKey = "menuBarContent"
+    static let playsAlertSoundKey = "playsAlertSound"
 
     public private(set) var menuBarContent: MenuBarContent
+    public private(set) var playsAlertSound: Bool
     @ObservationIgnored private let defaults: UserDefaults
 
     public init(defaults: UserDefaults) {
         self.defaults = defaults
         menuBarContent = defaults.string(forKey: Self.menuBarContentKey)
             .flatMap(MenuBarContent.init(rawValue:)) ?? .timeLeft
+        playsAlertSound = defaults.object(forKey: Self.playsAlertSoundKey) as? Bool ?? true
     }
 
     public func setMenuBarContent(_ content: MenuBarContent) {
         menuBarContent = content
         defaults.set(content.rawValue, forKey: Self.menuBarContentKey)
+    }
+
+    public func setPlaysAlertSound(_ playsSound: Bool) {
+        playsAlertSound = playsSound
+        defaults.set(playsSound, forKey: Self.playsAlertSoundKey)
     }
 }

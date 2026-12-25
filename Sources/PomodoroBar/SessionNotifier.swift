@@ -19,8 +19,8 @@ final class SessionNotifier: NSObject, UNUserNotificationCenterDelegate {
         center?.requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    func post(_ alert: SessionAlert) {
-        let content = SessionNotification.content(for: alert)
+    func post(_ alert: SessionAlert, playsSound: Bool) {
+        let content = SessionNotification.content(for: alert, playsSound: playsSound)
         center?.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
 
@@ -29,7 +29,7 @@ final class SessionNotifier: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner, .sound])
+        completionHandler(SessionNotification.presentation(of: notification.request.content))
     }
 
     nonisolated func userNotificationCenter(

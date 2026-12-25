@@ -4,16 +4,20 @@ import UserNotifications
 public enum SessionNotification {
     static let startAction = "start"
 
-    public static func content(for alert: SessionAlert) -> UNNotificationContent {
+    public static func content(for alert: SessionAlert, playsSound: Bool = true) -> UNNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = alert.title
         content.body = alert.body
-        content.sound = .default
+        content.sound = playsSound ? .default : nil
         if let offer = alert.startOffer {
             content.categoryIdentifier = category(of: offer.phase)
             content.userInfo = offer.userInfo
         }
         return content
+    }
+
+    public static func presentation(of content: UNNotificationContent) -> UNNotificationPresentationOptions {
+        content.sound == nil ? [.banner] : [.banner, .sound]
     }
 
     public static func categories(in strings: Strings = .main) -> Set<UNNotificationCategory> {
