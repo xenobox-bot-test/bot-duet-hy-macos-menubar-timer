@@ -38,7 +38,7 @@ final class SessionCSVTests: XCTestCase {
     }
 
     func testEachSessionUsesTheTimeZoneItWasSavedWith() {
-        let sessions = ["Asia/Seoul", "America/New_York", nil].map {
+        let sessions = ["Asia/Seoul", "America/New_York", nil, "Asia/Seoul"].map {
             SessionRecord(phase: .longBreak, duration: 900, endedAt: endedAt, timeZoneIdentifier: $0)
         }
         XCTAssertEqual(
@@ -50,6 +50,7 @@ final class SessionCSVTests: XCTestCase {
                 + "2026-12-25T09:00:00+09:00,Asia/Seoul,Long break,15,\r\n"
                 + "2026-12-24T19:00:00-05:00,America/New_York,Long break,15,\r\n"
                 + "2026-12-25T05:30:00+05:30,Asia/Kolkata,Long break,15,\r\n"
+                + "2026-12-25T09:00:00+09:00,Asia/Seoul,Long break,15,\r\n"
         )
     }
 
