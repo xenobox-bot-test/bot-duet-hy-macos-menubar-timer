@@ -21,7 +21,6 @@
 "Goal reached" = "목표 달성";
 "%lld of %lld session" = "%2$lld회 중 %1$lld회";
 "%lld of %lld sessions" = "%2$lld회 중 %1$lld회";
-"Timer lengths" = "타이머 길이";
 "%@: %lld min" = "%@: %lld분";
 "Long break after %lld sessions" = "집중 %lld회 뒤 긴 휴식";
 "Open at login" = "로그인할 때 열기";
@@ -62,3 +61,8 @@
 "%lld focus sessions" = "집중 %lld회";
 "Daily goal" = "하루 목표";
 "after %lld sessions" = "집중 %lld회 뒤";
+"Timer settings" = "타이머 설정";
+"Start breaks automatically" = "휴식을 자동으로 시작";
+"Start focus automatically" = "집중을 자동으로 시작";
+"Focus has started." = "집중을 시작했어요.";
+"Focus has started: %@" = "집중을 시작했어요: %@";

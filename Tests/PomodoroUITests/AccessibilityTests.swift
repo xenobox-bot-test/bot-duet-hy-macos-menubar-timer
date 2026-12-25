@@ -150,7 +150,8 @@ final class AccessibilityTests: XCTestCase {
             "Focus, 25 min", "Short break, 5 min", "Long break, 15 min", "Long break, after 4 sessions"
         ])
         assertReads(read("lengths ko", form, in: try korean()), [
-            "집중, 25분", "짧은 휴식, 5분", "긴 휴식, 15분", "긴 휴식, 집중 4회 뒤"
+            "집중, 25분", "짧은 휴식, 5분", "긴 휴식, 15분", "긴 휴식, 집중 4회 뒤",
+            "휴식을 자동으로 시작, 0", "집중을 자동으로 시작, 0"
         ])
         XCTAssertTrue(AccessibilityReader.increment("Short break", in: form))
         XCTAssertEqual(changed?.shortBreakDuration, 360)

@@ -7,7 +7,7 @@ struct TimerLengthsView: View {
     let onChange: (TimerConfiguration) -> Void
 
     var body: some View {
-        DisclosureGroup(strings("Timer lengths")) {
+        DisclosureGroup(strings("Timer settings")) {
             TimerLengthsForm(configuration: configuration, onChange: onChange)
                 .padding(.top, 6)
         }
@@ -39,6 +39,16 @@ struct TimerLengthsForm: View {
                 in: 1...12
             ) { apply(focusesPerLongBreak: $0) }
             .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle(strings("Start breaks automatically"), isOn: Binding(
+                get: { configuration.startsBreaksAutomatically },
+                set: { apply(startsBreaksAutomatically: $0) }
+            ))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle(strings("Start focus automatically"), isOn: Binding(
+                get: { configuration.startsFocusAutomatically },
+                set: { apply(startsFocusAutomatically: $0) }
+            ))
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -64,13 +74,17 @@ struct TimerLengthsForm: View {
         focus: TimeInterval? = nil,
         shortBreak: TimeInterval? = nil,
         longBreak: TimeInterval? = nil,
-        focusesPerLongBreak: Int? = nil
+        focusesPerLongBreak: Int? = nil,
+        startsBreaksAutomatically: Bool? = nil,
+        startsFocusAutomatically: Bool? = nil
     ) {
         onChange(TimerConfiguration(
             focusDuration: focus ?? configuration.focusDuration,
             shortBreakDuration: shortBreak ?? configuration.shortBreakDuration,
             longBreakDuration: longBreak ?? configuration.longBreakDuration,
-            focusesPerLongBreak: focusesPerLongBreak ?? configuration.focusesPerLongBreak
+            focusesPerLongBreak: focusesPerLongBreak ?? configuration.focusesPerLongBreak,
+            startsBreaksAutomatically: startsBreaksAutomatically ?? configuration.startsBreaksAutomatically,
+            startsFocusAutomatically: startsFocusAutomatically ?? configuration.startsFocusAutomatically
         ))
     }
 }

@@ -22,7 +22,8 @@ public final class AppModel {
             postAlert(SessionAlert(
                 completed: completion.phase,
                 next: controller.timer.phase,
-                taskTitle: tracker.activeTask?.title
+                taskTitle: tracker.activeTask?.title,
+                nextHasStarted: controller.timer.isRunning
             ))
         }
         if controller.timer.isRunning { setKeepAwake(true) }
