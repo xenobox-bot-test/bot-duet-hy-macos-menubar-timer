@@ -61,6 +61,7 @@ struct SessionLogList: View {
 
 private struct SessionRow: View {
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
     let session: SessionRecord
     let taskName: String?
     let onDelete: () -> Void
@@ -69,27 +70,39 @@ private struct SessionRow: View {
 
     private var endedAt: String {
         let zone = session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent
-        return session.endedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, timeZone: zone))
+        return session.endedAt.formatted(Date.FormatStyle(
+            date: .abbreviated,
+            time: .shortened,
+            locale: locale,
+            timeZone: zone
+        ))
+    }
+
+    private var name: String {
+        [session.phase.title(in: strings), taskName].compactMap { $0 }.joined(separator: ": ")
     }
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading) {
-                Text([session.phase.title(in: strings), taskName].compactMap { $0 }.joined(separator: ": "))
-                    .lineLimit(1)
-                Text(endedAt)
-                    .font(.caption)
+            HStack {
+                VStack(alignment: .leading) {
+                    Text(name)
+                        .lineLimit(1)
+                    Text(endedAt)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(strings("\(minutes) min"))
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
-            Spacer()
-            Text(strings("\(minutes) min"))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
             Button(action: onDelete) {
                 Image(systemName: "trash")
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(strings("Delete session"))
+            .accessibilityLabel(strings("Delete \(name), \(endedAt)"))
         }
     }
 }

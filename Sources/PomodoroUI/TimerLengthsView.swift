@@ -32,6 +32,12 @@ struct TimerLengthsForm: View {
                 ),
                 in: 1...12
             )
+            .accessibilityAdjustable(
+                strings("Long break"),
+                value: strings("after \(configuration.focusesPerLongBreak) sessions"),
+                current: configuration.focusesPerLongBreak,
+                in: 1...12
+            ) { apply(focusesPerLongBreak: $0) }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -48,6 +54,9 @@ struct TimerLengthsForm: View {
             value: Binding(get: { value }, set: { set(TimeInterval($0 * 60)) }),
             in: range
         )
+        .accessibilityAdjustable(title, value: strings("\(value) min"), current: value, in: range) {
+            set(TimeInterval($0 * 60))
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

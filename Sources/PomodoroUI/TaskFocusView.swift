@@ -45,6 +45,7 @@ struct TaskFocusList: View {
                                 .foregroundStyle(.secondary)
                                 .fixedSize()
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }

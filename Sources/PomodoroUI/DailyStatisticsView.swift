@@ -4,6 +4,7 @@ import SwiftUI
 
 struct DailyStatisticsView: View {
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
     let sessions: [SessionRecord]
     let goal: DailyGoal
     let now: Date
@@ -20,6 +21,7 @@ struct DailyStatisticsView: View {
                 Text(today.summary(in: strings))
                     .foregroundStyle(.secondary)
             }
+            .accessibilityElement(children: .combine)
             DailyGoalView(goal: goal, today: today)
             Chart(DailyStatistics.recentDays(7, endingAt: now, sessions: sessions), id: \.day) { item in
                 BarMark(
@@ -27,6 +29,8 @@ struct DailyStatisticsView: View {
                     y: .value(strings("Minutes"), item.focusTime / 60)
                 )
                 .foregroundStyle(.red)
+                .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide).month().day().locale(locale)))
+                .accessibilityValue(item.summary(in: strings))
             }
             .chartXAxis {
                 AxisMarks(values: .stride(by: .day)) { _ in
