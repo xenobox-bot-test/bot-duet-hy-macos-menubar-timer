@@ -1,10 +1,35 @@
 import AppKit
 import SwiftUI
+import XCTest
 
 @MainActor
 enum AccessibilityReader {
     static func read(_ name: String, _ view: some View) -> [String] {
         withElements(of: view) { host in
+            let lines = describe(host)
+            print("[voiceover] \(name): \(lines.joined(separator: " | "))")
+            return lines
+        }
+    }
+
+    enum Step {
+        case press(String)
+        case key(Int, Int, NSEvent.ModifierFlags)
+    }
+
+    static func read(_ name: String, _ view: some View, after steps: [Step]) -> [String] {
+        withElements(of: view) { host in
+            for step in steps {
+                switch step {
+                case .press(let label):
+                    let button = find(label, in: host)
+                    XCTAssertNotNil(button, "\(label) is not there")
+                    _ = button.flatMap { attribute("accessibilityPerformPress", of: $0) }
+                case .key(let key, let character, let modifiers):
+                    _ = send(key, character, modifiers, to: host)
+                }
+                Settling.wait(name, isReady: { !$0.isEmpty }) { describe(host) }
+            }
             let lines = describe(host)
             print("[voiceover] \(name): \(lines.joined(separator: " | "))")
             return lines
@@ -37,25 +62,32 @@ enum AccessibilityReader {
     }
 
     static func press(_ key: Int, _ character: Int, _ modifiers: NSEvent.ModifierFlags, in view: some View) -> Bool {
-        withElements(of: view) { host in
-            guard
-                let window = (host as? NSView)?.window,
-                let characters = UnicodeScalar(UInt32(character)).map({ String(Character($0)) }),
-                let event = NSEvent.keyEvent(
-                    with: .keyDown,
-                    location: .zero,
-                    modifierFlags: modifiers,
-                    timestamp: ProcessInfo.processInfo.systemUptime,
-                    windowNumber: window.windowNumber,
-                    context: nil,
-                    characters: characters,
-                    charactersIgnoringModifiers: characters,
-                    isARepeat: false,
-                    keyCode: UInt16(key)
-                )
-            else { return false }
-            return window.performKeyEquivalent(with: event)
-        }
+        withElements(of: view) { send(key, character, modifiers, to: $0) }
+    }
+
+    private static func send(
+        _ key: Int,
+        _ character: Int,
+        _ modifiers: NSEvent.ModifierFlags,
+        to host: NSObject
+    ) -> Bool {
+        guard
+            let window = (host as? NSView)?.window,
+            let characters = UnicodeScalar(UInt32(character)).map({ String(Character($0)) }),
+            let event = NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber,
+                context: nil,
+                characters: characters,
+                charactersIgnoringModifiers: characters,
+                isARepeat: false,
+                keyCode: UInt16(key)
+            )
+        else { return false }
+        return window.performKeyEquivalent(with: event)
     }
 
     private static func withElements<Result>(of view: some View, _ body: (NSObject) -> Result) -> Result {

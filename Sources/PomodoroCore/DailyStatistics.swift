@@ -17,6 +17,14 @@ public struct DailyStatistics: Equatable, Sendable {
         Self.summary(count: focusCount, time: focusTime, in: strings)
     }
 
+    public static func summary(of days: [DailyStatistics], in strings: Strings = .main) -> String {
+        summary(
+            count: days.reduce(0) { $0 + $1.focusCount },
+            time: days.reduce(0) { $0 + $1.focusTime },
+            in: strings
+        )
+    }
+
     static func summary(count: Int, time: TimeInterval, in strings: Strings) -> String {
         let minutes = Int(time / 60)
         return count == 1

@@ -185,6 +185,43 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("chart ko", view, in: try korean()), ["5월 9일 토요일, 집중 1회, 25분"])
     }
 
+    private func chartWithTwoWeeks() -> some View {
+        let sessions = [0, 10].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date - Double($0) * 24 * 3600)
+        }
+        return WeekChart(sessions: sessions, now: date)
+            .frame(width: 268)
+            .environment(\.locale, english.locale)
+    }
+
+    func testChartTurnsToEarlierWeeksWithVoiceOver() throws {
+        let chart = chartWithTwoWeeks()
+        let latest = AccessibilityReader.read("week latest", chart)
+        assertReads(latest, ["Previous 7 days", "Next 7 days", "Last 7 days, 1 session, 25 min", "Saturday, May 9, 1 session"])
+        let earlier = AccessibilityReader.read("week earlier", chart, after: [.press("Previous 7 days")])
+        assertReads(earlier, ["Apr 26", "May 2, 2026", "1 session, 25 min", "Wednesday, Apr 29, 1 session"])
+        XCTAssertFalse(earlier.contains { $0.contains("May 9") })
+        let oldest = AccessibilityReader.read("week oldest", chart, after: [
+            .press("Previous 7 days"), .press("Previous 7 days")
+        ])
+        XCTAssertEqual(oldest, earlier)
+        let back = AccessibilityReader.read("week back", chart, after: [
+            .press("Previous 7 days"), .press("Next 7 days")
+        ])
+        XCTAssertEqual(back, latest)
+        let korean = WeekChart(sessions: [], now: date).environment(\.strings, try korean().strings)
+        assertReads(AccessibilityReader.read("week ko", korean), ["이전 7일", "다음 7일", "최근 7일", "집중 0회, 0분"])
+    }
+
+    func testChartTurnsWithTheKeyboard() {
+        let chart = chartWithTwoWeeks()
+        let back = AccessibilityReader.Step.key(33, 0x5B, .command)
+        let forward = AccessibilityReader.Step.key(30, 0x5D, .command)
+        assertReads(AccessibilityReader.read("week key back", chart, after: [back]), ["May 2, 2026"])
+        assertReads(AccessibilityReader.read("week key back and forward", chart, after: [back, forward]), ["Last 7 days"])
+        assertReads(AccessibilityReader.read("week key at the end", chart, after: [forward]), ["Last 7 days"])
+    }
+
     func testEstimateIsReadAndAdjusted() throws {
         let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
         let row = { (task: TaskItem, draft: String?) in
