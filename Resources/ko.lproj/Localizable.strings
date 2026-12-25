@@ -49,6 +49,9 @@
 "No task" = "작업 없음";
 "Deleted tasks" = "지운 작업";
 "Session log" = "세션 기록";
+"Latest sessions" = "최근 세션";
+"Earlier day" = "이전 날짜";
+"Later day" = "다음 날짜";
 "Focused for %lld min" = "%lld분 집중했어요";
 "Add to log" = "기록에 넣기";
 "No sessions yet" = "아직 기록이 없어요";
