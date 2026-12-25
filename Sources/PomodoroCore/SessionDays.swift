@@ -17,10 +17,18 @@ struct SessionDays {
 
     func contains(_ session: SessionRecord) -> Bool {
         guard nearby.contains(session.endedAt) else { return false }
+        return days.contains(Self.localDay(of: session, in: calendar))
+    }
+
+    static func day(of session: SessionRecord, in calendar: Calendar) -> Date? {
+        calendar.date(from: localDay(of: session, in: calendar))
+    }
+
+    private static func localDay(of session: SessionRecord, in calendar: Calendar) -> DateComponents {
         var local = calendar
         if let zone = session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) {
             local.timeZone = zone
         }
-        return days.contains(local.dateComponents(Self.units, from: session.endedAt))
+        return local.dateComponents(units, from: session.endedAt)
     }
 }
