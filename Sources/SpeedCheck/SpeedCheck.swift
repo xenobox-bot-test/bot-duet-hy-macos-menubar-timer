@@ -40,6 +40,7 @@ struct SpeedCheck {
         print("[speed] \(label), file: \(size / 1024) KB")
         try report(label, "load") { _ = try store.load() }
         report(label, "today") { _ = DailyStatistics(sessions: data.sessions, day: now) }
+        report(label, "days in a row") { _ = FocusStreak.days(in: data.sessions, endingAt: now) }
         report(label, "week chart") {
             _ = StatisticsPages.count(for: data.sessions, endingAt: now)
             _ = StatisticsPages.statistics(onPage: 0, endingAt: now, sessions: data.sessions)

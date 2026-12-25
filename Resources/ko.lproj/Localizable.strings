@@ -22,6 +22,8 @@
 "Day" = "날짜";
 "Minutes" = "분";
 "Daily goal: %@" = "하루 목표: %@";
+"Focused %lld days in a row" = "%lld일 연속 집중";
+"Goal reached %lld days in a row" = "%lld일 연속 목표 달성";
 "off" = "꺼짐";
 "Goal reached" = "목표 달성";
 "%lld of %lld session" = "%2$lld회 중 %1$lld회";

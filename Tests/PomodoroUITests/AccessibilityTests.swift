@@ -403,6 +403,24 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("chart ko", view, in: try korean()), ["5월 9일 토요일, 집중 1회, 25분"])
     }
 
+    func testDaysInARowAreShownFromTheSecondDay() throws {
+        func view(days: Int) -> some View {
+            let sessions = (0..<days).reversed().map {
+                SessionRecord(phase: .focus, duration: 1500, endedAt: date - Double($0) * 24 * 3600)
+            }
+            return DailyStatisticsView(sessions: sessions, goal: goal, now: date).frame(width: 268)
+        }
+        XCTAssertFalse(read("streak one day", view(days: 1), in: english).contains { $0.contains("in a row") })
+        assertReads(read("streak en", view(days: 3), in: english), ["Focused 3 days in a row"])
+        assertReads(read("streak ko", view(days: 3), in: try korean()), ["3일 연속 집중"])
+        assertShows(try ScreenReader.read("streak", view(days: 3)), ["Focused 3 days in a row"])
+        goal.setTarget(1)
+        assertReads(read("streak goal en", view(days: 3), in: english), ["Goal reached 3 days in a row"])
+        assertReads(read("streak goal ko", view(days: 3), in: try korean()), ["3일 연속 목표 달성"])
+        goal.setTarget(2)
+        XCTAssertFalse(read("streak goal missed", view(days: 3), in: english).contains { $0.contains("in a row") })
+    }
+
     private func chartWithTwoWeeks() -> some View {
         let sessions = [0, 10].map {
             SessionRecord(phase: .focus, duration: 1500, endedAt: date - Double($0) * 24 * 3600)
