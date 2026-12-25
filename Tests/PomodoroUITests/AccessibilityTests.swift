@@ -105,10 +105,10 @@ final class AccessibilityTests: XCTestCase {
         pass(1500)
         let list = TaskListView(tracker: tracker).frame(width: 268)
         assertReads(read("tasks en", list, in: english), [
-            "Write report, 1 focus session", "Mark Write report as done", "Rename Write report", "Delete Write report"
+            "Write report, 1 focus session", "Mark Write report as done", "Edit Write report", "Delete Write report"
         ])
         assertReads(read("tasks ko", list, in: try korean()), [
-            "Write report, 집중 1회", "Write report 완료로 표시", "Write report 이름 바꾸기", "Write report 지우기"
+            "Write report, 집중 1회", "Write report 완료로 표시", "Write report 고치기", "Write report 지우기"
         ])
     }
 
@@ -162,5 +162,23 @@ final class AccessibilityTests: XCTestCase {
         let view = DailyStatisticsView(sessions: sessions, goal: goal, now: date).frame(width: 268)
         assertReads(read("chart en", view, in: english), ["Saturday, May 9, 1 session, 25 min", "Friday, May 8, 0 sessions, 0 min"])
         assertReads(read("chart ko", view, in: try korean()), ["5월 9일 토요일, 집중 1회, 25분"])
+    }
+
+    func testEstimateIsReadAndAdjusted() throws {
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        let row = { (task: TaskItem, draft: String?) in
+            TaskRow(task: task, isActive: true, tracker: self.tracker, draft: draft).frame(width: 268)
+        }
+        assertReads(read("editing en", row(task, "Write report"), in: english), [
+            "Estimated focus sessions, not set", "Finish editing"
+        ])
+        assertReads(read("editing ko", row(task, "Write report"), in: try korean()), [
+            "예상 집중 횟수, 정하지 않음", "고치기 끝내기"
+        ])
+        XCTAssertTrue(AccessibilityReader.increment("Estimated focus sessions", in: row(task, "Write report")))
+        let estimated = try XCTUnwrap(tracker.activeTask)
+        XCTAssertEqual(estimated.estimatedFocuses, 1)
+        assertReads(read("estimate en", row(estimated, nil), in: english), ["Write report, 0 of 1 focus sessions done"])
+        assertReads(read("estimate ko", row(estimated, nil), in: try korean()), ["Write report, 집중 1회 중 0회 완료"])
     }
 }

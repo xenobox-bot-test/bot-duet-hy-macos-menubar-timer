@@ -51,6 +51,14 @@ public final class Tracker {
         return true
     }
 
+    public func setEstimate(_ focuses: Int, for id: UUID) {
+        guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
+        let range = TaskItem.estimateRange
+        let estimate = min(max(focuses, range.lowerBound), range.upperBound)
+        data.tasks[index].estimatedFocuses = estimate == 0 ? nil : estimate
+        save()
+    }
+
     public func selectTask(_ id: UUID) {
         guard let task = data.tasks.first(where: { $0.id == id }), !task.isDone else { return }
         setActiveTask(data.activeTaskID == id ? nil : id)

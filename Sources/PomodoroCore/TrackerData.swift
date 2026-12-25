@@ -5,12 +5,30 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public var title: String
     public var isDone: Bool
     public var completedFocuses: Int
+    public var estimatedFocuses: Int?
 
-    public init(id: UUID = UUID(), title: String, isDone: Bool = false, completedFocuses: Int = 0) {
+    public static let estimateRange = 0...24
+
+    public init(
+        id: UUID = UUID(),
+        title: String,
+        isDone: Bool = false,
+        completedFocuses: Int = 0,
+        estimatedFocuses: Int? = nil
+    ) {
         self.id = id
         self.title = title
         self.isDone = isDone
         self.completedFocuses = completedFocuses
+        self.estimatedFocuses = estimatedFocuses
+    }
+
+    public var isPastEstimate: Bool {
+        estimatedFocuses.map { completedFocuses > $0 } ?? false
+    }
+
+    public var progressText: String {
+        estimatedFocuses.map { "\(completedFocuses)/\($0)" } ?? "\(completedFocuses)"
     }
 }
 

@@ -55,17 +55,25 @@ struct TaskRow: View {
                     .onSubmit(finishRenaming)
                     .onExitCommand { draft = nil }
                     .onAppear { isEditing = true }
+                estimate
+                Button(action: finishRenaming) {
+                    Image(systemName: "checkmark")
+                }
+                .accessibilityLabel(strings("Finish editing"))
             } else {
                 title
                 if isActive { Image(systemName: "target").foregroundStyle(.red).accessibilityHidden(true) }
-                Text("\(task.completedFocuses)").monospacedDigit().foregroundStyle(.secondary)
+                Text(task.progressText)
+                    .monospacedDigit()
+                    .foregroundStyle(task.isPastEstimate ? Color.orange : Color.secondary)
+                    .help(progress)
                     .accessibilityHidden(true)
                 Button {
                     draft = task.title
                 } label: {
                     Image(systemName: "pencil")
                 }
-                .accessibilityLabel(strings("Rename \(task.title)"))
+                .accessibilityLabel(strings("Edit \(task.title)"))
                 Button {
                     tracker.removeTask(task.id)
                 } label: {
@@ -90,12 +98,34 @@ struct TaskRow: View {
         }
         .disabled(task.isDone)
         .help(task.title)
-        .accessibilityValue(completedFocuses)
+        .accessibilityValue(progress)
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
-    private var completedFocuses: String {
-        task.completedFocuses == 1
+    private var estimate: some View {
+        Stepper(
+            value: Binding(get: { task.estimatedFocuses ?? 0 }, set: { tracker.setEstimate($0, for: task.id) }),
+            in: TaskItem.estimateRange
+        ) {
+            Text(task.estimatedFocuses.map { "/\($0)" } ?? "/–")
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize()
+        .help(strings("Estimated focus sessions"))
+        .accessibilityAdjustable(
+            strings("Estimated focus sessions"),
+            value: task.estimatedFocuses.map { "\($0)" } ?? strings("not set"),
+            current: task.estimatedFocuses ?? 0,
+            in: TaskItem.estimateRange
+        ) { tracker.setEstimate($0, for: task.id) }
+    }
+
+    private var progress: String {
+        if let estimate = task.estimatedFocuses {
+            return strings("\(task.completedFocuses) of \(estimate) focus sessions done")
+        }
+        return task.completedFocuses == 1
             ? strings("\(task.completedFocuses) focus session")
             : strings("\(task.completedFocuses) focus sessions")
     }
