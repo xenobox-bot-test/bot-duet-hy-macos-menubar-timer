@@ -90,6 +90,7 @@ final class BackupTests: XCTestCase {
         app.goal.setTarget(6)
         app.preferences.setMenuBarContent(.task)
         app.preferences.setPlaysAlertSound(false)
+        app.preferences.setWarnsBeforeEnd(true)
     }
 
     func testBackupBringsEverythingToAnotherMac() throws {
@@ -113,6 +114,7 @@ final class BackupTests: XCTestCase {
             XCTAssertEqual(app.goal.target, 6)
             XCTAssertEqual(app.preferences.menuBarContent, .task)
             XCTAssertFalse(app.preferences.playsAlertSound)
+            XCTAssertTrue(app.preferences.warnsBeforeEnd)
         }
     }
 
@@ -132,17 +134,35 @@ final class BackupTests: XCTestCase {
         let preview = try app.backup.preview(of: contents)
         XCTAssertFalse(preview.isUnchanged)
         XCTAssertEqual(preview.backup.records.tasks.map(\.id), [kept.id])
-        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound])
+        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd])
         let lines = preview.summary(locale: Locale(identifier: "en_US"))
         XCTAssertEqual(Array(lines[1...]), [
             "Tasks: 2 now, 1 in the file",
             "Sessions: 3 now, 1 in the file",
             "Only here now and will be removed: tasks 1, sessions 2",
-            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts",
+            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends",
             "Your current records and settings are kept in a separate file, so you can undo this."
         ])
         XCTAssertEqual(app.backup.currentBackup(), before)
         XCTAssertEqual(try app.files(), files)
+    }
+
+    func testOlderBackupWithoutTheWarningKeepsTheCurrentChoice() throws {
+        let app = launch()
+        let current = app.backup.currentBackup()
+        let older = Backup(savedAt: current.savedAt, records: current.records, settings: Backup.Settings(
+            timer: current.settings.timer,
+            dailyGoal: current.settings.dailyGoal,
+            menuBarContent: current.settings.menuBarContent,
+            playsAlertSound: current.settings.playsAlertSound
+        ))
+        let contents = try older.fileContents()
+        XCTAssertFalse(String(decoding: contents, as: UTF8.self).contains("warnsBeforeEnd"))
+        app.preferences.setWarnsBeforeEnd(true)
+        let preview = try app.backup.preview(of: contents)
+        XCTAssertTrue(preview.isUnchanged)
+        try app.backup.restore(preview.backup)
+        XCTAssertTrue(app.preferences.warnsBeforeEnd)
     }
 
     func testDamagedFilesAreRefusedAndChangeNothing() throws {

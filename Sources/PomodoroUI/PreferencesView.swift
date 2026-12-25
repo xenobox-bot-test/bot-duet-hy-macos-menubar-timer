@@ -12,6 +12,10 @@ struct PreferencesView: View {
                 get: { preferences.playsAlertSound },
                 set: { preferences.setPlaysAlertSound($0) }
             ))
+            Toggle(strings("Alert 1 minute before focus ends"), isOn: Binding(
+                get: { preferences.warnsBeforeEnd },
+                set: { preferences.setWarnsBeforeEnd($0) }
+            ))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -91,6 +91,10 @@
 "Icon and time left" = "Icon and time left";
 "Icon, time left, and task" = "Icon, time left, and task";
 "Play a sound with alerts" = "Play a sound with alerts";
+"Alert 1 minute before focus ends" = "Alert 1 minute before focus ends";
+"1 minute of focus left" = "1 minute of focus left";
+"Time to wrap up: %@" = "Time to wrap up: %@";
+"Time to wrap up." = "Time to wrap up.";
 "Previous 7 days" = "Previous 7 days";
 "Next 7 days" = "Next 7 days";
 "Back up" = "Back up";

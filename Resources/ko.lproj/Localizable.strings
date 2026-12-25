@@ -91,6 +91,10 @@
 "Icon and time left" = "아이콘과 남은 시간";
 "Icon, time left, and task" = "아이콘, 남은 시간, 작업";
 "Play a sound with alerts" = "알림 소리 내기";
+"Alert 1 minute before focus ends" = "집중이 끝나기 1분 전에 알리기";
+"1 minute of focus left" = "집중 시간이 1분 남았어요";
+"Time to wrap up: %@" = "마무리할 시간이에요: %@";
+"Time to wrap up." = "이제 마무리할 시간이에요.";
 "Previous 7 days" = "이전 7일";
 "Next 7 days" = "다음 7일";
 "Back up" = "백업하기";

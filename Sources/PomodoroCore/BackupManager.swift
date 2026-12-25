@@ -42,7 +42,8 @@ public final class BackupManager {
                 timer: controller.timer.configuration,
                 dailyGoal: goal.target,
                 menuBarContent: preferences.menuBarContent,
-                playsAlertSound: preferences.playsAlertSound
+                playsAlertSound: preferences.playsAlertSound,
+                warnsBeforeEnd: preferences.warnsBeforeEnd
             )
         )
     }
@@ -79,6 +80,7 @@ public final class BackupManager {
         goal.setTarget(backup.settings.dailyGoal)
         preferences.setMenuBarContent(backup.settings.menuBarContent)
         preferences.setPlaysAlertSound(backup.settings.playsAlertSound)
+        if let warns = backup.settings.warnsBeforeEnd { preferences.setWarnsBeforeEnd(warns) }
         return previous
     }
 

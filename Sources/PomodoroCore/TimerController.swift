@@ -4,6 +4,8 @@ import Observation
 @MainActor
 @Observable
 public final class TimerController {
+    static let warningTime: TimeInterval = 60
+
     public private(set) var timer: PomodoroTimer {
         didSet {
             if oldValue != timer { onTimerChange?(timer) }
@@ -18,6 +20,7 @@ public final class TimerController {
     @ObservationIgnored public var onRunningChange: ((Bool) -> Void)?
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored public var onUnfinishedFocus: ((PomodoroTimer.Completion) -> Void)?
+    @ObservationIgnored public var onFocusEndingSoon: (() -> Void)?
     @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private let timeSource: TimeSource
     @ObservationIgnored private var lastUptime: TimeInterval
@@ -48,8 +51,14 @@ public final class TimerController {
     }
 
     public func refresh() {
+        let before = timer.remaining(at: now)
         synchronize()
-        record(timer.tick(at: now))
+        if let completion = timer.tick(at: now) {
+            record(completion)
+        } else if timer.isRunning, timer.phase == .focus {
+            let left = timer.remaining(at: now)
+            if before > Self.warningTime, left <= Self.warningTime { onFocusEndingSoon?() }
+        }
     }
 
     public func toggle() {

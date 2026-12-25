@@ -10,7 +10,8 @@ public final class AppModel {
         tracker: Tracker,
         saveTimer: @escaping (PomodoroTimer) -> Void,
         postAlert: @escaping (SessionAlert) -> Void,
-        setKeepAwake: @escaping (Bool) -> Void
+        setKeepAwake: @escaping (Bool) -> Void,
+        warnsBeforeEnd: @escaping () -> Bool = { false }
     ) {
         self.controller = controller
         self.tracker = tracker
@@ -18,6 +19,9 @@ public final class AppModel {
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = setKeepAwake
         controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
+        controller.onFocusEndingSoon = {
+            if warnsBeforeEnd() { postAlert(SessionAlert(focusEndingSoonOn: tracker.activeTask?.title)) }
+        }
         controller.onCompletion = { [unowned controller] completion in
             tracker.record(completion)
             let next = controller.timer
