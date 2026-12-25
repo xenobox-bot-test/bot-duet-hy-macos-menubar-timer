@@ -3,9 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 swift build --product ReadText
-swift build --product SettingsWindowCheck
+swift build --product AppWindowCheck
 read_text="$(swift build --show-bin-path)/ReadText"
-settings_window_check="$(swift build --show-bin-path)/SettingsWindowCheck"
+window_check="$(swift build --show-bin-path)/AppWindowCheck"
 bundle_id="$(plutil -extract CFBundleIdentifier raw Resources/Info.plist)"
 
 records="$HOME/Library/Application Support/PomodoroBar/tracker.json"
@@ -18,9 +18,11 @@ quit() {
     pkill -x PomodoroBar || true
     while pgrep -x PomodoroBar >/dev/null; do sleep 0.2; done
 }
+files="$(mktemp -d /tmp/pomodoro.XXXXXX)"
 cleanup() {
     quit
-    rm -f "$records"
+    rm -rf "$files"
+    rm -f "$records" "$(dirname "$records")"/before-restore-*.json
     defaults delete "$bundle_id" menuBarContent 2>/dev/null || true
 }
 trap cleanup EXIT
@@ -55,13 +57,17 @@ defaults write "$bundle_id" timerState -data "$(printf '%s' "$state" | xxd -p | 
 defaults write "$bundle_id" menuBarContent task
 mkdir -p "$(dirname "$records")"
 task=8B1C2E0A-5D0F-4C3E-9C55-0D2A7F1B6E11
-printf '{"tasks":[{"id":"%s","title":"Write report","isDone":false,"completedFocuses":0}],"activeTaskID":"%s","sessions":[]}' "$task" "$task" > "$records"
+printf '{"tasks":[{"id":"%s","title":"Write report","isDone":false,"completedFocuses":1}],"activeTaskID":"%s","sessions":[{"phase":"focus","duration":1500,"endedAt":810000000,"taskID":"%s","timeZoneIdentifier":"Asia/Seoul"}]}' "$task" "$task" "$task" > "$records"
 launch_and_expect relaunch-with-paused-session 12:34
 grep -q "y[0-3]% .*Write report" build/relaunch-with-paused-session.txt
 
 open build/PomodoroBar.app
 sleep 3
-"$settings_window_check" open || { capture settings-window-failed; exit 1; }
+check_windows() {
+    "$window_check" "$@" || { capture window-check-failed; exit 1; }
+}
+check_windows open-settings
 capture settings-window
-"$settings_window_check" close
+check_windows close-settings
+check_windows files "$files"
 quit

@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import PomodoroCore
 
 struct CheckFailure: Error, CustomStringConvertible {
     let description: String
@@ -7,7 +8,7 @@ struct CheckFailure: Error, CustomStringConvertible {
 
 @main
 @MainActor
-struct SettingsWindowCheck {
+struct AppWindowCheck {
     let app: NSRunningApplication
     var root: AXUIElement { AXUIElementCreateApplication(app.processIdentifier) }
 
@@ -25,11 +26,14 @@ struct SettingsWindowCheck {
             let app = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == "PomodoroBar" })
         else { throw CheckFailure(description: "PomodoroBar is not running") }
         report("accessibility allowed: \(AXIsProcessTrusted()), events allowed: \(CGPreflightPostEventAccess())")
-        let check = SettingsWindowCheck(app: app)
-        switch CommandLine.arguments.last {
-        case "open": try check.openFromPopover()
-        case "close": try check.closeAndReopen()
-        default: throw CheckFailure(description: "usage: SettingsWindowCheck open|close")
+        let check = AppWindowCheck(app: app)
+        let arguments = CommandLine.arguments.dropFirst()
+        switch arguments.first {
+        case "open-settings": try check.openFromPopover()
+        case "close-settings": try check.closeAndReopen()
+        case "files" where arguments.count == 2:
+            try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|files <folder>")
         }
     }
 
@@ -46,13 +50,102 @@ struct SettingsWindowCheck {
     private func closeAndReopen() throws {
         try closeWithTheKeyboard()
         try openPopover()
-        pressWithCommand(43)
+        press(43, [.maskCommand])
         try expectSettingsWindow("after Command-comma")
         try closeWithTheKeyboard()
     }
 
+    private func saveAndRestoreFiles(in folder: URL) throws {
+        let store = TrackerStore.applicationSupport()
+        let original = try store.load()
+        try openPopover()
+        try click(try named("Export CSV"))
+        try choose(folder.path, in: "Save")
+        let csv = try String(contentsOf: try savedFile("csv", in: folder), encoding: .utf8)
+        try expect("CSV file", csv.contains("2026-09-02T09:00:00+09:00,Asia/Seoul,Focus,25,Write report\r\n"))
+
+        try openPopover()
+        press(43, [.maskCommand])
+        try expectSettingsWindow("before the backup")
+        try click(try named("Back up"))
+        try choose(folder.path, in: "Save")
+        let file = try savedFile("json", in: folder)
+        try expect("backup file", try Backup(fileContents: Data(contentsOf: file)).records == original)
+
+        try openPopover()
+        try click(try named("Add a task"))
+        type("Added after the backup")
+        press(36, [])
+        try require("saved new task") { (try? store.load())?.tasks.count == original.tasks.count + 1 ? true : nil }
+        let changed = try store.load()
+        press(43, [.maskCommand])
+        try expectSettingsWindow("before restoring")
+        try click(try named("Restore from a backup"))
+        try choose(file.path, in: "Open")
+        try require("confirmation") { find(in: root) { names($0).contains("Restore this backup?") } }
+        try click(try button("Restore"))
+        try require("restored records") { savedRecords(match: original, in: store) ? true : nil }
+        _ = try named("Backup restored.")
+        Self.report("restored records are right")
+        try click(try named("Undo"))
+        try require("records from before the restore") { savedRecords(match: changed, in: store) ? true : nil }
+        Self.report("undo brought the earlier records back")
+    }
+
+    private func savedRecords(match expected: TrackerData, in store: TrackerStore) -> Bool {
+        guard let saved = try? store.load() else { return false }
+        return saved.tasks == expected.tasks && saved.sessions == expected.sessions
+    }
+
+    private func choose(_ path: String, in action: String) throws {
+        let confirm = try button(action)
+        Self.report("\(action) panel open, front app \(frontApp), popover open: \(popoverIsOpen)")
+        let before = focusedFrame
+        press(5, [.maskCommand, .maskShift])
+        try require("folder field") { focusedFrame != before && focusedFrame != nil ? true : nil }
+        press(0, [.maskCommand])
+        type(path)
+        try require("typed path") { focusedValue?.hasSuffix(path) == true ? true : nil }
+        pause(0.3)
+        let field = focusedFrame
+        press(36, [])
+        try require("closed folder field") { focusedFrame != field ? true : nil }
+        try click(confirm)
+        try require("closed \(action) panel") { find(in: root) { isButton(action, $0) } == nil ? true : nil }
+    }
+
+    private func savedFile(_ kind: String, in folder: URL) throws -> URL {
+        try require("\(kind) file") {
+            try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+                .first { $0.pathExtension == kind }
+        }
+    }
+
+    private func expect(_ name: String, _ isRight: Bool) throws {
+        guard isRight else { throw CheckFailure(description: "wrong \(name)") }
+        Self.report("\(name) is right")
+    }
+
+    private func named(_ name: String) throws -> AXUIElement {
+        try require(name) { find(in: root) { names($0).contains(name) } }
+    }
+
+    private func button(_ name: String) throws -> AXUIElement {
+        try require("\(name) button") { find(in: root) { isButton(name, $0) } }
+    }
+
+    private func isButton(_ name: String, _ element: AXUIElement) -> Bool {
+        role(element) == kAXButtonRole && names(element).contains(name)
+    }
+
+    private var focused: AXUIElement? { attribute(kAXFocusedUIElementAttribute, of: root) }
+
+    private var focusedFrame: CGRect? { focused.flatMap { frame(of: $0) } }
+
+    private var focusedValue: String? { focused.flatMap { attribute(kAXValueAttribute, of: $0) } }
+
     private func closeWithTheKeyboard() throws {
-        pressWithCommand(13)
+        press(13, [.maskCommand])
         try require("closed window") { settingsWindow == nil ? true : nil }
         guard !app.isTerminated, menuBarItem != nil else { throw CheckFailure(description: "the app left the menu bar") }
         Self.report("closed with Command-W, still in the menu bar")
@@ -124,7 +217,7 @@ struct SettingsWindowCheck {
     private func role(_ element: AXUIElement) -> String? { attribute(kAXRoleAttribute, of: element) }
 
     private func names(_ element: AXUIElement) -> [String] {
-        [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute].compactMap { attribute($0, of: element) }
+        [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute, kAXPlaceholderValueAttribute].compactMap { attribute($0, of: element) }
     }
 
     private func find(in element: AXUIElement, where matches: (AXUIElement) -> Bool) -> AXUIElement? {
@@ -169,18 +262,30 @@ struct SettingsWindowCheck {
         }
     }
 
-    private func pressWithCommand(_ key: CGKeyCode) {
-        let command: CGKeyCode = 55
-        for (code, isDown, flags) in [
-            (command, true, CGEventFlags.maskCommand),
-            (key, true, .maskCommand),
-            (key, false, .maskCommand),
-            (command, false, [])
-        ] {
+    private func press(_ key: CGKeyCode, _ modifiers: [CGEventFlags]) {
+        let codes: [CGKeyCode] = modifiers.map { $0 == .maskCommand ? 55 : 56 }
+        let all = CGEventFlags(modifiers)
+        var steps: [(CGKeyCode, Bool, CGEventFlags)] = codes.indices.map { (codes[$0], true, CGEventFlags(modifiers.prefix($0 + 1))) }
+        steps += [(key, true, all), (key, false, all)]
+        steps += codes.indices.reversed().map { (codes[$0], false, CGEventFlags(modifiers.prefix($0))) }
+        for (code, isDown, flags) in steps {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: isDown)
             event?.flags = flags
             event?.post(tap: .cghidEventTap)
-            pause(0.05)
+            pause(0.03)
+        }
+    }
+
+    private func type(_ text: String) {
+        for character in text {
+            let units = Array(String(character).utf16)
+            for isDown in [true, false] {
+                let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: isDown)
+                event?.flags = []
+                event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+                event?.post(tap: .cghidEventTap)
+                pause(0.005)
+            }
         }
     }
 
@@ -210,7 +315,7 @@ struct SettingsWindowCheck {
     }
 
     private static func report(_ message: String) {
-        print("[settings window] \(message)")
+        print("[window check] \(message)")
         fflush(stdout)
     }
 }
