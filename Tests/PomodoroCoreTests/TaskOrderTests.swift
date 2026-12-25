@@ -37,12 +37,49 @@ final class TaskOrderTests: XCTestCase {
     func testDoneAndPickedTasksStayTheSameTasks() {
         tracker.toggleDone(ids[0])
         tracker.selectTask(ids[2])
-        tracker.moveTask(ids[0], by: 1)
         tracker.moveTask(ids[2], by: -1)
-        XCTAssertEqual(titles, ["Second", "Third", "First"])
+        XCTAssertEqual(titles, ["First", "Third", "Second"])
         let relaunched = Tracker(store: store)
         XCTAssertEqual(relaunched.data.tasks.filter(\.isDone).map(\.title), ["First"])
         XCTAssertEqual(relaunched.activeTask?.title, "Third")
+    }
+
+    func testOpenTasksStepOverDoneOnes() {
+        tracker.toggleDone(ids[1])
+        XCTAssertFalse(tracker.canMoveTask(ids[1], by: 1))
+        XCTAssertFalse(tracker.canMoveTask(ids[1], by: -1))
+        tracker.moveTask(ids[0], by: 1)
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Third", "First"])
+        tracker.moveTask(ids[0], by: -1)
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["First", "Third"])
+    }
+
+    func testDoneTasksMoveAmongThemselves() {
+        tracker.toggleDone(ids[0])
+        tracker.toggleDone(ids[2])
+        tracker.moveTask(ids[0], by: 1)
+        XCTAssertEqual(tracker.doneTasks.map(\.title), ["Third", "First"])
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Second"])
+    }
+
+    func testDoneTaskKeepsItsPlaceRecordsAndStatistics() {
+        tracker.setEstimate(2, for: ids[1])
+        tracker.selectTask(ids[1])
+        tracker.beginFocus()
+        let end = Date()
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: end))
+        let before = tracker.data
+        let breakdown = TaskFocus.breakdown(of: before, days: 1, endingAt: end)
+        tracker.toggleDone(ids[1])
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["First", "Third"])
+        XCTAssertEqual(tracker.doneTasks.map(\.progressText), ["1/2"])
+        XCTAssertEqual(tracker.data.sessions, before.sessions)
+        XCTAssertEqual(TaskFocus.breakdown(of: tracker.data, days: 1, endingAt: end), breakdown)
+        XCTAssertEqual(DailyStatistics(sessions: tracker.data.sessions, day: end).focusTime, 1500)
+        let relaunched = Tracker(store: store)
+        XCTAssertEqual(relaunched.doneTasks.map(\.title), ["Second"])
+        relaunched.toggleDone(ids[1])
+        XCTAssertEqual(relaunched.data.tasks, before.tasks)
     }
 
     func testFocusInProgressStaysWithItsTask() {

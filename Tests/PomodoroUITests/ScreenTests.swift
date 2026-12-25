@@ -106,6 +106,28 @@ final class ScreenTests: XCTestCase {
         assertShows(try ScreenReader.read("task row renaming", renaming), ["Send report"])
     }
 
+    func testDoneTasksStayFoldedUntilOpened() throws {
+        let tracker = Tracker(store: store)
+        tracker.addTask(titled: "Write report")
+        for index in 1...12 {
+            let task = try XCTUnwrap(tracker.addTask(titled: "Finished \(index)"))
+            tracker.toggleDone(task.id)
+        }
+        let folded = TaskListView(tracker: tracker).frame(width: 268)
+        let opened = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
+        let foldedScreen = try ScreenReader.read("tasks folded", folded)
+        assertShows(foldedScreen, ["Write report", "Completed tasks: 12"])
+        XCTAssertFalse(foldedScreen.contains("Finished"))
+        assertShows(try ScreenReader.read("tasks opened", opened), ["Write report", "Completed tasks: 12", "Finished 1"])
+        let foldedHeight = NSHostingView(rootView: folded).fittingSize.height
+        let openedHeight = NSHostingView(rootView: opened).fittingSize.height
+        print("[height] tasks folded \(foldedHeight), opened \(openedHeight)")
+        XCTAssertLessThan(foldedHeight, 100)
+        XCTAssertLessThan(openedHeight, foldedHeight + 160)
+        for task in tracker.doneTasks.dropFirst() { tracker.removeTask(task.id) }
+        XCTAssertEqual(NSHostingView(rootView: folded).fittingSize.height, foldedHeight)
+    }
+
     func testPopoverTellsWhenTheSavedFileWasUnreadable() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("not json".utf8).write(to: store.fileURL)

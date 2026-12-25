@@ -182,6 +182,19 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("estimate ko", row(estimated, nil), in: try korean()), ["Write report, 집중 1회 중 0회 완료"])
     }
 
+    func testFoldedDoneTasksAreCountedAndReadWhenOpened() throws {
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        tracker.toggleDone(task.id)
+        let folded = TaskListView(tracker: tracker).frame(width: 268)
+        let opened = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
+        let foldedLines = read("done folded en", folded, in: english)
+        assertReads(foldedLines, ["Completed tasks: 1"])
+        XCTAssertFalse(foldedLines.contains { $0.contains("Write report") })
+        assertReads(read("done folded ko", folded, in: try korean()), ["완료한 작업 1개"])
+        assertReads(read("done opened en", opened, in: english), ["Completed tasks: 1", "Mark Write report as not done"])
+        assertReads(read("done opened ko", opened, in: try korean()), ["완료한 작업 1개", "Write report 완료 표시 해제"])
+    }
+
     func testTasksMoveWithVoiceOverActions() throws {
         for title in ["First", "Second", "Third"] { tracker.addTask(titled: title) }
         let list = TaskListView(tracker: tracker).frame(width: 268)
