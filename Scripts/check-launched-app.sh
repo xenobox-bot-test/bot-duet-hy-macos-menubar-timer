@@ -18,8 +18,10 @@ quit() {
     pkill -x PomodoroBar || true
     while pgrep -x PomodoroBar >/dev/null; do sleep 0.2; done
 }
+files="$(mktemp -d /tmp/pomodoro.XXXXXX)"
 cleanup() {
     quit
+    rm -rf "$files"
     rm -f "$records" "$(dirname "$records")"/before-restore-*.json
     defaults delete "$bundle_id" menuBarContent 2>/dev/null || true
 }
@@ -67,7 +69,5 @@ check_windows() {
 check_windows open-settings
 capture settings-window
 check_windows close-settings
-rm -rf build/files
-mkdir -p build/files
-check_windows files "$PWD/build/files"
+check_windows files "$files"
 quit
