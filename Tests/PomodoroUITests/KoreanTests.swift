@@ -93,6 +93,13 @@ final class KoreanTests: XCTestCase {
             let picker = width(of: PreferencesView(preferences: preferences), strings)
             print("[width] \(language) preferences \(picker)")
             XCTAssertLessThanOrEqual(picker, 268)
+            for minutes in [0, 25] {
+                let session = MissedSession(taskID: nil, endedAt: Date(), minutes: minutes)
+                let form = MissedSessionForm(tracker: tracker, now: Date(), session: session, onClose: {})
+                let missed = width(of: form, strings)
+                print("[width] \(language) missed session \(minutes): \(missed)")
+                XCTAssertLessThanOrEqual(missed, 268)
+            }
             for isRunning in [false, true] {
                 if controller.timer.isRunning != isRunning { controller.toggle() }
                 let controls = width(of: TimerControls(controller: controller), strings)

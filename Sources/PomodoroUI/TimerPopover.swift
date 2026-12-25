@@ -76,7 +76,11 @@ public struct TimerPopover: View {
             Divider()
             DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now)
             TaskFocusView(data: tracker.data, now: controller.now)
-            SessionLogView(tracker: tracker)
+            SessionLogView(
+                tracker: tracker,
+                now: controller.now,
+                focusDuration: controller.timer.configuration.focusDuration
+            )
 
             if tracker.storageError != nil || tracker.unreadableFileCopy != nil {
                 StorageNotice(tracker: tracker)

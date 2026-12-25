@@ -103,3 +103,12 @@
 "All sessions" = "All sessions";
 "Last 30 days" = "Last 30 days";
 "Settings" = "Settings";
+"Add a missed session" = "Add a missed session";
+"Session added" = "Session added";
+"Enter a length from 1 to 180 minutes" = "Enter a length from 1 to 180 minutes";
+"The end time is in the future" = "The end time is in the future";
+"Overlaps %lld saved sessions" = "Overlaps %lld saved sessions";
+"Overlaps a saved session: %@, %@" = "Overlaps a saved session: %@, %@";
+"Task" = "Task";
+"Ended at" = "Ended at";
+"Add session" = "Add session";
