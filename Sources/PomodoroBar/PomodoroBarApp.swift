@@ -39,7 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         tracker: Tracker(store: .applicationSupport()),
         saveTimer: timerState.save,
         postAlert: { [notifier, preferences] in notifier.post($0, playsSound: preferences.playsAlertSound) },
-        setKeepAwake: napGuard.setActive
+        setKeepAwake: napGuard.setActive,
+        warnsBeforeEnd: { [preferences] in preferences.warnsBeforeEnd }
     )
     lazy var backup = BackupManager(
         controller: model.controller,

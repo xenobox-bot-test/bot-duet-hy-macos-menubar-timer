@@ -6,9 +6,11 @@ import Observation
 public final class AppPreferences {
     static let menuBarContentKey = "menuBarContent"
     static let playsAlertSoundKey = "playsAlertSound"
+    static let warnsBeforeEndKey = "warnsBeforeEnd"
 
     public private(set) var menuBarContent: MenuBarContent
     public private(set) var playsAlertSound: Bool
+    public private(set) var warnsBeforeEnd: Bool
     @ObservationIgnored private let defaults: UserDefaults
 
     public init(defaults: UserDefaults) {
@@ -16,6 +18,7 @@ public final class AppPreferences {
         menuBarContent = defaults.string(forKey: Self.menuBarContentKey)
             .flatMap(MenuBarContent.init(rawValue:)) ?? .timeLeft
         playsAlertSound = defaults.object(forKey: Self.playsAlertSoundKey) as? Bool ?? true
+        warnsBeforeEnd = defaults.bool(forKey: Self.warnsBeforeEndKey)
     }
 
     public func setMenuBarContent(_ content: MenuBarContent) {
@@ -26,5 +29,10 @@ public final class AppPreferences {
     public func setPlaysAlertSound(_ playsSound: Bool) {
         playsAlertSound = playsSound
         defaults.set(playsSound, forKey: Self.playsAlertSoundKey)
+    }
+
+    public func setWarnsBeforeEnd(_ warns: Bool) {
+        warnsBeforeEnd = warns
+        defaults.set(warns, forKey: Self.warnsBeforeEndKey)
     }
 }
