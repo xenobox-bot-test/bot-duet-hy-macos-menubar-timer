@@ -113,6 +113,9 @@ final class KoreanTests: XCTestCase {
                     longBreakDuration: 900,
                     focusesPerLongBreak: 12
                 ))
+                let header = width(of: PhaseHeader(timer: controller.timer), strings)
+                print("[width] \(language) running \(isRunning): header \(header)")
+                XCTAssertLessThanOrEqual(header, 268)
                 let cycle = width(of: CycleRow(controller: controller), strings)
                 print("[width] \(language) running \(isRunning): cycle \(cycle)")
                 XCTAssertLessThanOrEqual(cycle, 268)

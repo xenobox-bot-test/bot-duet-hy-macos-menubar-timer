@@ -37,6 +37,11 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         return false
     }
 
+    public var endsAt: Date? {
+        if case .running(let endsAt) = status { return endsAt }
+        return nil
+    }
+
     public var phaseDuration: TimeInterval {
         startedDuration ?? configuration.duration(of: phase)
     }

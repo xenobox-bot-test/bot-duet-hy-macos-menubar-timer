@@ -105,6 +105,20 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testEndTimeIsReadOnlyWhileTheTimerRuns() throws {
+        let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+        let view = popover().environment(\.timeZone, seoul)
+        XCTAssertFalse(read("no end en", view, in: english).contains { $0.contains("Ends at") })
+        controller.toggle()
+        assertReads(read("end en", view, in: english), ["Ends at 3:38"])
+        assertReads(read("end ko", view, in: try korean()), ["오후 3:38에 끝나요"])
+        controller.skip()
+        controller.toggle()
+        assertReads(read("break end en", view, in: english), ["Short Break", "Ends at 3:18"])
+        controller.toggle()
+        XCTAssertFalse(read("paused end en", view, in: english).contains { $0.contains("Ends at") })
+    }
+
     func testRunningSessionChangesLengthByButtonAndShortcut() throws {
         let command = NSEvent.ModifierFlags.command
         controller.toggle()
