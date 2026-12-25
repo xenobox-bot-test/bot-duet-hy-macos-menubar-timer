@@ -102,6 +102,19 @@ final class ScreenTests: XCTestCase {
         XCTAssertFalse(screen.contains("Start"))
     }
 
+    func testRunningPopoverShowsWhenTheSessionEnds() throws {
+        let popover = popover(Tracker(store: store))
+            .environment(\.timeZone, try XCTUnwrap(TimeZone(identifier: "Asia/Seoul")))
+            .environment(\.locale, Locale(identifier: "en_US"))
+        XCTAssertFalse(try ScreenReader.read("popover without end", popover).contains("Ends"))
+        controller.toggle()
+        assertShows(try ScreenReader.read("popover end", popover), ["Focus", "Ends at", "3:38"])
+        controller.changeLength(byMinutes: 5)
+        assertShows(try ScreenReader.read("popover later end", popover), ["Ends at", "3:43"])
+        controller.toggle()
+        XCTAssertFalse(try ScreenReader.read("popover paused end", popover).contains("Ends"))
+    }
+
     func testRunningSessionIsExtendedAndShortenedOnScreen() throws {
         let popover = popover(Tracker(store: store))
         controller.toggle()

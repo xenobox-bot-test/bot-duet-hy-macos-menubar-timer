@@ -49,9 +49,7 @@ public struct TimerPopover: View {
 
     private var content: some View {
         VStack(spacing: 16) {
-            Label(phase.title(in: strings), systemImage: phase.symbolName)
-                .font(.headline)
-                .foregroundStyle(phase.tint)
+            PhaseHeader(timer: controller.timer)
 
             Text(controller.remainingText)
                 .font(.system(size: 48, weight: .semibold, design: .rounded))
@@ -85,6 +83,31 @@ public struct TimerPopover: View {
         }
         .padding()
         .frame(width: 300)
+    }
+}
+
+struct PhaseHeader: View {
+    @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
+    let timer: PomodoroTimer
+
+    var body: some View {
+        HStack {
+            Label(timer.phase.title(in: strings), systemImage: timer.phase.symbolName)
+                .font(.headline)
+                .foregroundStyle(timer.phase.tint)
+            if let end = timer.endsAt.map(text) {
+                Text(strings("Ends at \(end)"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+        }
+    }
+
+    private func text(for end: Date) -> String {
+        end.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone))
     }
 }
 

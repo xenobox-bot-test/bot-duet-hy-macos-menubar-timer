@@ -65,6 +65,22 @@ final class SessionLengthTests: XCTestCase {
         XCTAssertEqual(model.tracker.data.sessions.map(\.endedAt), [start + 1200])
     }
 
+    func testEndTimeFollowsTheRunningSession() {
+        let model = launch()
+        let start = date
+        XCTAssertNil(model.controller.timer.endsAt)
+        model.controller.toggle()
+        XCTAssertEqual(model.controller.timer.endsAt, start + 1500)
+        pass(60, model)
+        model.controller.changeLength(byMinutes: 5)
+        XCTAssertEqual(model.controller.timer.endsAt, start + 1800)
+        model.controller.toggle()
+        XCTAssertNil(model.controller.timer.endsAt)
+        pass(600, model)
+        model.controller.toggle()
+        XCTAssertEqual(model.controller.timer.endsAt, start + 2400)
+    }
+
     func testOnlyTheCurrentSessionChanges() {
         let model = launch()
         model.controller.toggle()
