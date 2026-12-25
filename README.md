@@ -52,6 +52,8 @@ CI는 여기에 더해 다음을 확인한다.
 - `Scripts/check-login-item.sh`: 검사용 앱을 로그인 항목에 등록했다가 해제한다.
 - `Scripts/check-languages.sh`: 포장한 앱의 문구가 시스템 언어를 따르는지 읽는다. `Scripts/package-app.sh`를 먼저 돌려야 한다.
 
+세션 1만 개로 불러오기, 저장, 통계, 화면 그리기, CSV 내보내기에 걸리는 시간은 `swift run -c release SpeedCheck`로 잰다. CI에서는 손으로 실행(workflow_dispatch)할 때만 잰다.
+
 ## 5. 아직 실제 맥에서 확인하지 못한 것
 
 아래는 테스트나 CI로 일부만 확인했고, 맥에서 직접 써 보고 확인한 기록은 없다.

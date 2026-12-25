@@ -34,7 +34,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: Scripts/check-languages.sh
       - name: Measure speed
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
         run: swift run -c release SpeedCheck
       - uses: actions/upload-artifact@v4
         if: always()
