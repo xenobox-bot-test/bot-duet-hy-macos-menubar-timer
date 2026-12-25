@@ -179,11 +179,12 @@ final class AccessibilityTests: XCTestCase {
 
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Start and pause with ⌃⌥⌘P, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
-        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1"])
+        preferences.setUsesGlobalShortcut(false)
+        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "⌃⌥⌘P로 시작하고 멈추기, 0"])
     }
 
     func testTaskButtonsNameTheirTask() throws {

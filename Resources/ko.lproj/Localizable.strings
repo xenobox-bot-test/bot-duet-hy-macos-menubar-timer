@@ -7,7 +7,6 @@
 "Start" = "시작";
 "Pause" = "일시정지";
 "Skip" = "넘기기";
-"Control-Option-Command-P works from any app" = "어느 앱에서나 Control-Option-Command-P를 눌러도 돼요";
 "%lld of %lld focus sessions done" = "집중 %2$lld회 중 %1$lld회 완료";
 "Ends at %@" = "%@에 끝나요";
 "-%lld min" = "-%lld분";
@@ -93,6 +92,8 @@
 "Icon, time left, and task" = "아이콘, 남은 시간, 작업";
 "Play a sound with alerts" = "알림 소리 내기";
 "Alert 1 minute before focus ends" = "집중이 끝나기 1분 전에 알리기";
+"Start and pause with ⌃⌥⌘P" = "⌃⌥⌘P로 시작하고 멈추기";
+"Works from any app" = "어느 앱에서나 돼요";
 "1 minute of focus left" = "집중 시간이 1분 남았어요";
 "Time to wrap up: %@" = "마무리할 시간이에요: %@";
 "Time to wrap up." = "이제 마무리할 시간이에요.";

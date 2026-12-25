@@ -65,11 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
-        toggleHotKey = GlobalHotKey(
-            keyCode: kVK_ANSI_P,
-            modifiers: controlKey | optionKey | cmdKey,
-            action: model.controller.toggle
-        )
+        useHotKey(preferences.usesGlobalShortcut)
+        preferences.onGlobalShortcutChange = { [weak self] in self?.useHotKey($0) }
         notifier.onStart = { [weak self] in self?.model.accept($0) }
         notifier.requestAuthorization()
         ticker.start(action: model.tick)
@@ -80,6 +77,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.model.controller.refresh() }
         }
+    }
+
+    private func useHotKey(_ isOn: Bool) {
+        toggleHotKey = isOn
+            ? GlobalHotKey(
+                keyCode: kVK_ANSI_P,
+                modifiers: controlKey | optionKey | cmdKey,
+                action: model.controller.toggle
+            )
+            : nil
     }
 
     func applicationWillTerminate(_ notification: Notification) {

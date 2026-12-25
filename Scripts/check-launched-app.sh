@@ -70,6 +70,7 @@ check_windows() {
 check_windows open-settings
 capture settings-window
 check_windows close-settings
+check_windows shortcut
 check_windows chart
 check_windows files "$files"
 quit
