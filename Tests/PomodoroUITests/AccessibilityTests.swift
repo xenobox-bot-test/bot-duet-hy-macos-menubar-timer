@@ -111,11 +111,12 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
-    func testMenuBarChoiceIsRead() throws {
+    func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Play a sound with alerts, 1"])
         preferences.setMenuBarContent(.task)
-        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업"])
+        preferences.setPlaysAlertSound(false)
+        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0"])
     }
 
     func testTaskButtonsNameTheirTask() throws {

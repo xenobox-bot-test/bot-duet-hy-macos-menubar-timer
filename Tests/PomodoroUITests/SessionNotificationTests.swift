@@ -46,6 +46,20 @@ final class SessionNotificationTests: XCTestCase {
         }
     }
 
+    func testTurningSoundOffChangesOnlyTheSound() {
+        let alert = SessionAlert(completed: .focus, next: .shortBreak, startOffer: offer)
+        let loud = SessionNotification.content(for: alert)
+        let quiet = SessionNotification.content(for: alert, playsSound: false)
+        XCTAssertEqual(loud.sound, .default)
+        XCTAssertNil(quiet.sound)
+        XCTAssertEqual(SessionNotification.presentation(of: loud), [.banner, .sound])
+        XCTAssertEqual(SessionNotification.presentation(of: quiet), [.banner])
+        XCTAssertEqual(quiet.title, loud.title)
+        XCTAssertEqual(quiet.body, loud.body)
+        XCTAssertEqual(quiet.categoryIdentifier, loud.categoryIdentifier)
+        XCTAssertEqual(StartOffer(userInfo: quiet.userInfo), offer)
+    }
+
     func testNoButtonWithoutAnOffer() {
         let content = SessionNotification.content(
             for: SessionAlert(completed: .shortBreak, next: .focus, nextHasStarted: true)

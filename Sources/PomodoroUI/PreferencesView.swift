@@ -6,6 +6,17 @@ struct PreferencesView: View {
     let preferences: AppPreferences
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            menuBarPicker
+            Toggle(strings("Play a sound with alerts"), isOn: Binding(
+                get: { preferences.playsAlertSound },
+                set: { preferences.setPlaysAlertSound($0) }
+            ))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var menuBarPicker: some View {
         Picker(strings("Menu bar"), selection: Binding(
             get: { preferences.menuBarContent },
             set: { preferences.setMenuBarContent($0) }
@@ -15,7 +26,6 @@ struct PreferencesView: View {
             }
         }
         .pickerStyle(.menu)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func name(of content: MenuBarContent) -> String {

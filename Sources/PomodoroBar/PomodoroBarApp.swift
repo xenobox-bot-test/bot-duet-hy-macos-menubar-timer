@@ -40,7 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller: TimerController(configuration: settings.load(), savedTimer: timerState.load()),
         tracker: Tracker(store: .applicationSupport()),
         saveTimer: timerState.save,
-        postAlert: notifier.post,
+        postAlert: { [notifier, preferences] in notifier.post($0, playsSound: preferences.playsAlertSound) },
         setKeepAwake: napGuard.setActive
     )
     private let ticker = Ticker()
