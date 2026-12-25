@@ -1,0 +1,80 @@
+import Foundation
+
+public struct RestorePreview: Equatable, Sendable {
+    public enum Setting: Equatable, Sendable {
+        case timer
+        case dailyGoal
+        case menuBar
+        case alertSound
+
+        func name(in strings: Strings) -> String {
+            switch self {
+            case .timer: return strings("Timer settings")
+            case .dailyGoal: return strings("Daily goal")
+            case .menuBar: return strings("Menu bar")
+            case .alertSound: return strings("Play a sound with alerts")
+            }
+        }
+    }
+
+    public struct Counts: Equatable, Sendable {
+        public let now: Int
+        public let inFile: Int
+    }
+
+    public let backup: Backup
+    public let taskCounts: Counts
+    public let sessionCounts: Counts
+    public let removedTasks: Int
+    public let removedSessions: Int
+    public let changedSettings: [Setting]
+    public let isUnchanged: Bool
+    public let timerIsRunning: Bool
+
+    init(of backup: Backup, replacing current: Backup, timerIsRunning: Bool) {
+        self.backup = backup
+        self.timerIsRunning = timerIsRunning
+        let (old, new) = (current.records, backup.records)
+        taskCounts = Counts(now: old.tasks.count, inFile: new.tasks.count)
+        sessionCounts = Counts(now: old.sessions.count, inFile: new.sessions.count)
+        removedTasks = Set(old.tasks.map(\.id)).subtracting(new.tasks.map(\.id)).count
+        var remaining = Dictionary(new.sessions.map { ($0, 1) }, uniquingKeysWith: +)
+        removedSessions = old.sessions.filter { session in
+            guard let count = remaining[session], count > 0 else { return true }
+            remaining[session] = count - 1
+            return false
+        }.count
+        let (before, after) = (current.settings, backup.settings)
+        changedSettings = [
+            before.timer == after.timer ? nil : .timer,
+            before.dailyGoal == after.dailyGoal ? nil : .dailyGoal,
+            before.menuBarContent == after.menuBarContent ? nil : .menuBar,
+            before.playsAlertSound == after.playsAlertSound ? nil : .alertSound
+        ].compactMap { $0 }
+        isUnchanged = changedSettings.isEmpty
+            && old.tasks == new.tasks
+            && old.sessions == new.sessions
+            && old.activeTaskID == new.activeTaskID
+    }
+
+    public func summary(in strings: Strings = .main, locale: Locale = .autoupdatingCurrent) -> [String] {
+        let savedAt = backup.savedAt.formatted(
+            Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale)
+        )
+        var lines = [
+            strings("Saved: \(savedAt)"),
+            strings("Tasks: \(taskCounts.now) now, \(taskCounts.inFile) in the file"),
+            strings("Sessions: \(sessionCounts.now) now, \(sessionCounts.inFile) in the file")
+        ]
+        if removedTasks + removedSessions > 0 {
+            lines.append(strings("Only here now and will be removed: tasks \(removedTasks), sessions \(removedSessions)"))
+        }
+        if !changedSettings.isEmpty {
+            let names = changedSettings.map { $0.name(in: strings) }.joined(separator: ", ")
+            lines.append(strings("Settings that change: \(names)"))
+        }
+        if timerIsRunning { lines.append(strings("The timer keeps running.")) }
+        lines.append(strings("Your current records and settings are kept in a separate file, so you can undo this."))
+        return lines
+    }
+}

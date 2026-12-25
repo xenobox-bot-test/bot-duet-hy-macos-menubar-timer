@@ -147,6 +147,15 @@ public final class Tracker {
         save()
     }
 
+    public func replaceData(with newData: TrackerData, keepsFocusTask: Bool) {
+        let focusTaskID = keepsFocusTask ? data.focusTaskID : newData.activeTaskID
+        data = newData
+        if activeTask?.isDone ?? true { data.activeTaskID = nil }
+        data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
+        removedSession = nil
+        save()
+    }
+
     public func dismissUnreadableFileNotice() {
         unreadableFileCopy = nil
     }

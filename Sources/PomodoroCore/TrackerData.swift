@@ -32,7 +32,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-public struct SessionRecord: Codable, Equatable, Sendable {
+public struct SessionRecord: Codable, Hashable, Sendable {
     public let phase: SessionPhase
     public let duration: TimeInterval
     public let endedAt: Date

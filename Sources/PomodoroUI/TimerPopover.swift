@@ -11,6 +11,7 @@ public struct TimerPopover: View {
     let goal: DailyGoal
     let loginItem: LoginItem
     let preferences: AppPreferences
+    let backup: BackupManager
     let maxHeight: CGFloat?
 
     public init(
@@ -20,6 +21,7 @@ public struct TimerPopover: View {
         goal: DailyGoal,
         loginItem: LoginItem,
         preferences: AppPreferences,
+        backup: BackupManager,
         maxHeight: CGFloat? = nil
     ) {
         self.controller = controller
@@ -28,6 +30,7 @@ public struct TimerPopover: View {
         self.goal = goal
         self.loginItem = loginItem
         self.preferences = preferences
+        self.backup = backup
         self.maxHeight = maxHeight
     }
 
@@ -85,6 +88,7 @@ public struct TimerPopover: View {
 
             PreferencesView(preferences: preferences)
             LoginItemToggle(loginItem: loginItem)
+            BackupView(backup: backup)
 
             if tracker.storageError != nil || tracker.unreadableFileCopy != nil {
                 StorageNotice(tracker: tracker)

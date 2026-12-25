@@ -78,7 +78,18 @@ final class KoreanTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: folder.lastPathComponent) }
         let preferences = AppPreferences(defaults: defaults)
         preferences.setMenuBarContent(.task)
+        let manager = BackupManager(
+            controller: controller,
+            tracker: tracker,
+            configurationStore: ConfigurationStore(defaults: defaults),
+            goal: DailyGoal(defaults: defaults),
+            preferences: preferences,
+            folder: folder
+        )
         for (language, strings) in [("en", Strings.main), ("ko", try korean())] {
+            let backup = width(of: BackupView(backup: manager), strings)
+            print("[width] \(language) backup \(backup)")
+            XCTAssertLessThanOrEqual(backup, 268)
             let picker = width(of: PreferencesView(preferences: preferences), strings)
             print("[width] \(language) preferences \(picker)")
             XCTAssertLessThanOrEqual(picker, 268)

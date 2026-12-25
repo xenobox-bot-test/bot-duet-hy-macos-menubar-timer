@@ -71,6 +71,17 @@ final class AccessibilityTests: XCTestCase {
     private lazy var goal = DailyGoal(defaults: defaults)
     private lazy var preferences = AppPreferences(defaults: defaults)
 
+    private func backup(_ tracker: Tracker) -> BackupManager {
+        BackupManager(
+            controller: controller,
+            tracker: tracker,
+            configurationStore: ConfigurationStore(defaults: defaults),
+            goal: goal,
+            preferences: preferences,
+            folder: folder
+        )
+    }
+
     private func popover() -> TimerPopover {
         TimerPopover(
             controller: controller,
@@ -79,6 +90,7 @@ final class AccessibilityTests: XCTestCase {
             goal: goal,
             loginItem: LoginItem(service: LoginItemService(status: { .off }, register: {}, unregister: {})),
             preferences: preferences,
+            backup: backup(tracker),
             maxHeight: 2000
         )
     }
@@ -176,6 +188,16 @@ final class AccessibilityTests: XCTestCase {
         ])
         XCTAssertTrue(AccessibilityReader.increment("Short break", in: form))
         XCTAssertEqual(changed?.shortBreakDuration, 360)
+    }
+
+    func testBackupButtonsAreRead() throws {
+        let manager = backup(tracker)
+        let empty = manager.currentBackup()
+        tracker.addTask(titled: "Write report")
+        try manager.restore(empty)
+        let view = BackupView(backup: manager).frame(width: 268)
+        assertReads(read("backup en", view, in: english), ["Back up", "Restore from a backup", "Backup restored.", "Undo", "Dismiss"])
+        assertReads(read("backup ko", view, in: try korean()), ["백업하기", "백업에서 복원하기", "백업을 복원했어요.", "되돌리기", "닫기"])
     }
 
     func testChartReadsEachDayWithItsTotal() throws {
