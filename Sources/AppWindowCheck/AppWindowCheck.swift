@@ -31,9 +31,10 @@ struct AppWindowCheck {
         switch arguments.first {
         case "open-settings": try check.openFromPopover()
         case "close-settings": try check.closeAndReopen()
+        case "chart": try check.openDayFromChart()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|chart|files <folder>")
         }
     }
 
@@ -53,6 +54,35 @@ struct AppWindowCheck {
         press(43, [.maskCommand])
         try expectSettingsWindow("after Command-comma")
         try closeWithTheKeyboard()
+    }
+
+    private func openDayFromChart() throws {
+        try openPopover()
+        let day = try require("day in the chart") {
+            find(in: root) { role($0) == kAXButtonRole && names($0).contains("1 session, 25 min") }
+        }
+        try scroll(to: day, above: try named("Restart Cycle"))
+        try click(day)
+        let title = try require("opened day") {
+            find(in: root) { role($0) == kAXButtonRole && names($0).contains("Earlier day") }
+        }
+        Self.report("clicking \(names(day)) in the chart opened its sessions, found \(names(title))")
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func scroll(to element: AXUIElement, above footer: AXUIElement) throws {
+        try require("visible \(names(element))") {
+            guard let target = frame(of: element), let edge = frame(of: footer)?.minY else { return nil }
+            if target.maxY < edge { return true }
+            let event = CGEvent(
+                scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -40, wheel2: 0, wheel3: 0
+            )
+            event?.location = CGPoint(x: target.midX, y: edge - 60)
+            event?.post(tap: .cghidEventTap)
+            pause(0.2)
+            return nil
+        }
     }
 
     private func saveAndRestoreFiles(in folder: URL) throws {

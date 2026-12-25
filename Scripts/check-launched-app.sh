@@ -56,8 +56,9 @@ state='{"configuration":{"focusDuration":1500,"shortBreakDuration":300,"longBrea
 defaults write "$bundle_id" timerState -data "$(printf '%s' "$state" | xxd -p | tr -d '\n')"
 defaults write "$bundle_id" menuBarContent task
 mkdir -p "$(dirname "$records")"
+recent=$(($(date +%s) - 978307200 - 3600))
 task=8B1C2E0A-5D0F-4C3E-9C55-0D2A7F1B6E11
-printf '{"tasks":[{"id":"%s","title":"Write report","isDone":false,"completedFocuses":1}],"activeTaskID":"%s","sessions":[{"phase":"focus","duration":1500,"endedAt":810000000,"taskID":"%s","timeZoneIdentifier":"Asia/Seoul"}]}' "$task" "$task" "$task" > "$records"
+printf '{"tasks":[{"id":"%s","title":"Write report","isDone":false,"completedFocuses":1}],"activeTaskID":"%s","sessions":[{"phase":"focus","duration":1500,"endedAt":810000000,"taskID":"%s","timeZoneIdentifier":"Asia/Seoul"},{"phase":"focus","duration":1500,"endedAt":%s,"taskID":"%s"}]}' "$task" "$task" "$task" "$recent" "$task" > "$records"
 launch_and_expect relaunch-with-paused-session 12:34
 grep -q "y[0-3]% .*Write report" build/relaunch-with-paused-session.txt
 
@@ -69,5 +70,6 @@ check_windows() {
 check_windows open-settings
 capture settings-window
 check_windows close-settings
+check_windows chart
 check_windows files "$files"
 quit
