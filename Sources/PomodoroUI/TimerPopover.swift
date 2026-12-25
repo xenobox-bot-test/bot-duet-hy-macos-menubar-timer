@@ -66,6 +66,12 @@ public struct TimerPopover: View {
 
             TimerControls(controller: controller)
 
+            if let unfinished = tracker.unfinishedFocus {
+                UnfinishedFocusNotice(minutes: unfinished.minutes) {
+                    tracker.logUnfinishedFocus(at: controller.now)
+                }
+            }
+
             Divider()
             TaskListView(tracker: tracker)
             Divider()
@@ -129,6 +135,22 @@ struct TimerControls: View {
             .help(strings("Control-Option-Command-P works from any app"))
             Button(strings("Skip"), systemImage: "forward.end", action: controller.skip)
                 .keyboardShortcut("k")
+        }
+    }
+}
+
+struct UnfinishedFocusNotice: View {
+    @Environment(\.strings) private var strings
+    let minutes: Int
+    let log: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(strings("Focused for \(minutes) min"))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button(strings("Add to log"), action: log)
+                .buttonStyle(.link)
         }
     }
 }

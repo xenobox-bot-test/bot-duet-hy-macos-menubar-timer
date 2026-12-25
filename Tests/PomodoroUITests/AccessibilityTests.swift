@@ -119,6 +119,17 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("paused end en", view, in: english).contains { $0.contains("Ends at") })
     }
 
+    func testUnfinishedFocusIsReadAndLoggedByItsButton() throws {
+        controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
+        controller.toggle()
+        pass(720)
+        controller.resetPhase()
+        assertReads(read("unfinished ko", popover(), in: try korean()), ["12분 집중했어요", "기록에 넣기"])
+        let logged = read("unfinished logged", popover(), in: english, after: [.press("Add to log")])
+        assertReads(logged, ["Today, 1 session, 12 min"])
+        XCTAssertFalse(logged.contains { $0.contains("Focused for") })
+    }
+
     func testRunningSessionChangesLengthByButtonAndShortcut() throws {
         let command = NSEvent.ModifierFlags.command
         controller.toggle()
