@@ -124,18 +124,22 @@ struct TaskRow: View {
             .disabled(!tracker.canMoveTask(task.id, by: 1))
     }
 
+    private var name: some View {
+        Text(task.title)
+            .fontWeight(isActive ? .semibold : .regular)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+
     private var title: some View {
-        Button {
-            tracker.selectTask(task.id)
-        } label: {
-            Text(task.title)
-                .strikethrough(task.isDone)
-                .fontWeight(isActive ? .semibold : .regular)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+        Group {
+            if task.isDone {
+                name.foregroundStyle(.secondary)
+            } else {
+                Button { tracker.selectTask(task.id) } label: { name }
+            }
         }
-        .disabled(task.isDone)
         .help(task.title)
         .accessibilityValue(progress)
         .accessibilityAddTraits(isActive ? .isSelected : [])
