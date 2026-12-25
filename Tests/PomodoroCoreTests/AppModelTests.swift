@@ -45,14 +45,22 @@ final class AppModelTests: XCTestCase {
     func testEveryPhaseChangeAlertsOnceWithTheNextStep() {
         let model = launch()
         model.tracker.addTask(titled: "Write report")
-        for _ in 0..<8 { finishPhase(model) }
-        let toShortBreak = SessionAlert(completed: .focus, next: .shortBreak)
-        let toFocus = SessionAlert(completed: .shortBreak, next: .focus, taskTitle: "Write report")
-        XCTAssertEqual(alerts, [
-            toShortBreak, toFocus, toShortBreak, toFocus, toShortBreak, toFocus,
-            SessionAlert(completed: .focus, next: .longBreak),
-            SessionAlert(completed: .longBreak, next: .focus, taskTitle: "Write report")
-        ])
+        var ends: [Date] = []
+        for _ in 0..<8 {
+            finishPhase(model)
+            ends.append(date)
+        }
+        let phases: [SessionPhase] = [
+            .focus, .shortBreak, .focus, .shortBreak, .focus, .shortBreak, .focus, .longBreak, .focus
+        ]
+        XCTAssertEqual(alerts, zip(ends, zip(phases, phases.dropFirst())).map { end, step in
+            SessionAlert(
+                completed: step.0,
+                next: step.1,
+                taskTitle: "Write report",
+                startOffer: StartOffer(phase: step.1, madeAt: end)
+            )
+        })
     }
 
     func testTickSavesRecordsThatCouldNotBeSavedEarlier() {
@@ -145,7 +153,11 @@ final class AppModelTests: XCTestCase {
         let model = launch()
         XCTAssertEqual(model.tracker.data.sessions.map(\.endedAt), [end])
         XCTAssertEqual(model.tracker.activeTask?.completedFocuses, 1)
-        XCTAssertEqual(alerts, [SessionAlert(completed: .focus, next: .shortBreak)])
+        XCTAssertEqual(alerts, [SessionAlert(
+            completed: .focus,
+            next: .shortBreak,
+            startOffer: StartOffer(phase: .shortBreak, madeAt: end)
+        )])
         XCTAssertEqual(model.controller.timer.phase, .shortBreak)
         XCTAssertEqual(keepAwake.last, false)
         XCTAssertEqual(launch().tracker.data.sessions.count, 1)

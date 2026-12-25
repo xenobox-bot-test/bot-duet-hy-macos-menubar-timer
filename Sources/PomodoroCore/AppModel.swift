@@ -19,15 +19,27 @@ public final class AppModel {
         controller.onRunningChange = setKeepAwake
         controller.onCompletion = { [unowned controller] completion in
             tracker.record(completion)
+            let next = controller.timer
             postAlert(SessionAlert(
                 completed: completion.phase,
-                next: controller.timer.phase,
+                next: next.phase,
                 taskTitle: tracker.activeTask?.title,
-                nextHasStarted: controller.timer.isRunning
+                nextHasStarted: next.isRunning,
+                startOffer: next.isRunning ? nil : StartOffer(phase: next.phase, madeAt: completion.endedAt)
             ))
         }
         if controller.timer.isRunning { setKeepAwake(true) }
         controller.refresh()
+    }
+
+    public func accept(_ offer: StartOffer) {
+        controller.refresh()
+        guard
+            controller.timer.status == .idle,
+            controller.timer.phase == offer.phase,
+            !tracker.data.sessions.contains(where: { $0.endedAt > offer.madeAt })
+        else { return }
+        controller.toggle()
     }
 
     public func tick() {

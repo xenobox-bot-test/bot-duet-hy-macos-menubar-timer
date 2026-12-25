@@ -1,14 +1,17 @@
 public struct SessionAlert: Equatable, Sendable {
     public let title: String
     public let body: String
+    public let startOffer: StartOffer?
 
     public init(
         completed: SessionPhase,
         next: SessionPhase,
         taskTitle: String? = nil,
         nextHasStarted: Bool = false,
+        startOffer: StartOffer? = nil,
         strings: Strings = .main
     ) {
+        self.startOffer = startOffer
         switch completed {
         case .focus:
             title = strings("Focus session done")
