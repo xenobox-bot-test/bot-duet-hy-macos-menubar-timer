@@ -46,26 +46,21 @@ struct SettingsWindowCheck {
     private func closeAndReopen() throws {
         try closeWithTheKeyboard()
         try openPopover()
-        press(43, .maskCommand)
+        pressWithCommand(43)
         try expectSettingsWindow("after Command-comma")
         try closeWithTheKeyboard()
     }
 
     private func closeWithTheKeyboard() throws {
-        press(13, .maskCommand)
+        pressWithCommand(13)
         try require("closed window") { settingsWindow == nil ? true : nil }
         guard !app.isTerminated, menuBarItem != nil else { throw CheckFailure(description: "the app left the menu bar") }
         Self.report("closed with Command-W, still in the menu bar")
     }
 
     private func openPopover() throws {
-        guard !popoverIsOpen else { throw CheckFailure(description: "the popover is still open") }
-        for attempt in 1...3 {
-            try click(try require("menu bar item") { menuBarItem })
-            if wait({ popoverIsOpen }) { return Self.report("popover opened with click \(attempt)") }
-            Self.report("popover did not open, front app \(frontApp)")
-        }
-        throw CheckFailure(description: "no popover")
+        try click(try require("menu bar item") { menuBarItem })
+        try require("popover") { popoverIsOpen ? true : nil }
     }
 
     private var popoverIsOpen: Bool { find(in: root) { names($0).contains("Restart Cycle") } != nil }
@@ -73,11 +68,10 @@ struct SettingsWindowCheck {
     private func expectSettingsWindow(_ moment: String) throws {
         try require("settings window \(moment)") { settingsWindow }
         try require("settings window in front \(moment)") {
-            frontApp == "PomodoroBar" && focusedWindowTitle == "Settings" && topWindowOwner == app.processIdentifier
+            !popoverIsOpen && frontApp == "PomodoroBar" && focusedWindowTitle == "Settings" && topWindowOwner == app.processIdentifier
                 ? true : nil
         }
         Self.report("\(moment): front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
-        Self.report("popover still open: \(popoverIsOpen)")
     }
 
     private var frontApp: String { NSWorkspace.shared.frontmostApplication?.localizedName ?? "none" }
@@ -168,15 +162,22 @@ struct SettingsWindowCheck {
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
-            CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)?
-                .post(tap: .cghidEventTap)
+            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
+            event?.flags = []
+            event?.post(tap: .cghidEventTap)
             pause(0.1)
         }
     }
 
-    private func press(_ key: CGKeyCode, _ flags: CGEventFlags) {
-        for isDown in [true, false] {
-            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: isDown)
+    private func pressWithCommand(_ key: CGKeyCode) {
+        let command: CGKeyCode = 55
+        for (code, isDown, flags) in [
+            (command, true, CGEventFlags.maskCommand),
+            (key, true, .maskCommand),
+            (key, false, .maskCommand),
+            (command, false, [])
+        ] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: isDown)
             event?.flags = flags
             event?.post(tap: .cghidEventTap)
             pause(0.05)
