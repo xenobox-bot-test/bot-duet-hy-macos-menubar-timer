@@ -61,7 +61,7 @@ grep -q "y[0-3]% .*Write report" build/relaunch-with-paused-session.txt
 
 open build/PomodoroBar.app
 sleep 3
-"$settings_window_check" open
+"$settings_window_check" open || { capture settings-window-failed; exit 1; }
 capture settings-window
 "$settings_window_check" close
 quit

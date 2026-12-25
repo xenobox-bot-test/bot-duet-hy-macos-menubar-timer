@@ -89,11 +89,24 @@ struct SettingsWindowCheck {
         return window.flatMap { attribute(kAXTitleAttribute, of: $0) }
     }
 
-    private var topWindowOwner: pid_t? {
+    private var windowList: [[String: Any]] {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-        let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
-        let top = windows.first { $0[kCGWindowLayer as String] as? Int == 0 }
+        return CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
+    }
+
+    private var topWindowOwner: pid_t? {
+        let top = windowList.first { $0[kCGWindowLayer as String] as? Int == 0 }
         return top?[kCGWindowOwnerPID as String] as? pid_t
+    }
+
+    private var windowsOnScreen: [String] {
+        windowList
+            .filter { $0[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier }
+            .map { window in
+                let bounds = (window[kCGWindowBounds as String] as? NSDictionary)
+                    .flatMap { CGRect(dictionaryRepresentation: $0) } ?? .zero
+                return "layer \(window[kCGWindowLayer as String] ?? "?") \(bounds)"
+            }
     }
 
     private func attribute<Value>(_ name: String, of element: AXUIElement) -> Value? {
@@ -125,17 +138,27 @@ struct SettingsWindowCheck {
         return line + children(element).map { outline($0, depth: depth + 1) }.joined()
     }
 
-    private func click(_ element: AXUIElement) throws {
-        var position = CGPoint.zero
-        var size = CGSize.zero
+    private func frame(of element: AXUIElement) -> CGRect? {
+        var frame = CGRect.zero
         guard
-            let positionValue: AXValue = attribute(kAXPositionAttribute, of: element),
-            let sizeValue: AXValue = attribute(kAXSizeAttribute, of: element),
-            AXValueGetValue(positionValue, .cgPoint, &position),
-            AXValueGetValue(sizeValue, .cgSize, &size)
-        else { throw CheckFailure(description: "no position for \(names(element))") }
-        let point = CGPoint(x: position.x + size.width / 2, y: position.y + size.height / 2)
-        Self.report("clicking \(names(element)) at \(point)")
+            let position: AXValue = attribute(kAXPositionAttribute, of: element),
+            let size: AXValue = attribute(kAXSizeAttribute, of: element),
+            AXValueGetValue(position, .cgPoint, &frame.origin),
+            AXValueGetValue(size, .cgSize, &frame.size)
+        else { return nil }
+        return frame
+    }
+
+    private func click(_ element: AXUIElement) throws {
+        var last: CGRect?
+        let frame = try require("steady position for \(names(element))") {
+            let previous = last
+            pause(0.2)
+            last = frame(of: element)
+            return last == previous ? last : nil
+        }
+        let point = CGPoint(x: frame.midX, y: frame.midY)
+        Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
             CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)?
                 .post(tap: .cghidEventTap)
@@ -170,7 +193,8 @@ struct SettingsWindowCheck {
         var found: Value?
         guard wait({ found = value(); return found != nil }), let found else {
             Self.report("front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
-            print(outline(root))
+            Self.report("app windows \(windowsOnScreen)")
+            children(root).filter { role($0) != kAXMenuBarRole }.forEach { print(outline($0)) }
             throw CheckFailure(description: "no \(name)")
         }
         return found
