@@ -164,6 +164,10 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("menu bar time", label, in: english).contains { $0.contains("quarterly") })
         preferences.setMenuBarContent(.icon)
         assertReads(read("menu bar icon en", label, in: english), ["Focus, 25 minutes"])
+        controller.toggle()
+        pass(60)
+        assertReads(read("menu bar ring en", label, in: english), ["Focus, 24 minutes"])
+        controller.resetPhase()
         preferences.setMenuBarContent(.task)
         assertReads(read("menu bar task en", label, in: english), [
             "Focus, 25 minutes, Write the quarterly report for the board"
