@@ -15,10 +15,15 @@ struct PomodoroBarApp: App {
                 tracker: delegate.model.tracker,
                 settings: delegate.settings,
                 goal: delegate.goal,
-                loginItem: delegate.loginItem
+                loginItem: delegate.loginItem,
+                preferences: delegate.preferences
             )
         } label: {
-            MenuBarLabel(controller: delegate.model.controller)
+            MenuBarLabel(
+                controller: delegate.model.controller,
+                tracker: delegate.model.tracker,
+                preferences: delegate.preferences
+            )
         }
         .menuBarExtraStyle(.window)
     }
@@ -29,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = ConfigurationStore(defaults: .standard)
     let goal = DailyGoal(defaults: .standard)
     let loginItem = LoginItem(service: .mainApp())
+    let preferences = AppPreferences(defaults: .standard)
     private let timerState = TimerStateStore(defaults: .standard)
     lazy var model = AppModel(
         controller: TimerController(configuration: settings.load(), savedTimer: timerState.load()),

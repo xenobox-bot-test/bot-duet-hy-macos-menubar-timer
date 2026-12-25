@@ -74,3 +74,7 @@
 "Start break" = "Start break";
 "Start focus" = "Start focus";
 "Completed tasks: %lld" = "Completed tasks: %lld";
+"Menu bar" = "Menu bar";
+"Icon only" = "Icon only";
+"Icon and time left" = "Icon and time left";
+"Icon, time left, and task" = "Icon, time left, and task";

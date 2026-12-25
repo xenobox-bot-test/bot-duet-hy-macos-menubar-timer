@@ -1,0 +1,22 @@
+import Foundation
+
+public enum MenuBarContent: String, CaseIterable, Sendable {
+    case icon
+    case timeLeft
+    case task
+
+    static let longestTitle = 20
+
+    public func text(timeLeft: String, taskTitle: String?) -> String? {
+        switch self {
+        case .icon: return nil
+        case .timeLeft: return timeLeft
+        case .task: return [timeLeft, taskTitle.map(Self.shortened)].compactMap { $0 }.joined(separator: " ")
+        }
+    }
+
+    private static func shortened(_ title: String) -> String {
+        guard title.count > longestTitle else { return title }
+        return title.prefix(longestTitle - 1).trimmingCharacters(in: .whitespaces) + "…"
+    }
+}

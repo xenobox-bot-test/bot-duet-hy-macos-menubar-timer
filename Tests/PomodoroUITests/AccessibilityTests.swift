@@ -69,6 +69,7 @@ final class AccessibilityTests: XCTestCase {
 
     private lazy var defaults = UserDefaults(suiteName: folder.lastPathComponent)!
     private lazy var goal = DailyGoal(defaults: defaults)
+    private lazy var preferences = AppPreferences(defaults: defaults)
 
     private func popover() -> TimerPopover {
         TimerPopover(
@@ -77,6 +78,7 @@ final class AccessibilityTests: XCTestCase {
             settings: ConfigurationStore(defaults: defaults),
             goal: goal,
             loginItem: LoginItem(service: LoginItemService(status: { .off }, register: {}, unregister: {})),
+            preferences: preferences,
             maxHeight: 2000
         )
     }
@@ -93,9 +95,27 @@ final class AccessibilityTests: XCTestCase {
     }
 
     func testMenuBarLabelReadsPhaseAndTimeLeft() throws {
-        let label = MenuBarLabel(controller: controller)
+        let label = MenuBarLabel(controller: controller, tracker: tracker, preferences: preferences)
+        tracker.addTask(titled: "Write the quarterly report for the board")
         assertReads(read("menu bar en", label, in: english), ["Focus, 25 minutes"])
         assertReads(read("menu bar ko", label, in: try korean()), ["집중, 25분"])
+        XCTAssertFalse(read("menu bar time", label, in: english).contains { $0.contains("quarterly") })
+        preferences.setMenuBarContent(.icon)
+        assertReads(read("menu bar icon en", label, in: english), ["Focus, 25 minutes"])
+        preferences.setMenuBarContent(.task)
+        assertReads(read("menu bar task en", label, in: english), [
+            "Focus, 25 minutes, Write the quarterly report for the board"
+        ])
+        assertReads(read("menu bar task ko", label, in: try korean()), [
+            "집중, 25분, Write the quarterly report for the board"
+        ])
+    }
+
+    func testMenuBarChoiceIsRead() throws {
+        let view = PreferencesView(preferences: preferences).frame(width: 268)
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left"])
+        preferences.setMenuBarContent(.task)
+        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업"])
     }
 
     func testTaskButtonsNameTheirTask() throws {

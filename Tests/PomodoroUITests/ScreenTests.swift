@@ -22,6 +22,7 @@ final class ScreenTests: XCTestCase {
 
     private lazy var defaults = UserDefaults(suiteName: folder.lastPathComponent)!
     private lazy var goal = DailyGoal(defaults: defaults)
+    private lazy var preferences = AppPreferences(defaults: defaults)
 
     private func popover(_ tracker: Tracker, maxHeight: CGFloat = 2000) -> TimerPopover {
         TimerPopover(
@@ -30,6 +31,7 @@ final class ScreenTests: XCTestCase {
             settings: ConfigurationStore(defaults: defaults),
             goal: goal,
             loginItem: loginItem(.off),
+            preferences: preferences,
             maxHeight: maxHeight
         )
     }
@@ -47,7 +49,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer settings", "Open at login", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer settings", "Menu bar", "Open at login", "Restart Cycle", "Export CSV", "Quit"
         ])
     }
 
@@ -197,12 +199,38 @@ final class ScreenTests: XCTestCase {
         assertShows(try ScreenReader.read("login item", toggle), ["Open at login", "Allow in System Settings"])
     }
 
+    private func menuBarLabel(_ tracker: Tracker) -> MenuBarLabel {
+        MenuBarLabel(controller: controller, tracker: tracker, preferences: preferences)
+    }
+
+    func testMenuBarLabelShowsTheChosenContent() throws {
+        let tracker = Tracker(store: store)
+        preferences.setMenuBarContent(.task)
+        assertShows(try ScreenReader.read("menu bar without task", menuBarLabel(tracker)), ["25:00"])
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        assertShows(try ScreenReader.read("menu bar task", menuBarLabel(tracker)), ["25:00", "Write report"])
+        tracker.renameTask(task.id, to: "Write the quarterly report for the board")
+        let long = try ScreenReader.read("menu bar long task", menuBarLabel(tracker))
+        assertShows(long, ["25:00", "Write the quarterly"])
+        XCTAssertFalse(long.contains("report"))
+        XCTAssertLessThan(NSHostingView(rootView: menuBarLabel(tracker)).fittingSize.width, 240)
+        controller.toggle()
+        pass(1500)
+        let onBreak = try ScreenReader.read("menu bar task on break", menuBarLabel(tracker))
+        assertShows(onBreak, ["05:00"])
+        XCTAssertFalse(onBreak.contains("Write"))
+        preferences.setMenuBarContent(.icon)
+        XCTAssertFalse(try ScreenReader.read("menu bar icon", menuBarLabel(tracker)).contains("05:00"))
+    }
+
     func testMenuBarLabelFollowsTimer() throws {
-        assertShows(try ScreenReader.read("menu bar idle", MenuBarLabel(controller: controller)), ["25:00"])
+        let tracker = Tracker(store: store)
+        tracker.addTask(titled: "Write report")
+        assertShows(try ScreenReader.read("menu bar idle", menuBarLabel(tracker)), ["25:00"])
         controller.toggle()
         pass(61)
-        assertShows(try ScreenReader.read("menu bar running", MenuBarLabel(controller: controller)), ["23:59"])
+        assertShows(try ScreenReader.read("menu bar running", menuBarLabel(tracker)), ["23:59"])
         pass(1439)
-        assertShows(try ScreenReader.read("menu bar break", MenuBarLabel(controller: controller)), ["05:00"])
+        assertShows(try ScreenReader.read("menu bar break", menuBarLabel(tracker)), ["05:00"])
     }
 }
