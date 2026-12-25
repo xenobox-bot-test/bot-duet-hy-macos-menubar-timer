@@ -69,6 +69,17 @@ struct AppWindowCheck {
         Self.report("clicking \(names(day)) in the chart opened its sessions, found \(names(title))")
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+        try openPopover()
+        try require("timer at the top of the reopened popover") { () -> Bool? in
+            guard
+                let timer = find(in: root, where: { names($0).contains("Time left") }).flatMap({ frame(of: $0) }),
+                let popover = popoverFrame
+            else { return nil }
+            return timer.minY > popover.minY ? true : nil
+        }
+        Self.report("the reopened popover starts at the timer")
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
     private func scroll(to element: AXUIElement, above footer: AXUIElement) throws {
@@ -222,6 +233,16 @@ struct AppWindowCheck {
     private var topWindowOwner: pid_t? {
         let top = windowList.first { $0[kCGWindowLayer as String] as? Int == 0 }
         return top?[kCGWindowOwnerPID as String] as? pid_t
+    }
+
+    private var popoverFrame: CGRect? {
+        windowList
+            .first { window in
+                window[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier
+                    && window[kCGWindowLayer as String] as? Int == 101
+            }
+            .flatMap { $0[kCGWindowBounds as String] as? NSDictionary }
+            .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
     }
 
     private var windowsOnScreen: [String] {

@@ -5,6 +5,7 @@ import SwiftUI
 public struct TimerPopover: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    private static let topID = "top"
     private static let logID = "log"
 
     let controller: TimerController
@@ -38,11 +39,14 @@ public struct TimerPopover: View {
         VStack(spacing: 0) {
             ScrollViewReader { scroll in
                 ScrollView {
-                    content
+                    content.id(Self.topID)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .onChange(of: log.day) { _, day in
                     if day != nil { Task { scroll.scrollTo(Self.logID, anchor: .bottom) } }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+                    scroll.scrollTo(Self.topID, anchor: .top)
                 }
             }
             Divider()
