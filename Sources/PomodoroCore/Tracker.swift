@@ -10,6 +10,7 @@ public final class Tracker {
     public private(set) var removedSession: RemovedSession?
     public private(set) var addedSession: AddedSession?
     public private(set) var editedSession: EditedSession?
+    public private(set) var unfinishedFocus: SessionEntry?
 
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
@@ -114,6 +115,7 @@ public final class Tracker {
     }
 
     public func beginFocus() {
+        unfinishedFocus = nil
         guard data.focusTaskID != data.activeTaskID else { return }
         data.focusTaskID = data.activeTaskID
         save()
@@ -131,6 +133,22 @@ public final class Tracker {
         data.sessions.append(session)
         addCompletedFocuses(1, for: session)
         save()
+    }
+
+    public func offerUnfinishedFocus(_ unfinished: PomodoroTimer.Completion) {
+        let entry = SessionEntry(
+            taskID: data.focusTaskID,
+            endedAt: unfinished.endedAt,
+            minutes: Int(unfinished.duration / 60)
+        )
+        unfinishedFocus = entry.problem(at: unfinished.endedAt) == nil ? entry : nil
+    }
+
+    public func logUnfinishedFocus(at now: Date) {
+        guard var entry = unfinishedFocus else { return }
+        entry.endedAt = min(entry.endedAt, now)
+        unfinishedFocus = nil
+        addMissedSession(entry, at: now)
     }
 
     public func removeSession(at index: Int) {
@@ -234,6 +252,7 @@ public final class Tracker {
         data = newData
         if activeTask?.isDone ?? true { data.activeTaskID = nil }
         data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
+        unfinishedFocus = nil
         forgetLastChange()
         save()
     }

@@ -17,6 +17,8 @@ public final class TimerController {
     @ObservationIgnored public var onPhaseStart: ((SessionPhase) -> Void)?
     @ObservationIgnored public var onRunningChange: ((Bool) -> Void)?
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
+    @ObservationIgnored public var onUnfinishedFocus: ((PomodoroTimer.Completion) -> Void)?
+    @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private let timeSource: TimeSource
     @ObservationIgnored private var lastUptime: TimeInterval
 
@@ -54,6 +56,7 @@ public final class TimerController {
         synchronize()
         if timer.isRunning {
             record(timer.pause(at: now))
+            pausedAt = now
         } else {
             let isNewPhase = timer.status == .idle
             timer.start(at: now)
@@ -63,7 +66,12 @@ public final class TimerController {
 
     public func skip() {
         synchronize()
-        record(timer.skip(at: now))
+        let unfinished = unfinishedFocus
+        if let completion = timer.skip(at: now) {
+            record(completion)
+        } else {
+            report(unfinished)
+        }
     }
 
     public func canChangeLength(byMinutes minutes: Int) -> Bool {
@@ -85,12 +93,27 @@ public final class TimerController {
 
     public func resetPhase() {
         synchronize()
+        let unfinished = unfinishedFocus
         timer.resetPhase()
+        report(unfinished)
     }
 
     public func resetCycle() {
         synchronize()
+        let unfinished = unfinishedFocus
         timer.resetCycle()
+        report(unfinished)
+    }
+
+    private var unfinishedFocus: PomodoroTimer.Completion? {
+        guard timer.phase == .focus, timer.status != .idle else { return nil }
+        let end = timer.endsAt.map { min($0, now) } ?? pausedAt ?? now
+        let duration = timer.phaseDuration - timer.remaining(at: now)
+        return PomodoroTimer.Completion(phase: .focus, duration: duration, endedAt: end)
+    }
+
+    private func report(_ unfinished: PomodoroTimer.Completion?) {
+        if let unfinished { onUnfinishedFocus?(unfinished) }
     }
 
     private func synchronize() {

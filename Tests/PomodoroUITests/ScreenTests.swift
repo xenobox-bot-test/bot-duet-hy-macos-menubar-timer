@@ -115,6 +115,21 @@ final class ScreenTests: XCTestCase {
         XCTAssertFalse(try ScreenReader.read("popover paused end", popover).contains("Ends"))
     }
 
+    func testSkippedFocusCanBeLoggedFromThePopover() throws {
+        let tracker = Tracker(store: store)
+        controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
+        controller.toggle()
+        pass(720)
+        controller.skip()
+        assertShows(try ScreenReader.read("popover skipped focus", popover(tracker)), [
+            "Short Break", "Focused for 12 min", "Add to log", "0 sessions, 0 min"
+        ])
+        tracker.logUnfinishedFocus(at: date)
+        let logged = try ScreenReader.read("popover logged focus", popover(tracker))
+        assertShows(logged, ["1 session, 12 min"])
+        XCTAssertFalse(logged.contains("Focused for"))
+    }
+
     func testRunningSessionIsExtendedAndShortenedOnScreen() throws {
         let popover = popover(Tracker(store: store))
         controller.toggle()

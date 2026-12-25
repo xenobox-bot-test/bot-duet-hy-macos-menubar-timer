@@ -100,6 +100,9 @@ final class KoreanTests: XCTestCase {
                 print("[width] \(language) missed session \(minutes): \(missed)")
                 XCTAssertLessThanOrEqual(missed, 268)
             }
+            let unfinished = width(of: UnfinishedFocusNotice(minutes: 179) {}, strings)
+            print("[width] \(language) unfinished \(unfinished)")
+            XCTAssertLessThanOrEqual(unfinished, 268)
             for isRunning in [false, true] {
                 if controller.timer.isRunning != isRunning { controller.toggle() }
                 let controls = width(of: TimerControls(controller: controller), strings)
