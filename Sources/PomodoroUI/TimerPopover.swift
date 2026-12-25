@@ -32,10 +32,16 @@ public struct TimerPopover: View {
     private var phase: SessionPhase { controller.timer.phase }
 
     public var body: some View {
-        ScrollView {
-            content
+        VStack(spacing: 0) {
+            ScrollView {
+                content
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Divider()
+            SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
+                .padding(.horizontal)
+                .padding(.vertical, 12)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .frame(width: 300)
         .frame(maxHeight: heightLimit)
         .fixedSize(horizontal: false, vertical: true)
@@ -75,10 +81,6 @@ public struct TimerPopover: View {
             if tracker.storageError != nil || tracker.unreadableFileCopy != nil {
                 StorageNotice(tracker: tracker)
             }
-
-            Divider()
-
-            SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
         }
         .padding()
         .frame(width: 300)
@@ -109,6 +111,7 @@ struct TimerControls: View {
 
 struct SessionActions: View {
     @Environment(\.strings) private var strings
+    @Environment(\.dismiss) private var dismiss
     let controller: TimerController
     let tracker: Tracker
     let openSettings: () -> Void
@@ -120,8 +123,11 @@ struct SessionActions: View {
             Button(strings("Export CSV")) { SessionExporter.run(tracker.data, strings: strings) }
                 .disabled(tracker.data.sessions.isEmpty)
             Spacer(minLength: 0)
-            Button(strings("Settings"), action: openSettings)
-                .keyboardShortcut(",")
+            Button(strings("Settings")) {
+                dismiss()
+                openSettings()
+            }
+            .keyboardShortcut(",")
             Spacer(minLength: 0)
             Button(strings("Quit")) { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q")

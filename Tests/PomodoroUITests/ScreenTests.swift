@@ -88,6 +88,12 @@ final class ScreenTests: XCTestCase {
         XCTAssertEqual(limited, 400)
     }
 
+    func testSmallScreenKeepsSettingsAndQuitInView() throws {
+        let screen = try ScreenReader.read("popover small screen", popover(Tracker(store: store), maxHeight: 400))
+        assertShows(screen, ["Focus", "25:00", "Restart Cycle", "Export CSV", "Settings", "Quit"])
+        XCTAssertFalse(screen.contains("Session log"))
+    }
+
     func testRunningPopoverCountsDownAndOffersPause() throws {
         controller.toggle()
         pass(30)
