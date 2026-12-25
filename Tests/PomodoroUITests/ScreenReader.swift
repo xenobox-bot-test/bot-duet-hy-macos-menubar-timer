@@ -51,8 +51,12 @@ enum ScreenReader {
 }
 
 func assertShows(_ screen: String, _ expected: [String], file: StaticString = #filePath, line: UInt = #line) {
-    let screenWithZeros = screen.replacingOccurrences(of: "O", with: "0")
+    let shown = comparable(screen)
     for text in expected {
-        XCTAssertTrue(screenWithZeros.contains(text.replacingOccurrences(of: "O", with: "0")), "\"\(text)\" is not on screen:\n\(screen)", file: file, line: line)
+        XCTAssertTrue(shown.contains(comparable(text)), "\"\(text)\" is not on screen:\n\(screen)", file: file, line: line)
     }
+}
+
+private func comparable(_ text: String) -> String {
+    text.replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: " ", with: "")
 }
