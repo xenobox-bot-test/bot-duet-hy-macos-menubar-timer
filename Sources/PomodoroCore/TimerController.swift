@@ -66,6 +66,19 @@ public final class TimerController {
         record(timer.skip(at: now))
     }
 
+    public func canChangeLength(byMinutes minutes: Int) -> Bool {
+        timer.canChangeLength(by: TimeInterval(minutes * 60), at: now)
+    }
+
+    public func changeLength(byMinutes minutes: Int) {
+        synchronize()
+        if let completion = timer.tick(at: now) {
+            record(completion)
+        } else {
+            timer.changeLength(by: TimeInterval(minutes * 60), at: now)
+        }
+    }
+
     public func updateConfiguration(_ configuration: TimerConfiguration) {
         timer.updateConfiguration(configuration)
     }

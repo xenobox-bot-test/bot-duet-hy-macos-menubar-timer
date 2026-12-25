@@ -9,6 +9,10 @@
 "Skip" = "넘기기";
 "Control-Option-Command-P works from any app" = "어느 앱에서나 Control-Option-Command-P를 눌러도 돼요";
 "%lld of %lld focus sessions done" = "집중 %2$lld회 중 %1$lld회 완료";
+"-%lld min" = "-%lld분";
+"+%lld min" = "+%lld분";
+"Shorten by %lld minutes" = "%lld분 줄이기";
+"Extend by %lld minutes" = "%lld분 늘리기";
 "Add a task" = "작업 추가";
 "Task name" = "작업 이름";
 "Today" = "오늘";

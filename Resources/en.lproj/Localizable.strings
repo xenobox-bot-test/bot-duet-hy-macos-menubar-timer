@@ -9,6 +9,10 @@
 "Skip" = "Skip";
 "Control-Option-Command-P works from any app" = "Control-Option-Command-P works from any app";
 "%lld of %lld focus sessions done" = "%lld of %lld focus sessions done";
+"-%lld min" = "-%lld min";
+"+%lld min" = "+%lld min";
+"Shorten by %lld minutes" = "Shorten by %lld minutes";
+"Extend by %lld minutes" = "Extend by %lld minutes";
 "Add a task" = "Add a task";
 "Task name" = "Task name";
 "Today" = "Today";

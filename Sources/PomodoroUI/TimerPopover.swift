@@ -64,10 +64,7 @@ public struct TimerPopover: View {
                 .tint(phase.tint)
                 .accessibilityHidden(true)
 
-            CycleIndicator(
-                completed: controller.timer.completedFocusesInCycle,
-                total: controller.timer.configuration.focusesPerLongBreak
-            )
+            CycleRow(controller: controller)
 
             TimerControls(controller: controller)
 
@@ -140,6 +137,36 @@ struct SessionActions: View {
                 .keyboardShortcut("q")
         }
         .buttonStyle(.link)
+    }
+}
+
+struct CycleRow: View {
+    @Environment(\.strings) private var strings
+    let controller: TimerController
+    private let step = 5
+
+    var body: some View {
+        HStack {
+            change(by: -step, title: strings("-\(step) min"), name: strings("Shorten by \(step) minutes"))
+                .keyboardShortcut("-")
+            Spacer(minLength: 0)
+            CycleIndicator(
+                completed: controller.timer.completedFocusesInCycle,
+                total: controller.timer.configuration.focusesPerLongBreak
+            )
+            Spacer(minLength: 0)
+            change(by: step, title: strings("+\(step) min"), name: strings("Extend by \(step) minutes"))
+                .keyboardShortcut("=")
+        }
+    }
+
+    private func change(by minutes: Int, title: String, name: String) -> some View {
+        Button(title) { controller.changeLength(byMinutes: minutes) }
+            .buttonStyle(.link)
+            .monospacedDigit()
+            .disabled(!controller.canChangeLength(byMinutes: minutes))
+            .accessibilityLabel(name)
+            .help(name)
     }
 }
 
