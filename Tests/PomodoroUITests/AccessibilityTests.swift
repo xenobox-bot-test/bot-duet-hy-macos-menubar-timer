@@ -473,17 +473,17 @@ final class AccessibilityTests: XCTestCase {
             .environment(\.locale, english.locale)
     }
 
-    func testClickingADayInTheChartOpensItsSessions() throws {
+    func testPressingADayInTheChartOpensItsSessions() throws {
         for daysAgo in [2.0, 1, 0] {
             tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
         }
-        let closed = read("chart before click", popover(), in: english)
+        let closed = read("chart before press", popover(), in: english)
         XCTAssertFalse(closed.contains { $0.contains("Earlier day") })
-        let opened = read("chart clicked", popover(), in: english, after: [.click("Friday, May 8")])
+        let opened = read("chart pressed", popover(), in: english, after: [.press("Friday, May 8")])
         assertReads(opened, ["Fri, May 8, 2026, 1 session, 25 min", "Earlier day", "Later day", "Delete Focus, May 8, 2026"])
         XCTAssertFalse(opened.contains { $0.contains("Delete Focus, May 9") })
-        let turned = read("chart clicked and turned", popover(), in: english, after: [
-            .click("Friday, May 8"), .press("Later day")
+        let turned = read("chart pressed and turned", popover(), in: english, after: [
+            .press("Friday, May 8"), .press("Later day")
         ])
         assertReads(turned, ["Sat, May 9, 2026, 1 session, 25 min"])
     }

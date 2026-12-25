@@ -55,8 +55,7 @@ struct WeekChart: View {
                 y: .value(strings("Minutes"), item.focusTime / 60)
             )
             .foregroundStyle(.red)
-            .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide).month().day().locale(locale)))
-            .accessibilityValue(item.summary(in: strings))
+            .accessibilityHidden(true)
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .day)) { _ in
@@ -65,31 +64,27 @@ struct WeekChart: View {
         }
         .chartOverlay { proxy in
             GeometryReader { geometry in
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture { location in
-                        if let day = chosenDay(at: location, in: days, proxy, geometry) { onOpen(day) }
+                if let plot = proxy.plotFrame.map({ geometry[$0] }) {
+                    HStack(spacing: 0) {
+                        ForEach(days, id: \.day, content: dayButton)
                     }
-                    .help(strings("Click a day to see its sessions"))
-                    .accessibilityHidden(true)
+                    .frame(width: plot.width, height: plot.height)
+                    .offset(x: plot.minX, y: plot.minY)
+                }
             }
         }
         .frame(height: 80)
     }
 
-    private func chosenDay(
-        at location: CGPoint,
-        in days: [DailyStatistics],
-        _ proxy: ChartProxy,
-        _ geometry: GeometryProxy
-    ) -> Date? {
-        guard
-            let plot = proxy.plotFrame.map({ geometry[$0] }),
-            (plot.minX...plot.maxX).contains(location.x),
-            let date = proxy.value(atX: location.x - plot.minX, as: Date.self)
-        else { return nil }
-        let calendar = Calendar.autoupdatingCurrent
-        return days.first { $0.focusCount > 0 && calendar.isDate($0.day, inSameDayAs: date) }?.day
+    private func dayButton(_ item: DailyStatistics) -> some View {
+        Button { onOpen(item.day) } label: {
+            Color.clear.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(item.focusCount == 0)
+        .help(strings("Click a day to see its sessions"))
+        .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide).month().day().locale(locale)))
+        .accessibilityValue(item.summary(in: strings))
     }
 
     private func dates(of days: [DailyStatistics]) -> String {

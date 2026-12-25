@@ -2,11 +2,6 @@ import AppKit
 import SwiftUI
 import XCTest
 
-private final class ClickableWindow: NSWindow {
-    override var canBecomeKey: Bool { true }
-    override var isKeyWindow: Bool { true }
-}
-
 @MainActor
 enum AccessibilityReader {
     static func read(_ name: String, _ view: some View) -> [String] {
@@ -19,7 +14,6 @@ enum AccessibilityReader {
 
     enum Step {
         case press(String)
-        case click(String)
         case key(Int, Int, NSEvent.ModifierFlags)
     }
 
@@ -31,8 +25,6 @@ enum AccessibilityReader {
                     let button = find(label, in: host)
                     XCTAssertNotNil(button, "\(label) is not there")
                     _ = button.flatMap { attribute("accessibilityPerformPress", of: $0) }
-                case .click(let label):
-                    click(find(label, in: host), in: host)
                 case .key(let key, let character, let modifiers):
                     _ = send(key, character, modifiers, to: host)
                 }
@@ -73,30 +65,6 @@ enum AccessibilityReader {
         withElements(of: view) { send(key, character, modifiers, to: $0) }
     }
 
-    private static func click(_ element: NSObject?, in host: NSObject) {
-        guard
-            let frame = element.flatMap({ attribute("accessibilityFrame", of: $0) as? NSValue })?.rectValue,
-            let window = (host as? NSView)?.window
-        else { return XCTFail("there is nothing to click") }
-        let point = window.convertPoint(fromScreen: CGPoint(x: frame.midX, y: frame.midY))
-        print("[click] \(frame) in \(window.frame) at \(point)")
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = NSEvent.mouseEvent(
-                with: type,
-                location: point,
-                modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: window.windowNumber,
-                context: nil,
-                eventNumber: 0,
-                clickCount: 1,
-                pressure: type == .leftMouseDown ? 1 : 0
-            )
-            if let event { window.sendEvent(event) }
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
-    }
-
     private static func send(
         _ key: Int,
         _ character: Int,
@@ -129,7 +97,7 @@ enum AccessibilityReader {
         )
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(origin: .zero, size: host.fittingSize)
-        let window = ClickableWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
         window.orderFrontRegardless()
