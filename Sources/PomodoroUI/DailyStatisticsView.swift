@@ -6,6 +6,7 @@ struct DailyStatisticsView: View {
     let sessions: [SessionRecord]
     let goal: DailyGoal
     let now: Date
+    var onOpen: (Date) -> Void = { _ in }
 
     private var today: DailyStatistics {
         DailyStatistics(sessions: sessions, day: now)
@@ -37,7 +38,7 @@ struct DailyStatisticsView: View {
                 .font(.subheadline)
             }
             DailyGoalView(goal: goal, today: today)
-            WeekChart(sessions: sessions, now: now)
+            WeekChart(sessions: sessions, now: now, onOpen: onOpen)
         }
     }
 }

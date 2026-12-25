@@ -50,6 +50,7 @@
 "Deleted tasks" = "지운 작업";
 "Session log" = "세션 기록";
 "Latest sessions" = "최근 세션";
+"Click a day to see its sessions" = "하루를 누르면 그날의 세션을 볼 수 있어요";
 "Earlier day" = "이전 날짜";
 "Later day" = "다음 날짜";
 "Focused for %lld min" = "%lld분 집중했어요";

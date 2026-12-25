@@ -7,6 +7,7 @@ struct WeekChart: View {
     @Environment(\.locale) private var locale
     let sessions: [SessionRecord]
     let now: Date
+    var onOpen: (Date) -> Void = { _ in }
     @State private var chosenPage = 0
 
     private var lastPage: Int { StatisticsPages.count(for: sessions, endingAt: now) - 1 }
@@ -62,7 +63,33 @@ struct WeekChart: View {
                 AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
             }
         }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in
+                        if let day = chosenDay(at: location, in: days, proxy, geometry) { onOpen(day) }
+                    }
+                    .help(strings("Click a day to see its sessions"))
+                    .accessibilityHidden(true)
+            }
+        }
         .frame(height: 80)
+    }
+
+    private func chosenDay(
+        at location: CGPoint,
+        in days: [DailyStatistics],
+        _ proxy: ChartProxy,
+        _ geometry: GeometryProxy
+    ) -> Date? {
+        guard
+            let plot = proxy.plotFrame.map({ geometry[$0] }),
+            (plot.minX...plot.maxX).contains(location.x),
+            let date = proxy.value(atX: location.x - plot.minX, as: Date.self)
+        else { return nil }
+        let calendar = Calendar.autoupdatingCurrent
+        return days.first { $0.focusCount > 0 && calendar.isDate($0.day, inSameDayAs: date) }?.day
     }
 
     private func dates(of days: [DailyStatistics]) -> String {
