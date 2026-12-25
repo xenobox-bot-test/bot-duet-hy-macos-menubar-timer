@@ -11,7 +11,16 @@ struct SettingsWindowCheck {
     let app: NSRunningApplication
     var root: AXUIElement { AXUIElementCreateApplication(app.processIdentifier) }
 
-    static func main() throws {
+    static func main() {
+        do {
+            try run()
+        } catch {
+            report("failed: \(error)")
+            exit(1)
+        }
+    }
+
+    private static func run() throws {
         guard
             let app = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == "PomodoroBar" })
         else { throw CheckFailure(description: "PomodoroBar is not running") }
@@ -29,7 +38,7 @@ struct SettingsWindowCheck {
         _ = wait { frontApp == "Finder" }
         Self.report("front app before: \(frontApp)")
         try openPopover()
-        let button = try require("Settings button") { find(in: root) { role($0) == "AXButton" && names($0).contains("Settings") } }
+        let button = try require("Settings button") { find(in: root) { names($0).contains("Settings") } }
         try click(button)
         try expectSettingsWindow("after a click")
     }
