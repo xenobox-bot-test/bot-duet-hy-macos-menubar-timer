@@ -75,8 +75,8 @@ struct MissedSessionForm: View {
             row(strings("Ended at")) {
                 DatePicker(strings("Ended at"), selection: $endedAt, in: ...now)
             }
-            row(strings("Minutes")) {
-                TextField(strings("Minutes"), text: $minutes)
+            row(strings("Length in minutes")) {
+                TextField(strings("Length in minutes"), text: $minutes)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 56)
             }
