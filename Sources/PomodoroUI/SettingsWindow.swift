@@ -19,8 +19,15 @@ public final class SettingsWindow {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = ClosableWindow(contentViewController: makeContent())
-        window.styleMask = [.titled, .closable]
+        let content = makeContent()
+        let window = ClosableWindow(
+            contentRect: NSRect(origin: .zero, size: content.view.fittingSize),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: true
+        )
+        window.contentViewController = content
+        window.setContentSize(content.view.fittingSize)
         window.title = title
         window.isReleasedWhenClosed = false
         window.center()
