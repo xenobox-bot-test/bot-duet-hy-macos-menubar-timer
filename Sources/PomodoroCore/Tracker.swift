@@ -8,6 +8,7 @@ public final class Tracker {
     public private(set) var storageError: String?
     public private(set) var unreadableFileCopy: URL?
     public private(set) var removedSession: RemovedSession?
+    public private(set) var addedSession: AddedSession?
 
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
@@ -135,6 +136,7 @@ public final class Tracker {
         guard data.sessions.indices.contains(index) else { return }
         let session = data.sessions.remove(at: index)
         removedSession = RemovedSession(session: session, index: index)
+        addedSession = nil
         addCompletedFocuses(-1, for: session)
         save()
     }
@@ -147,12 +149,44 @@ public final class Tracker {
         save()
     }
 
+    @discardableResult
+    public func addMissedSession(_ missed: MissedSession, at now: Date) -> Bool {
+        guard missed.problem(at: now) == nil else { return false }
+        let session = SessionRecord(
+            phase: .focus,
+            duration: missed.duration,
+            endedAt: missed.endedAt,
+            taskID: data.tasks.contains { $0.id == missed.taskID } ? missed.taskID : nil,
+            timeZoneIdentifier: timeZone().identifier
+        )
+        let index = data.sessions.lastIndex { $0.endedAt <= session.endedAt }.map { $0 + 1 } ?? 0
+        data.sessions.insert(session, at: index)
+        addedSession = AddedSession(session: session, index: index)
+        removedSession = nil
+        addCompletedFocuses(1, for: session)
+        save()
+        return true
+    }
+
+    public func undoAddedSession() {
+        guard let added = addedSession else { return }
+        addedSession = nil
+        guard
+            data.sessions.indices.contains(added.index),
+            data.sessions[added.index] == added.session
+        else { return }
+        data.sessions.remove(at: added.index)
+        addCompletedFocuses(-1, for: added.session)
+        save()
+    }
+
     public func replaceData(with newData: TrackerData, keepsFocusTask: Bool) {
         let focusTaskID = keepsFocusTask ? data.focusTaskID : newData.activeTaskID
         data = newData
         if activeTask?.isDone ?? true { data.activeTaskID = nil }
         data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
         removedSession = nil
+        addedSession = nil
         save()
     }
 

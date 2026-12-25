@@ -103,3 +103,13 @@
 "All sessions" = "전체 기록";
 "Last 30 days" = "최근 30일";
 "Settings" = "설정";
+"Add a missed session" = "빠뜨린 세션 추가";
+"Session added" = "세션을 추가했어요";
+"Enter a length from 1 to 180 minutes" = "길이는 1분에서 180분까지 넣을 수 있어요";
+"The end time is in the future" = "끝난 시각이 지금보다 뒤예요";
+"Overlaps %lld saved sessions" = "저장된 세션 %lld개와 겹쳐요";
+"Overlaps a saved session: %@, %@" = "저장된 세션과 겹쳐요: %@, %@";
+"Task" = "작업";
+"Ended at" = "끝난 시각";
+"Add session" = "세션 추가";
+"Length in minutes" = "길이(분)";

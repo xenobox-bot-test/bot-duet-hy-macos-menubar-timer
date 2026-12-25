@@ -4,11 +4,43 @@ import SwiftUI
 struct SessionLogView: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
+    let now: Date
+    let focusDuration: TimeInterval
 
     var body: some View {
         DisclosureGroup(strings("Session log")) {
-            SessionLogList(tracker: tracker)
-                .padding(.top, 6)
+            VStack(spacing: 8) {
+                MissedSessionEntry(tracker: tracker, now: now, focusDuration: focusDuration)
+                SessionLogList(tracker: tracker)
+            }
+            .padding(.top, 6)
+        }
+    }
+}
+
+struct MissedSessionEntry: View {
+    @Environment(\.strings) private var strings
+    let tracker: Tracker
+    let now: Date
+    let focusDuration: TimeInterval
+    @State private var isAdding = false
+
+    private var suggestion: MissedSession {
+        let minute = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 60).rounded(.down) * 60)
+        return MissedSession(
+            taskID: tracker.data.activeTaskID,
+            endedAt: minute,
+            minutes: Int((focusDuration / 60).rounded())
+        )
+    }
+
+    var body: some View {
+        if isAdding {
+            MissedSessionForm(tracker: tracker, now: now, session: suggestion) { isAdding = false }
+        } else {
+            Button(strings("Add a missed session")) { isAdding = true }
+                .buttonStyle(.link)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -31,6 +63,15 @@ struct SessionLogList: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button(strings("Undo"), action: tracker.restoreRemovedSession)
+                        .buttonStyle(.link)
+                }
+            }
+            if tracker.addedSession != nil {
+                HStack {
+                    Text(strings("Session added"))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(strings("Undo"), action: tracker.undoAddedSession)
                         .buttonStyle(.link)
                 }
             }

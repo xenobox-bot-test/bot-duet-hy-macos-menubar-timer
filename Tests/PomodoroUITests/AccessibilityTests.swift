@@ -166,6 +166,58 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("log ko", log, in: try korean()), ["집중: Write report, 2026년 5월 9일", "집중: Write report 지우기, 2026년 5월 9일"])
     }
 
+    func testMissedSessionFormIsReadAndAddsASession() throws {
+        tracker.addTask(titled: "Write report")
+        controller.onCompletion = tracker.record
+        controller.toggle()
+        pass(1500)
+        pass(3600)
+        func form(_ secondsAgo: TimeInterval, _ minutes: Int) -> some View {
+            MissedSessionForm(
+                tracker: tracker,
+                now: date,
+                session: MissedSession(
+                    taskID: tracker.data.activeTaskID,
+                    endedAt: date - secondsAgo,
+                    minutes: minutes
+                ),
+                onClose: {}
+            )
+            .frame(width: 268)
+        }
+        assertReads(read("missed en", form(0, 30), in: english), ["PopUpButton: Task, Write report", "DateTimeArea: Ended at, 2026-05-09", "TextField: Length in minutes, 30", "Cancel", "Add session"])
+        assertReads(read("missed ko", form(0, 30), in: try korean()), ["PopUpButton: 작업, Write report", "DateTimeArea: 끝난 시각, 2026-05-09", "TextField: 길이(분), 30", "취소", "세션 추가"])
+        assertReads(read("missed overlap en", form(3600, 30), in: english), ["Overlaps a saved session: Focus, "])
+        assertReads(read("missed overlap ko", form(3600, 30), in: try korean()), ["저장된 세션과 겹쳐요: 집중, "])
+        assertReads(read("missed zero en", form(0, 0), in: english), ["Enter a length from 1 to 180 minutes"])
+        assertReads(read("missed zero ko", form(0, 0), in: try korean()), ["길이는 1분에서 180분까지 넣을 수 있어요"])
+        assertReads(read("missed future en", form(-3600, 30), in: english), ["The end time is in the future"])
+        assertReads(read("missed future ko", form(-3600, 30), in: try korean()), ["끝난 시각이 지금보다 뒤예요"])
+        _ = AccessibilityReader.read("missed zero pressed", form(0, 0), after: [.press("Add session")])
+        XCTAssertEqual(tracker.data.sessions.count, 1)
+        _ = AccessibilityReader.read("missed pressed", form(0, 30), after: [.press("Add session")])
+        XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500, 1800])
+        XCTAssertEqual(tracker.data.sessions[1].taskID, tracker.data.tasks[0].id)
+        let log = SessionLogList(tracker: tracker).frame(width: 268)
+        assertReads(read("added ko", log, in: try korean()), ["세션을 추가했어요", "되돌리기"])
+        assertReads(AccessibilityReader.read("added undone", log, after: [.press("Undo")]), ["Focus: Write report"])
+        XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500])
+    }
+
+    func testMissedSessionStartsFromNowAndTheFocusLength() {
+        let entry = MissedSessionEntry(tracker: tracker, now: date, focusDuration: 3000).frame(width: 268)
+        let opened = AccessibilityReader.read("missed opened", entry, after: [.press("Add a missed session")])
+        assertReads(opened, ["PopUpButton: Task, No task", "TextField: Length in minutes, 50", "Add session"])
+        XCTAssertFalse(opened.contains { $0.contains("future") })
+        let closed = AccessibilityReader.read(
+            "missed closed",
+            entry,
+            after: [.press("Add a missed session"), .press("Cancel")]
+        )
+        assertReads(closed, ["Add a missed session"])
+        XCTAssertTrue(tracker.data.sessions.isEmpty)
+    }
+
     func testFocusByTaskRowsAreReadWithTheirTotals() throws {
         let data = TrackerData(sessions: [SessionRecord(phase: .focus, duration: 1500, endedAt: date)])
         let list = TaskFocusList(items: TaskFocus.breakdown(of: data, days: 1, endingAt: date)).frame(width: 268)
