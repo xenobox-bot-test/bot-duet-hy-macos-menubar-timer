@@ -96,7 +96,7 @@ final class KoreanTests: XCTestCase {
             for isRunning in [false, true] {
                 if controller.timer.isRunning != isRunning { controller.toggle() }
                 let controls = width(of: TimerControls(controller: controller), strings)
-                let actions = width(of: SessionActions(controller: controller, tracker: tracker), strings)
+                let actions = width(of: SessionActions(controller: controller, tracker: tracker, openSettings: {}), strings)
                 print("[width] \(language) running \(isRunning): controls \(controls), actions \(actions)")
                 XCTAssertLessThanOrEqual(controls, 268)
                 XCTAssertLessThanOrEqual(actions, 268)

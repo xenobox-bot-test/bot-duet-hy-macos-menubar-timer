@@ -82,16 +82,15 @@ final class AccessibilityTests: XCTestCase {
         )
     }
 
+    private var settingsOpened = 0
+
     private func popover() -> TimerPopover {
         TimerPopover(
             controller: controller,
             tracker: tracker,
-            settings: ConfigurationStore(defaults: defaults),
             goal: goal,
-            loginItem: LoginItem(service: LoginItemService(status: { .off }, register: {}, unregister: {})),
-            preferences: preferences,
-            backup: backup(tracker),
-            maxHeight: 2000
+            maxHeight: 2000,
+            openSettings: { [unowned self] in self.settingsOpened += 1 }
         )
     }
 
@@ -104,6 +103,18 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("popover ko", popover(), in: try korean()), [
             "남은 시간, 24분 30초", "집중 4회 중 0회 완료", "초기화", "일시정지", "넘기기"
         ])
+    }
+
+    func testPopoverShortcutsStillWork() {
+        let command = NSEvent.ModifierFlags.command
+        XCTAssertTrue(AccessibilityReader.press(43, 0x2C, command, in: popover()))
+        XCTAssertEqual(settingsOpened, 1)
+        XCTAssertTrue(AccessibilityReader.press(35, 0x70, command, in: popover()))
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertTrue(AccessibilityReader.press(15, 0x72, command, in: popover()))
+        XCTAssertEqual(controller.timer.status, .idle)
+        XCTAssertTrue(AccessibilityReader.press(40, 0x6B, command, in: popover()))
+        XCTAssertEqual(controller.timer.phase, .shortBreak)
     }
 
     func testMenuBarLabelReadsPhaseAndTimeLeft() throws {
@@ -188,6 +199,46 @@ final class AccessibilityTests: XCTestCase {
         ])
         XCTAssertTrue(AccessibilityReader.increment("Short break", in: form))
         XCTAssertEqual(changed?.shortBreakDuration, 360)
+    }
+
+    private func settings(_ configuration: TimerConfiguration) -> SettingsView {
+        SettingsView(
+            controller: TimerController(configuration: configuration),
+            configurationStore: ConfigurationStore(defaults: defaults),
+            preferences: AppPreferences(defaults: defaults),
+            loginItem: LoginItem(service: LoginItemService(status: { .on }, register: {}, unregister: {})),
+            backup: backup(tracker)
+        )
+    }
+
+    func testSettingsWindowReadsTheValuesSavedBefore() throws {
+        ConfigurationStore(defaults: defaults).save(TimerConfiguration(
+            focusDuration: 3000,
+            shortBreakDuration: 420,
+            longBreakDuration: 1200,
+            focusesPerLongBreak: 3,
+            startsBreaksAutomatically: true
+        ))
+        preferences.setMenuBarContent(.icon)
+        preferences.setPlaysAlertSound(false)
+        let view = settings(ConfigurationStore(defaults: defaults).load())
+        assertReads(read("settings en", view, in: english), [
+            "Timer settings", "Focus, 50 min", "Short break, 7 min", "Long break, 20 min", "Long break, after 3 sessions",
+            "Start breaks automatically, 1", "Start focus automatically, 0", "Menu bar", "Icon only",
+            "Play a sound with alerts, 0", "Open at login, 1", "Back up", "Restore from a backup"
+        ])
+        assertReads(read("settings ko", view, in: try korean()), [
+            "타이머 설정", "집중, 50분", "짧은 휴식, 7분", "긴 휴식, 20분", "긴 휴식, 집중 3회 뒤",
+            "휴식을 자동으로 시작, 1", "집중을 자동으로 시작, 0", "메뉴바 표시", "아이콘만",
+            "알림 소리 내기, 0", "로그인할 때 열기, 1", "백업하기", "백업에서 복원하기"
+        ])
+    }
+
+    func testChangesInTheSettingsWindowAreSaved() {
+        let view = settings(.standard)
+        XCTAssertTrue(AccessibilityReader.increment("Short break", in: view))
+        XCTAssertEqual(ConfigurationStore(defaults: defaults).load().shortBreakDuration, 360)
+        XCTAssertEqual(view.controller.timer.configuration.shortBreakDuration, 360)
     }
 
     func testBackupButtonsAreRead() throws {

@@ -39,12 +39,9 @@ final class ScreenTests: XCTestCase {
         TimerPopover(
             controller: controller,
             tracker: tracker,
-            settings: ConfigurationStore(defaults: defaults),
             goal: goal,
-            loginItem: loginItem(.off),
-            preferences: preferences,
-            backup: backup(tracker),
-            maxHeight: maxHeight
+            maxHeight: maxHeight,
+            openSettings: {}
         )
     }
 
@@ -61,7 +58,23 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Timer settings", "Menu bar", "Play a sound with alerts", "Open at login", "Back up", "Restore from a backup", "Restart Cycle", "Export CSV", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Restart Cycle", "Export CSV", "Settings", "Quit"
+        ])
+        XCTAssertFalse(screen.contains("Open at login"))
+    }
+
+    func testSettingsWindowShowsEverySetting() throws {
+        let settings = SettingsView(
+            controller: controller,
+            configurationStore: ConfigurationStore(defaults: defaults),
+            preferences: preferences,
+            loginItem: loginItem(.off),
+            backup: backup(Tracker(store: store))
+        )
+        print("[height] settings \(NSHostingView(rootView: settings).fittingSize.height)")
+        assertShows(try ScreenReader.read("settings", settings), [
+            "Timer settings", "Focus: 25 min", "Start breaks automatically", "Start focus automatically",
+            "Menu bar", "Play a sound with alerts", "Open at login", "Back up", "Restore from a backup"
         ])
     }
 
@@ -70,8 +83,8 @@ final class ScreenTests: XCTestCase {
         let full = NSHostingView(rootView: popover(tracker)).fittingSize.height
         let limited = NSHostingView(rootView: popover(tracker, maxHeight: 400)).fittingSize.height
         print("[height] popover full \(full), limited \(limited)")
-        XCTAssertGreaterThan(full, 600)
-        XCTAssertLessThan(full, 800)
+        XCTAssertGreaterThan(full, 500)
+        XCTAssertLessThan(full, 650)
         XCTAssertEqual(limited, 400)
     }
 

@@ -13,11 +13,8 @@ struct PomodoroBarApp: App {
             TimerPopover(
                 controller: delegate.model.controller,
                 tracker: delegate.model.tracker,
-                settings: delegate.settings,
                 goal: delegate.goal,
-                loginItem: delegate.loginItem,
-                preferences: delegate.preferences,
-                backup: delegate.backup
+                openSettings: delegate.settingsWindow.open
             )
         } label: {
             MenuBarLabel(
@@ -52,6 +49,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences: preferences,
         folder: TrackerStore.applicationSupport().fileURL.deletingLastPathComponent()
     )
+    lazy var settingsWindow = SettingsWindow(SettingsView(
+        controller: model.controller,
+        configurationStore: settings,
+        preferences: preferences,
+        loginItem: loginItem,
+        backup: backup
+    ))
     private let ticker = Ticker()
     private let notifier = SessionNotifier()
     private let napGuard = AppNapGuard()
