@@ -100,3 +100,5 @@
 "This file is not a backup or is damaged. Nothing was changed." = "백업 파일이 아니거나 망가진 파일이에요. 바뀐 것은 없어요.";
 "This backup was made by a newer version of the app. Nothing was changed." = "더 새 버전의 앱으로 만든 백업이에요. 바뀐 것은 없어요.";
 "Your current records could not be kept in a separate file, so nothing was changed." = "지금 기록을 따로 보관하지 못해서 아무것도 바꾸지 않았어요.";
+"All sessions" = "전체 기록";
+"Last 30 days" = "최근 30일";

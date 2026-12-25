@@ -100,3 +100,5 @@
 "This file is not a backup or is damaged. Nothing was changed." = "This file is not a backup or is damaged. Nothing was changed.";
 "This backup was made by a newer version of the app. Nothing was changed." = "This backup was made by a newer version of the app. Nothing was changed.";
 "Your current records could not be kept in a separate file, so nothing was changed." = "Your current records could not be kept in a separate file, so nothing was changed.";
+"All sessions" = "All sessions";
+"Last 30 days" = "Last 30 days";
