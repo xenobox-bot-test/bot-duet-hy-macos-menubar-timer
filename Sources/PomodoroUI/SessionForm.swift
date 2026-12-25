@@ -1,31 +1,47 @@
 import PomodoroCore
 import SwiftUI
 
-struct MissedSessionForm: View {
+struct SessionForm: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     let tracker: Tracker
     let now: Date
+    let saved: SavedSession?
     let onClose: () -> Void
     @State private var taskID: UUID?
     @State private var endedAt: Date
     @State private var minutes: String
 
-    init(tracker: Tracker, now: Date, session: MissedSession, onClose: @escaping () -> Void) {
+    init(tracker: Tracker, now: Date, session: SessionEntry, onClose: @escaping () -> Void) {
+        self.init(tracker: tracker, now: now, saved: nil, session: session, onClose: onClose)
+    }
+
+    init(tracker: Tracker, now: Date, editing saved: SavedSession, onClose: @escaping () -> Void) {
+        self.init(tracker: tracker, now: now, saved: saved, session: SessionEntry(of: saved.session), onClose: onClose)
+    }
+
+    private init(
+        tracker: Tracker,
+        now: Date,
+        saved: SavedSession?,
+        session: SessionEntry,
+        onClose: @escaping () -> Void
+    ) {
         self.tracker = tracker
         self.now = now
+        self.saved = saved
         self.onClose = onClose
         _taskID = State(initialValue: session.taskID)
         _endedAt = State(initialValue: session.endedAt)
         _minutes = State(initialValue: String(session.minutes))
     }
 
-    private var session: MissedSession {
+    private var session: SessionEntry {
         let entered = Int(minutes.trimmingCharacters(in: .whitespaces)) ?? 0
-        return MissedSession(taskID: taskID, endedAt: endedAt, minutes: entered)
+        return SessionEntry(taskID: taskID, endedAt: endedAt, minutes: entered)
     }
 
-    private var problem: MissedSession.Problem? { session.problem(at: now) }
+    private var problem: SessionEntry.Problem? { session.problem(at: now) }
 
     private var message: String? {
         switch problem {
@@ -36,18 +52,36 @@ struct MissedSessionForm: View {
     }
 
     private var overlapWarning: String? {
-        let overlapping = tracker.data.sessions.filter(session.overlaps)
+        let overlapping = tracker.sessions(overlapping: session, except: saved)
         guard let first = overlapping.first else { return nil }
         guard overlapping.count == 1 else { return strings("Overlaps \(overlapping.count) saved sessions") }
         let start = first.endedAt.addingTimeInterval(-first.duration)
-        let style = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale)
+        let style = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
         let times = "\(start.formatted(style)) – \(first.endedAt.formatted(style))"
         let name = first.phase.title(in: strings)
         return strings("Overlaps a saved session: \(name), \(times)")
     }
 
     private var taskName: String {
-        tracker.data.tasks.first { $0.id == taskID }?.title ?? strings("No task")
+        guard let taskID else { return strings("No task") }
+        return tracker.data.tasks.first { $0.id == taskID }?.title ?? strings("Deleted task")
+    }
+
+    private var deletedTaskID: UUID? {
+        guard let id = saved?.session.taskID, !tracker.data.tasks.contains(where: { $0.id == id }) else { return nil }
+        return id
+    }
+
+    private var hasTask: Bool { saved.map { $0.session.phase == .focus } ?? true }
+
+    private var timeZone: TimeZone {
+        saved?.session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent
+    }
+
+    private func save() {
+        let isSaved = saved.map { tracker.updateSession($0, to: session, at: now) }
+            ?? tracker.addMissedSession(session, at: now)
+        if isSaved { onClose() }
     }
 
     private func row(_ title: String, @ViewBuilder control: () -> some View) -> some View {
@@ -62,17 +96,23 @@ struct MissedSessionForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            row(strings("Task")) {
-                Picker(strings("Task"), selection: $taskID) {
-                    Text(strings("No task")).tag(UUID?.none)
-                    ForEach(tracker.openTasks + tracker.doneTasks) { task in
-                        Text(task.title).tag(UUID?.some(task.id))
+            if hasTask {
+                row(strings("Task")) {
+                    Picker(strings("Task"), selection: $taskID) {
+                        Text(strings("No task")).tag(UUID?.none)
+                        if let deletedTaskID {
+                            Text(strings("Deleted task")).tag(UUID?.some(deletedTaskID))
+                        }
+                        ForEach(tracker.openTasks + tracker.doneTasks) { task in
+                            Text(task.title).tag(UUID?.some(task.id))
+                        }
                     }
+                    .accessibilityValue(taskName)
                 }
-                .accessibilityValue(taskName)
             }
             row(strings("Ended at")) {
                 DatePicker(strings("Ended at"), selection: $endedAt, in: ...now)
+                    .environment(\.timeZone, timeZone)
             }
             row(strings("Length in minutes")) {
                 TextField(strings("Length in minutes"), text: $minutes)
@@ -89,10 +129,8 @@ struct MissedSessionForm: View {
             HStack {
                 Spacer()
                 Button(strings("Cancel"), action: onClose)
-                Button(strings("Add session")) {
-                    if tracker.addMissedSession(session, at: now) { onClose() }
-                }
-                .disabled(problem != nil)
+                Button(saved == nil ? strings("Add session") : strings("Save changes"), action: save)
+                    .disabled(problem != nil)
             }
         }
     }

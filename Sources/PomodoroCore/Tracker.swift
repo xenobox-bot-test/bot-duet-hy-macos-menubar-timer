@@ -9,6 +9,7 @@ public final class Tracker {
     public private(set) var unreadableFileCopy: URL?
     public private(set) var removedSession: RemovedSession?
     public private(set) var addedSession: AddedSession?
+    public private(set) var editedSession: EditedSession?
 
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
@@ -135,8 +136,8 @@ public final class Tracker {
     public func removeSession(at index: Int) {
         guard data.sessions.indices.contains(index) else { return }
         let session = data.sessions.remove(at: index)
+        forgetLastChange()
         removedSession = RemovedSession(session: session, index: index)
-        addedSession = nil
         addCompletedFocuses(-1, for: session)
         save()
     }
@@ -150,7 +151,7 @@ public final class Tracker {
     }
 
     @discardableResult
-    public func addMissedSession(_ missed: MissedSession, at now: Date) -> Bool {
+    public func addMissedSession(_ missed: SessionEntry, at now: Date) -> Bool {
         guard missed.problem(at: now) == nil else { return false }
         let session = SessionRecord(
             phase: .focus,
@@ -159,10 +160,9 @@ public final class Tracker {
             taskID: data.tasks.contains { $0.id == missed.taskID } ? missed.taskID : nil,
             timeZoneIdentifier: timeZone().identifier
         )
-        let index = data.sessions.lastIndex { $0.endedAt <= session.endedAt }.map { $0 + 1 } ?? 0
-        data.sessions.insert(session, at: index)
+        let index = insertInOrder(session)
+        forgetLastChange()
         addedSession = AddedSession(session: session, index: index)
-        removedSession = nil
         addCompletedFocuses(1, for: session)
         save()
         return true
@@ -180,13 +180,61 @@ public final class Tracker {
         save()
     }
 
+    public func index(of saved: SavedSession) -> Int? {
+        if data.sessions.indices.contains(saved.index), data.sessions[saved.index] == saved.session {
+            return saved.index
+        }
+        return data.sessions.firstIndex(of: saved.session)
+    }
+
+    public func sessions(overlapping entry: SessionEntry, except saved: SavedSession? = nil) -> [SessionRecord] {
+        let excluded = saved.flatMap { self.index(of: $0) }
+        return data.sessions.enumerated()
+            .filter { $0.offset != excluded && entry.overlaps($0.element) }
+            .map(\.element)
+    }
+
+    @discardableResult
+    public func updateSession(_ saved: SavedSession, to entry: SessionEntry, at now: Date) -> Bool {
+        guard entry.problem(at: now) == nil, let index = self.index(of: saved) else { return false }
+        let old = saved.session
+        guard entry != SessionEntry(of: old) else { return true }
+        let isKnownTask = entry.taskID == old.taskID || data.tasks.contains { $0.id == entry.taskID }
+        let session = SessionRecord(
+            phase: old.phase,
+            duration: entry.minutes == SessionEntry(of: old).minutes ? old.duration : entry.duration,
+            endedAt: entry.endedAt,
+            taskID: old.phase == .focus && isKnownTask ? entry.taskID : nil,
+            timeZoneIdentifier: old.timeZoneIdentifier
+        )
+        data.sessions.remove(at: index)
+        let newIndex = insertInOrder(session)
+        forgetLastChange()
+        editedSession = EditedSession(
+            before: SavedSession(session: old, index: index),
+            after: SavedSession(session: session, index: newIndex)
+        )
+        moveCompletedFocus(from: old, to: session)
+        save()
+        return true
+    }
+
+    public func undoEditedSession() {
+        guard let edited = editedSession else { return }
+        editedSession = nil
+        guard let index = self.index(of: edited.after) else { return }
+        data.sessions.remove(at: index)
+        data.sessions.insert(edited.before.session, at: min(edited.before.index, data.sessions.count))
+        moveCompletedFocus(from: edited.after.session, to: edited.before.session)
+        save()
+    }
+
     public func replaceData(with newData: TrackerData, keepsFocusTask: Bool) {
         let focusTaskID = keepsFocusTask ? data.focusTaskID : newData.activeTaskID
         data = newData
         if activeTask?.isDone ?? true { data.activeTaskID = nil }
         data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
-        removedSession = nil
-        addedSession = nil
+        forgetLastChange()
         save()
     }
 
@@ -202,6 +250,24 @@ public final class Tracker {
 
     public func saveBeforeQuitting() {
         if storageError != nil { save() }
+    }
+
+    private func insertInOrder(_ session: SessionRecord) -> Int {
+        let index = data.sessions.lastIndex { $0.endedAt <= session.endedAt }.map { $0 + 1 } ?? 0
+        data.sessions.insert(session, at: index)
+        return index
+    }
+
+    private func forgetLastChange() {
+        removedSession = nil
+        addedSession = nil
+        editedSession = nil
+    }
+
+    private func moveCompletedFocus(from old: SessionRecord, to new: SessionRecord) {
+        guard old.taskID != new.taskID else { return }
+        addCompletedFocuses(-1, for: old)
+        addCompletedFocuses(1, for: new)
     }
 
     private func addCompletedFocuses(_ change: Int, for session: SessionRecord) {

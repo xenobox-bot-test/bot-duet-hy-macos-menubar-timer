@@ -113,3 +113,6 @@
 "Ended at" = "끝난 시각";
 "Add session" = "세션 추가";
 "Length in minutes" = "길이(분)";
+"Session changed" = "세션을 고쳤어요";
+"Edit %@, %@" = "%@ 고치기, %@";
+"Save changes" = "고친 내용 저장";

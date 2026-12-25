@@ -9,11 +9,27 @@ struct SessionLogView: View {
 
     var body: some View {
         DisclosureGroup(strings("Session log")) {
-            VStack(spacing: 8) {
+            SessionLog(tracker: tracker, now: now, focusDuration: focusDuration)
+                .padding(.top, 6)
+        }
+    }
+}
+
+struct SessionLog: View {
+    let tracker: Tracker
+    let now: Date
+    let focusDuration: TimeInterval
+    @State private var editing: SavedSession?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let editing, tracker.index(of: editing) != nil {
+                SessionForm(tracker: tracker, now: now, editing: editing) { self.editing = nil }
+                    .id(editing)
+            } else {
                 MissedSessionEntry(tracker: tracker, now: now, focusDuration: focusDuration)
-                SessionLogList(tracker: tracker)
             }
-            .padding(.top, 6)
+            SessionLogList(tracker: tracker) { editing = $0 }
         }
     }
 }
@@ -25,9 +41,9 @@ struct MissedSessionEntry: View {
     let focusDuration: TimeInterval
     @State private var isAdding = false
 
-    private var suggestion: MissedSession {
+    private var suggestion: SessionEntry {
         let minute = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 60).rounded(.down) * 60)
-        return MissedSession(
+        return SessionEntry(
             taskID: tracker.data.activeTaskID,
             endedAt: minute,
             minutes: Int((focusDuration / 60).rounded())
@@ -36,7 +52,7 @@ struct MissedSessionEntry: View {
 
     var body: some View {
         if isAdding {
-            MissedSessionForm(tracker: tracker, now: now, session: suggestion) { isAdding = false }
+            SessionForm(tracker: tracker, now: now, session: suggestion) { isAdding = false }
         } else {
             Button(strings("Add a missed session")) { isAdding = true }
                 .buttonStyle(.link)
@@ -50,6 +66,7 @@ struct SessionLogList: View {
 
     @Environment(\.strings) private var strings
     let tracker: Tracker
+    var onEdit: (SavedSession) -> Void = { _ in }
 
     private var recentSessions: [EnumeratedSequence<[SessionRecord]>.Element] {
         tracker.data.sessions.enumerated().suffix(Self.limit).reversed()
@@ -75,6 +92,15 @@ struct SessionLogList: View {
                         .buttonStyle(.link)
                 }
             }
+            if tracker.editedSession != nil {
+                HStack {
+                    Text(strings("Session changed"))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(strings("Undo"), action: tracker.undoEditedSession)
+                        .buttonStyle(.link)
+                }
+            }
             if tracker.data.sessions.isEmpty {
                 Text(strings("No sessions yet"))
                     .foregroundStyle(.secondary)
@@ -82,9 +108,12 @@ struct SessionLogList: View {
                 ScrollView {
                     VStack(spacing: 8) {
                         ForEach(recentSessions, id: \.offset) { index, session in
-                            SessionRow(session: session, taskName: taskName(of: session)) {
-                                tracker.removeSession(at: index)
-                            }
+                            SessionRow(
+                                session: session,
+                                taskName: taskName(of: session),
+                                onEdit: { onEdit(SavedSession(session: session, index: index)) },
+                                onDelete: { tracker.removeSession(at: index) }
+                            )
                         }
                     }
                 }
@@ -105,6 +134,7 @@ private struct SessionRow: View {
     @Environment(\.locale) private var locale
     let session: SessionRecord
     let taskName: String?
+    let onEdit: () -> Void
     let onDelete: () -> Void
 
     private var minutes: Int { Int(session.duration / 60) }
@@ -139,6 +169,11 @@ private struct SessionRow: View {
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
+            Button(action: onEdit) {
+                Image(systemName: "pencil")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(strings("Edit \(name), \(endedAt)"))
             Button(action: onDelete) {
                 Image(systemName: "trash")
             }

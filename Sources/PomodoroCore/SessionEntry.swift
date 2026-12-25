@@ -1,6 +1,6 @@
 import Foundation
 
-public struct MissedSession: Equatable, Sendable {
+public struct SessionEntry: Equatable, Sendable {
     public static let minutesRange = 1...180
 
     public enum Problem: Equatable, Sendable {
@@ -16,6 +16,10 @@ public struct MissedSession: Equatable, Sendable {
         self.taskID = taskID
         self.endedAt = endedAt
         self.minutes = minutes
+    }
+
+    public init(of session: SessionRecord) {
+        self.init(taskID: session.taskID, endedAt: session.endedAt, minutes: Int(session.duration / 60))
     }
 
     public func problem(at now: Date) -> Problem? {
@@ -34,4 +38,19 @@ public struct MissedSession: Equatable, Sendable {
 public struct AddedSession: Equatable, Sendable {
     public let session: SessionRecord
     let index: Int
+}
+
+public struct SavedSession: Hashable, Sendable {
+    public let session: SessionRecord
+    let index: Int
+
+    public init(session: SessionRecord, index: Int) {
+        self.session = session
+        self.index = index
+    }
+}
+
+public struct EditedSession: Equatable, Sendable {
+    let before: SavedSession
+    let after: SavedSession
 }
