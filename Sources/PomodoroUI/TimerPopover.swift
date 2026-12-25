@@ -97,8 +97,8 @@ struct PhaseHeader: View {
             Label(timer.phase.title(in: strings), systemImage: timer.phase.symbolName)
                 .font(.headline)
                 .foregroundStyle(timer.phase.tint)
-            if let end = timer.endsAt {
-                Text(strings("Ends at \(text(for: end))"))
+            if let end = timer.endsAt.map(text) {
+                Text(strings("Ends at \(end)"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
