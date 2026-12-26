@@ -187,3 +187,6 @@
 "Sessions from %@ to %@" = "Sessions from %@ to %@";
 "Keep the screen on during focus" = "Keep the screen on during focus";
 "During breaks the screen turns off as usual" = "During breaks the screen turns off as usual";
+"Find by task or note" = "Find by task or note";
+"Show all sessions" = "Show all sessions";
+"No matching sessions" = "No matching sessions";

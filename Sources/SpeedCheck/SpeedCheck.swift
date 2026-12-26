@@ -47,6 +47,10 @@ struct SpeedCheck {
             _ = SessionLogDays.previous(before: day, in: data.sessions)
             _ = SessionLogDays.indices(on: day, in: data.sessions)
         }
+        let noted = TrackerData(tasks: data.tasks, sessions: data.sessions.map {
+            SessionRecord(phase: $0.phase, duration: $0.duration, endedAt: $0.endedAt, taskID: $0.taskID, note: "Checked the numbers")
+        })
+        report(label, "find sessions") { _ = SessionSearch("numbers budget", in: noted) }
         report(label, "week chart") {
             _ = StatisticsPages.count(for: data.sessions, endingAt: now)
             _ = StatisticsPages.statistics(onPage: 0, endingAt: now, sessions: data.sessions)

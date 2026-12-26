@@ -187,3 +187,6 @@
 "Sessions from %@ to %@" = "%@부터 %@까지의 세션이에요";
 "Keep the screen on during focus" = "집중하는 동안 화면 켜 두기";
 "During breaks the screen turns off as usual" = "휴식 때는 평소처럼 꺼져요";
+"Find by task or note" = "작업이나 메모로 찾기";
+"Show all sessions" = "모든 세션 보기";
+"No matching sessions" = "찾는 세션이 없어요";

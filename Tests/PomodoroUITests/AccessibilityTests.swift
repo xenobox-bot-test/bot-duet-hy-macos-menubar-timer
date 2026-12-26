@@ -392,6 +392,39 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(selection.timesOpened, 4)
     }
 
+    func testALongLogIsSearchedByTaskAndNote() throws {
+        tracker.addTask(titled: "Write report")
+        for daysAgo in 1...9 {
+            let entry = SessionEntry(taskID: nil, endedAt: date - Double(daysAgo) * 24 * 3600, minutes: 25)
+            tracker.addMissedSession(entry, at: date)
+        }
+        let selection = SessionLogSelection()
+        let log = SessionLogList(tracker: tracker, selection: selection).frame(width: 268)
+        XCTAssertFalse(try ScreenReader.read("search short log", log).contains("Find by task"))
+        let report = SessionEntry(
+            taskID: tracker.data.tasks[0].id,
+            endedAt: date - 3600,
+            minutes: 50,
+            note: "Budget numbers"
+        )
+        tracker.addMissedSession(report, at: date)
+        XCTAssertTrue(try ScreenReader.read("search long log", log).contains("Find by task or note"))
+        selection.query = "budget REP"
+        let found = read("search found en", log, in: english)
+        assertReads(found, ["1 session, 50 min", "Delete Focus: Write report", "Show all sessions"])
+        XCTAssertEqual(found.filter { $0.contains("Delete Focus") }.count, 1)
+        XCTAssertFalse(found.contains { $0.contains("Earlier day") })
+        assertReads(read("search found ko", log, in: try korean()), ["집중 1회, 50분", "모든 세션 보기"])
+        let cleared = read("search cleared", log, in: english, after: [.press("Show all sessions")])
+        XCTAssertEqual(selection.query, "")
+        assertReads(cleared, ["Latest sessions"])
+        selection.query = "garden"
+        assertReads(read("search missing en", log, in: english), ["No matching sessions"])
+        assertReads(read("search missing ko", log, in: try korean()), ["찾는 세션이 없어요"])
+        selection.open(date)
+        XCTAssertEqual(selection.query, "")
+    }
+
     func testADayInTheLogShowsWhenItsSessionsHappened() throws {
         let hour: TimeInterval = 3600
         for hoursAgo in [51.0, 26, 24] {
