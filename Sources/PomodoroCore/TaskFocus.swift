@@ -11,6 +11,7 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
     public let title: String?
     public let focusCount: Int
     public let focusTime: TimeInterval
+    public internal(set) var notes: [String] = []
 
     public func name(in strings: Strings = .main) -> String {
         switch id {
@@ -30,8 +31,15 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
             time: items.reduce(0) { $0 + $1.focusTime },
             in: strings
         )
-        let lines = items.map { "- \($0.name(in: strings)): \($0.summary(in: strings))" }
+        let lines = items.flatMap { item in
+            ["- \(item.name(in: strings)): \(item.summary(in: strings))"] + item.notes.map { "  - \($0)" }
+        }
         return (["\(dates): \(total)"] + lines).joined(separator: "\n")
+    }
+
+    private static func notes(of sessions: [SessionRecord]) -> [String] {
+        var seen: Set<String> = []
+        return sessions.compactMap(\.note).filter { seen.insert($0).inserted }
     }
 
     public static func breakdown(
@@ -56,7 +64,8 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
                 id: id,
                 title: title,
                 focusCount: sessions.count,
-                focusTime: sessions.reduce(0) { $0 + $1.duration }
+                focusTime: sessions.reduce(0) { $0 + $1.duration },
+                notes: notes(of: sessions)
             )
         }
         .enumerated()

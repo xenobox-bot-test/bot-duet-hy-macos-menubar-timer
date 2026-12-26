@@ -15,13 +15,14 @@ final class TaskFocusTests: XCTestCase {
         calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
     }
 
-    private func focus(_ taskID: UUID?, _ endedAt: Date, minutes: Double = 25, zone: String? = nil) -> SessionRecord {
+    private func focus(_ taskID: UUID?, _ endedAt: Date, minutes: Double = 25, zone: String? = nil, note: String? = nil) -> SessionRecord {
         SessionRecord(
             phase: .focus,
             duration: minutes * 60,
             endedAt: endedAt,
             taskID: taskID,
-            timeZoneIdentifier: zone
+            timeZoneIdentifier: zone,
+            note: note
         )
     }
 
@@ -57,6 +58,25 @@ final class TaskFocusTests: XCTestCase {
             - Write report: 1 session, 25 min
             - No task: 1 session, 5 min
             """)
+    }
+
+    func testTextListsEachNoteOnceUnderItsTask() {
+        let sessions = [
+            focus(report.id, date(24, 9), note: "Outline"),
+            focus(report.id, date(25, 9), note: "First draft"),
+            focus(report.id, date(25, 10), note: "Second draft"),
+            focus(report.id, date(25, 11), note: "First draft"),
+            focus(review.id, date(25, 12))
+        ]
+        XCTAssertEqual(breakdown(sessions).map(\.notes), [["First draft", "Second draft"], []])
+        XCTAssertEqual(TaskFocus.text(of: breakdown(sessions), dates: "Fri, Dec 25, 2026"), """
+            Fri, Dec 25, 2026: 4 sessions, 1 h 40 min
+            - Write report: 3 sessions, 1 h 15 min
+              - First draft
+              - Second draft
+            - Review code: 1 session, 25 min
+            """)
+        XCTAssertEqual(breakdown(sessions, days: 2).first?.notes, ["Outline", "First draft", "Second draft"])
     }
 
     func testEqualTimesKeepTheTaskListOrder() {
