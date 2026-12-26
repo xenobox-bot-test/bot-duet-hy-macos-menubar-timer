@@ -185,3 +185,5 @@
 "Edit %@, %@" = "%@ 고치기, %@";
 "Save changes" = "고친 내용 저장";
 "Sessions from %@ to %@" = "%@부터 %@까지의 세션이에요";
+"Keep the screen on during focus" = "집중하는 동안 화면 켜 두기";
+"During breaks the screen turns off as usual" = "휴식 때는 평소처럼 꺼져요";

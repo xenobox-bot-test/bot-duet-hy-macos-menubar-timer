@@ -26,6 +26,7 @@ public struct Backup: Codable, Equatable, Sendable {
         public let warnsBeforeEnd: Bool?
         public let remindsAfterBreak: Bool?
         public let pausesWhenLocked: Bool?
+        public let keepsScreenOn: Bool?
         public let keepsStreakOverWeekends: Bool?
         public let showsFloatingTimer: Bool?
         public let usesGlobalShortcut: Bool?
@@ -38,6 +39,7 @@ public struct Backup: Codable, Equatable, Sendable {
             warnsBeforeEnd: Bool? = nil,
             remindsAfterBreak: Bool? = nil,
             pausesWhenLocked: Bool? = nil,
+            keepsScreenOn: Bool? = nil,
             keepsStreakOverWeekends: Bool? = nil,
             showsFloatingTimer: Bool? = nil,
             usesGlobalShortcut: Bool? = nil
@@ -49,6 +51,7 @@ public struct Backup: Codable, Equatable, Sendable {
             self.warnsBeforeEnd = warnsBeforeEnd
             self.remindsAfterBreak = remindsAfterBreak
             self.pausesWhenLocked = pausesWhenLocked
+            self.keepsScreenOn = keepsScreenOn
             self.keepsStreakOverWeekends = keepsStreakOverWeekends
             self.showsFloatingTimer = showsFloatingTimer
             self.usesGlobalShortcut = usesGlobalShortcut

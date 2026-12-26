@@ -43,7 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setKeepAwake: napGuard.setActive,
         warnsBeforeEnd: { [preferences] in preferences.warnsBeforeEnd },
         remindsAfterBreak: { [preferences] in preferences.remindsAfterBreak },
-        dailyGoal: { [goal] in goal.target }
+        dailyGoal: { [goal] in goal.target },
+        keepsScreenOn: { [preferences] in preferences.keepsScreenOn },
+        setScreenOn: screenGuard.setActive
     )
     lazy var backup = BackupManager(
         controller: model.controller,
@@ -67,7 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     ))
     private let ticker = Ticker()
     private let notifier = SessionNotifier()
-    private let napGuard = AppNapGuard()
+    private let napGuard = ActivityGuard(.userInitiatedAllowingIdleSystemSleep, reason: "A Pomodoro session is running")
+    private let screenGuard = ActivityGuard(.idleDisplaySleepDisabled, reason: "Keeping the screen on during focus")
     private var toggleHotKey: GlobalHotKey?
     private var wakeObserver: NSObjectProtocol?
     private var lockObserver: NSObjectProtocol?

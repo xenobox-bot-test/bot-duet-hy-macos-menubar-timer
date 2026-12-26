@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import IOKit.pwr_mgt
 import PomodoroCore
 
 struct CheckFailure: Error, CustomStringConvertible {
@@ -124,10 +125,27 @@ struct AppWindowCheck {
         try require("running timer") { menuBarText != paused ? true : nil }
         tellAppsTheScreenIsLocked()
         try expect("timer that runs on while the setting is off", !isStill)
+        try expect("screen that may turn off while the setting is off", !screenIsKeptOn)
+        try set("Keep the screen on during focus", isOn: true)
+        try require("screen kept on during focus") { screenIsKeptOn ? true : nil }
+        Self.report("screen is kept on during focus")
         try set("Pause focus when the screen locks", isOn: true)
         tellAppsTheScreenIsLocked()
         pause(0.5)
         try expect("focus paused by the lock", isStill)
+        try require("screen that may turn off after a pause") { screenIsKeptOn ? nil : true }
+        Self.report("screen may turn off after a pause")
+    }
+
+    private var screenIsKeptOn: Bool {
+        var assertions: Unmanaged<CFDictionary>?
+        guard
+            IOPMCopyAssertionsByProcess(&assertions) == kIOReturnSuccess,
+            let all = assertions?.takeRetainedValue() as? [NSNumber: [[String: Any]]]
+        else { return false }
+        return all[NSNumber(value: app.processIdentifier)]?.contains {
+            $0[kIOPMAssertionTypeKey] as? String == kIOPMAssertPreventUserIdleDisplaySleep
+        } ?? false
     }
 
     private func tellAppsTheScreenIsLocked() {
