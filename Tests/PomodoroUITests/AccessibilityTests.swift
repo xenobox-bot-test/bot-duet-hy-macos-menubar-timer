@@ -215,6 +215,18 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(started.contains { $0.contains("Start focus on Read book") })
     }
 
+    func testForecastIsReadUnderTheTasks() throws {
+        let view = FocusForecastView(controller: controller, tracker: tracker)
+            .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+            .frame(width: 268)
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        XCTAssertFalse(read("forecast none", popover(), in: english).contains { $0.contains("sessions left") })
+        tracker.setEstimate(2, for: task.id)
+        assertReads(read("forecast en", view, in: english), ["2 sessions left, done around 7:08"])
+        assertReads(read("forecast ko", view, in: try korean()), ["집중 2회 남았어요. 오전 7:08쯤 끝나요"])
+        assertReads(read("forecast popover", popover(), in: english), ["2 sessions left, done around"])
+    }
+
     func testDeletedTaskCanBeBroughtBackOrDismissedInTheList() throws {
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")
