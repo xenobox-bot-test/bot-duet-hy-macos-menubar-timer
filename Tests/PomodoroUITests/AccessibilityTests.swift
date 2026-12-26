@@ -415,6 +415,23 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(changed?.shortBreakDuration, 360)
     }
 
+    func testPresetIsReadAndSetsTheLengths() throws {
+        var changed: TimerConfiguration?
+        let form = TimerLengthsForm(configuration: .standard) { changed = $0 }.frame(width: 268)
+        assertReads(read("presets en", form, in: english), [
+            "Focus 15 min, short break 3 min, long break 10 min, 0",
+            "Focus 25 min, short break 5 min, long break 15 min, 1",
+            "Focus 50 min, short break 10 min, long break 30 min, 0"
+        ])
+        assertReads(read("presets ko", form, in: try korean()), ["집중 25분, 짧은 휴식 5분, 긴 휴식 15분, 1"])
+        _ = read("preset pressed", form, in: english, after: [.press("Focus 50 min, short break 10 min, long break 30 min")])
+        XCTAssertEqual(changed?.focusDuration, 3000)
+        XCTAssertEqual(changed?.shortBreakDuration, 600)
+        XCTAssertEqual(changed?.longBreakDuration, 1800)
+        XCTAssertEqual(changed?.focusesPerLongBreak, 4)
+        assertShows(try ScreenReader.read("presets", form), ["Presets", "15/3", "25/5", "50/10"])
+    }
+
     private func settings(_ configuration: TimerConfiguration) -> SettingsView {
         SettingsView(
             controller: TimerController(configuration: configuration),

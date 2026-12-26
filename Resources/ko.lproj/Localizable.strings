@@ -79,6 +79,8 @@
 "Daily goal" = "하루 목표";
 "after %lld sessions" = "집중 %lld회 뒤";
 "Timer settings" = "타이머 설정";
+"Presets" = "추천 길이";
+"Focus %lld min, short break %lld min, long break %lld min" = "집중 %lld분, 짧은 휴식 %lld분, 긴 휴식 %lld분";
 "Start breaks automatically" = "휴식을 자동으로 시작";
 "Start focus automatically" = "집중을 자동으로 시작";
 "Focus has started." = "집중을 시작했어요.";

@@ -13,6 +13,30 @@ final class CustomLengthTests: XCTestCase {
         )
     }
 
+    func testPresetChangesOnlyTheThreeLengths() throws {
+        let mine = TimerConfiguration(
+            focusDuration: 40 * 60,
+            shortBreakDuration: 7 * 60,
+            longBreakDuration: 20 * 60,
+            focusesPerLongBreak: 3,
+            startsBreaksAutomatically: true,
+            startsFocusAutomatically: false
+        )
+        XCTAssertFalse(LengthPreset.all.contains { $0.matches(mine) })
+        let long = try XCTUnwrap(LengthPreset.all.last)
+        let changed = long.applied(to: mine)
+        XCTAssertEqual(changed, TimerConfiguration(
+            focusDuration: 50 * 60,
+            shortBreakDuration: 10 * 60,
+            longBreakDuration: 30 * 60,
+            focusesPerLongBreak: 3,
+            startsBreaksAutomatically: true,
+            startsFocusAutomatically: false
+        ))
+        XCTAssertEqual(LengthPreset.all.filter { $0.matches(changed) }, [long])
+        XCTAssertEqual(LengthPreset.all.filter { $0.matches(.standard) }.map(\.focusMinutes), [25])
+    }
+
     func testIdlePhaseUsesNewLengthImmediately() {
         var timer = PomodoroTimer(configuration: configuration(focus: 100))
         timer.updateConfiguration(configuration(focus: 40))
