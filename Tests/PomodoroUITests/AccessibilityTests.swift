@@ -432,6 +432,25 @@ final class AccessibilityTests: XCTestCase {
         assertShows(try ScreenReader.read("presets", form), ["Presets", "15/3", "25/5", "50/10"])
     }
 
+    func testFocusByTaskIsCopiedAsText() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date))
+        var copied: [String] = []
+        let view = TaskFocusDetails(data: tracker.data, now: date) { copied.append($0) }.frame(width: 268)
+        let pressed = read("focus copied en", view, in: english, after: [.press("Copy as text")])
+        XCTAssertEqual(copied, ["Sat, May 9, 2026: 1 session, 25 min\n- Write report: 1 session, 25 min"])
+        assertReads(pressed, ["Copied"])
+        XCTAssertFalse(pressed.contains { $0.contains("Copy as text") })
+        assertReads(read("focus copy ko", view, in: try korean()), ["글로 복사하기"])
+        let empty = read("focus copy empty", TaskFocusDetails(data: TrackerData(), now: date), in: english)
+        XCTAssertFalse(empty.contains { $0.contains("Copy as text") })
+
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        Clipboard.copy(copied[0], to: pasteboard)
+        XCTAssertEqual(pasteboard.string(forType: .string), copied[0])
+    }
+
     private func settings(_ configuration: TimerConfiguration) -> SettingsView {
         SettingsView(
             controller: TimerController(configuration: configuration),
