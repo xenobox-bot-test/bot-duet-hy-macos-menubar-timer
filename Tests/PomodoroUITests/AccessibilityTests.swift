@@ -253,6 +253,18 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Call bank")
     }
 
+    func testTasksDoneTodayAreShownUnderToday() throws {
+        for title in ["Write report", "Read book", "Call bank"] { tracker.addTask(titled: title) }
+        tracker.toggleDone(tracker.data.tasks[0].id, at: date - 48 * 3600)
+        XCTAssertFalse(read("done today none", popover(), in: english).contains { $0.contains("done today") })
+        tracker.toggleDone(tracker.data.tasks[1].id, at: date)
+        assertReads(read("done today one", popover(), in: english), ["1 task done today"])
+        tracker.toggleDone(tracker.data.tasks[2].id, at: date)
+        assertReads(read("done today en", popover(), in: english), ["2 tasks done today"])
+        assertReads(read("done today ko", popover(), in: try korean()), ["오늘 작업 2개를 끝냈어요"])
+        assertShows(try ScreenReader.read("done today", popover()), ["2 tasks done today"])
+    }
+
     func testForecastIsReadUnderTheTasks() throws {
         let view = FocusForecastView(controller: controller, tracker: tracker)
             .environment(\.timeZone, TimeZone(identifier: "UTC")!)

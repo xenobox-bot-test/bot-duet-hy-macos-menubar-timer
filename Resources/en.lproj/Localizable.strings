@@ -33,6 +33,8 @@
 "Day" = "Day";
 "Minutes" = "Minutes";
 "Daily goal: %@" = "Daily goal: %@";
+"%lld task done today" = "%lld task done today";
+"%lld tasks done today" = "%lld tasks done today";
 "Focused %lld days in a row" = "Focused %lld days in a row";
 "Goal reached %lld days in a row" = "Goal reached %lld days in a row";
 "off" = "off";

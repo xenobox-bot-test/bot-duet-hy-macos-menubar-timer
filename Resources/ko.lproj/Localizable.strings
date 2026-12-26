@@ -33,6 +33,8 @@
 "Day" = "날짜";
 "Minutes" = "분";
 "Daily goal: %@" = "하루 목표: %@";
+"%lld task done today" = "오늘 작업 %lld개를 끝냈어요";
+"%lld tasks done today" = "오늘 작업 %lld개를 끝냈어요";
 "Focused %lld days in a row" = "%lld일 연속 집중";
 "Goal reached %lld days in a row" = "%lld일 연속 목표 달성";
 "off" = "꺼짐";

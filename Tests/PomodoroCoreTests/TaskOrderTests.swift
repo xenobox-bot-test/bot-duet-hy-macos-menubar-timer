@@ -88,6 +88,23 @@ final class TaskOrderTests: XCTestCase {
         XCTAssertNil(tracker.activeTask)
     }
 
+    func testTasksDoneAreCountedOnTheDayTheyWereFinished() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+        let midnight = Date(timeIntervalSince1970: 1_798_124_400)
+        tracker.toggleDone(ids[0], at: midnight - 1)
+        tracker.toggleDone(ids[1], at: midnight)
+        tracker.toggleDone(ids[2], at: midnight + 60)
+        XCTAssertEqual(tracker.tasksDone(on: midnight + 3600, calendar: calendar), 2)
+        XCTAssertEqual(tracker.tasksDone(on: midnight - 3600, calendar: calendar), 1)
+        XCTAssertEqual(Tracker(store: store).data, tracker.data)
+        tracker.toggleDone(ids[2], at: midnight + 120)
+        XCTAssertNil(tracker.data.tasks[2].doneAt)
+        XCTAssertEqual(tracker.tasksDone(on: midnight + 3600, calendar: calendar), 1)
+        tracker.removeDoneTasks()
+        XCTAssertEqual(tracker.tasksDone(on: midnight + 3600, calendar: calendar), 0)
+    }
+
     func testDoneTasksMoveAmongThemselves() {
         tracker.toggleDone(ids[0])
         tracker.toggleDone(ids[2])

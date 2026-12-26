@@ -105,9 +105,14 @@ public final class Tracker {
         controller.startFocus()
     }
 
-    public func toggleDone(_ id: UUID) {
+    public func tasksDone(on day: Date, calendar: Calendar = .autoupdatingCurrent) -> Int {
+        doneTasks.filter { task in task.doneAt.map { calendar.isDate($0, inSameDayAs: day) } ?? false }.count
+    }
+
+    public func toggleDone(_ id: UUID, at now: Date = Date()) {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
         data.tasks[index].isDone.toggle()
+        data.tasks[index].doneAt = data.tasks[index].isDone ? now : nil
         if data.tasks[index].isDone, data.activeTaskID == id { data.activeTaskID = openTask(after: index)?.id }
         save()
     }
