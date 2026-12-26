@@ -7,11 +7,13 @@ struct TaskListView: View {
     let controller: TimerController?
     @State private var newTitle = ""
     @State private var showsDone: Bool
+    @State private var query: String
 
-    init(tracker: Tracker, controller: TimerController? = nil, showsDone: Bool = false) {
+    init(tracker: Tracker, controller: TimerController? = nil, showsDone: Bool = false, query: String = "") {
         self.tracker = tracker
         self.controller = controller
         _showsDone = State(initialValue: showsDone)
+        _query = State(initialValue: query)
     }
 
     var body: some View {
@@ -23,6 +25,52 @@ struct TaskListView: View {
                 }
                 .onChange(of: newTitle) { _, text in addPastedLines(text) }
             TaskChangeNotice(tracker: tracker)
+            if tracker.data.tasks.count >= TaskSearch.smallestList || !query.isEmpty { searchField }
+            if TaskSearch.words(in: query).isEmpty {
+                allTasks
+            } else {
+                foundTasks
+            }
+        }
+        .background {
+            Group {
+                moveButton(strings("Move up"), by: -1, key: .upArrow)
+                moveButton(strings("Move down"), by: 1, key: .downArrow)
+            }
+            .opacity(0)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var searchField: some View {
+        HStack {
+            TextField(strings("Find a task"), text: $query)
+                .textFieldStyle(.roundedBorder)
+                .onExitCommand { query = "" }
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help(strings("Show all tasks"))
+                .accessibilityLabel(strings("Show all tasks"))
+            }
+        }
+    }
+
+    @ViewBuilder private var foundTasks: some View {
+        let found = TaskSearch.tasks(tracker.openTasks + tracker.doneTasks, matching: query)
+        if found.isEmpty {
+            Text(strings("No matching tasks"))
+                .foregroundStyle(.secondary)
+        } else {
+            rows(found)
+        }
+    }
+
+    private var allTasks: some View {
+        Group {
             rows(tracker.openTasks)
             if !tracker.doneTasks.isEmpty {
                 DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
@@ -37,14 +85,6 @@ struct TaskListView: View {
                     .padding(.top, 6)
                 }
             }
-        }
-        .background {
-            Group {
-                moveButton(strings("Move up"), by: -1, key: .upArrow)
-                moveButton(strings("Move down"), by: 1, key: .downArrow)
-            }
-            .opacity(0)
-            .accessibilityHidden(true)
         }
     }
 

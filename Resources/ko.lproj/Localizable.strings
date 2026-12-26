@@ -14,6 +14,9 @@
 "Shorten by %lld minutes" = "%lld분 줄이기";
 "Extend by %lld minutes" = "%lld분 늘리기";
 "Add a task" = "작업 추가";
+"Find a task" = "작업 찾기";
+"Show all tasks" = "모든 작업 보기";
+"No matching tasks" = "찾는 작업이 없어요";
 "Task name" = "작업 이름";
 "Today" = "오늘";
 "%lld session, %@" = "집중 %lld회, %@";

@@ -747,6 +747,26 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("done opened ko", opened, in: try korean()), ["완료한 작업 1개", "Write report 완료 표시 해제"])
     }
 
+    func testALongListIsSearchedByName() throws {
+        for number in 1...8 { tracker.addTask(titled: "Task \(number)") }
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        XCTAssertFalse(read("find short list", list, in: english).contains { $0.contains("Find a task") })
+        let report = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        tracker.toggleDone(report.id)
+        XCTAssertTrue(try ScreenReader.read("find long list", list).contains("Find a task"))
+        let found = TaskListView(tracker: tracker, query: "REPORT wri")
+            .frame(width: 268, height: 400, alignment: .top)
+        let lines = read("find found en", found, in: english)
+        assertReads(lines, ["Mark Write report as not done", "Show all tasks"])
+        XCTAssertFalse(lines.contains { $0.contains("Task 1") || $0.contains("Completed tasks") })
+        assertReads(read("find found ko", found, in: try korean()), ["모든 작업 보기"])
+        let cleared = read("find cleared", found, in: english, after: [.press("Show all tasks")])
+        assertReads(cleared, ["Mark Task 1 as done", "Completed tasks: 1"])
+        let missing = TaskListView(tracker: tracker, query: "Budget").frame(width: 268)
+        assertReads(read("find missing en", missing, in: english), ["No matching tasks"])
+        assertReads(read("find missing ko", missing, in: try korean()), ["찾는 작업이 없어요"])
+    }
+
     func testTasksMoveWithVoiceOverActions() throws {
         for title in ["First", "Second", "Third"] { tracker.addTask(titled: title) }
         let list = TaskListView(tracker: tracker).frame(width: 268)
