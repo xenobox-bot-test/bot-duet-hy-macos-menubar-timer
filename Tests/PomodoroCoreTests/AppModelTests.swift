@@ -104,6 +104,22 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(relaunched.tracker.data.sessions.map(\.taskID), [task.id])
     }
 
+    func testNextFocusAfterFinishingATaskIsForTheNextOne() throws {
+        let model = launch()
+        let report = try XCTUnwrap(model.tracker.addTask(titled: "Write report"))
+        let book = try XCTUnwrap(model.tracker.addTask(titled: "Read book"))
+        model.controller.toggle()
+        date += 1400
+        model.tracker.toggleDone(report.id)
+        XCTAssertEqual(model.tracker.activeTask?.id, book.id)
+        date += 100
+        model.tick()
+        model.tracker.startFocus(on: book.id, with: model.controller)
+        date += 1500
+        model.tick()
+        XCTAssertEqual(model.tracker.data.sessions.map(\.taskID), [report.id, book.id])
+    }
+
     func testFocusStartedAfterFinishingATaskIsNotCreditedToIt() throws {
         let model = launch()
         let task = try XCTUnwrap(model.tracker.addTask(titled: "Write report"))

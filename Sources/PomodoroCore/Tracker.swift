@@ -108,8 +108,12 @@ public final class Tracker {
     public func toggleDone(_ id: UUID) {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
         data.tasks[index].isDone.toggle()
-        if data.tasks[index].isDone, data.activeTaskID == id { data.activeTaskID = nil }
+        if data.tasks[index].isDone, data.activeTaskID == id { data.activeTaskID = openTask(after: index)?.id }
         save()
+    }
+
+    private func openTask(after index: Int) -> TaskItem? {
+        data.tasks[index...].first { !$0.isDone } ?? openTasks.first
     }
 
     public func canMoveTask(_ id: UUID, by offset: Int) -> Bool {
