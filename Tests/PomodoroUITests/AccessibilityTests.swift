@@ -533,6 +533,32 @@ final class AccessibilityTests: XCTestCase {
         assertReads(AccessibilityReader.read("week ko", korean), ["이전 7일", "다음 7일", "최근 7일", "집중 0회, 0분"])
     }
 
+    func testTwelveWeeksShowTheDaysWithFocusAndOpenThem() throws {
+        let sessions = [100, 30, 0].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date - Double($0) * 24 * 3600)
+        }
+        var opened: [Date] = []
+        let view = DailyStatisticsView(sessions: sessions, goal: goal, now: date) { opened.append($0) }
+            .frame(width: 268)
+        let weeks = read("12 weeks en", view, in: english, after: [.press("Show 12 weeks")])
+        assertReads(weeks, [
+            "Last 12 weeks, 2 sessions, 50 min", "Thursday, Apr 9, 1 session, 25 min",
+            "Saturday, May 9, 1 session, 25 min", "Show 7 days"
+        ])
+        XCTAssertFalse(weeks.contains { $0.contains("0 sessions") || $0.contains("Jan 29") || $0.contains("Last 7 days") })
+        _ = read("12 weeks pressed", view, in: english, after: [.press("Show 12 weeks"), .press("Thursday, Apr 9")])
+        XCTAssertEqual(opened, [Calendar.autoupdatingCurrent.startOfDay(for: date - 30 * 24 * 3600)])
+        let back = read("7 days again", view, in: english, after: [.press("Show 12 weeks"), .press("Show 7 days")])
+        assertReads(back, ["Last 7 days, 1 session, 25 min", "Show 12 weeks"])
+        assertReads(read("12 weeks ko", FocusCalendarView(sessions: sessions, now: date).frame(width: 268), in: try korean()), [
+            "최근 12주, 집중 2회, 50분", "4월 9일 목요일, 집중 1회, 25분"
+        ])
+        assertShows(
+            try ScreenReader.read("12 weeks", FocusCalendarView(sessions: sessions, now: date).frame(width: 268)),
+            ["Last 12 weeks", "2 sessions, 50 min"]
+        )
+    }
+
     func testChartSaysHowTheWeekDiffersFromTheOneBefore() throws {
         func chart(minutes: Double) -> some View {
             WeekChart(sessions: [

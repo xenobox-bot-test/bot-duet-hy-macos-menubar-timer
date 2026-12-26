@@ -103,6 +103,9 @@
 "1 minute of focus left" = "집중 시간이 1분 남았어요";
 "Time to wrap up: %@" = "마무리할 시간이에요: %@";
 "Time to wrap up." = "이제 마무리할 시간이에요.";
+"Last 12 weeks" = "최근 12주";
+"Show 12 weeks" = "12주 보기";
+"Show 7 days" = "7일 보기";
 "Previous 7 days" = "이전 7일";
 "Next 7 days" = "다음 7일";
 "Back up" = "백업하기";
