@@ -216,6 +216,28 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(started.contains { $0.contains("Start focus on Read book") })
     }
 
+    func testNewTaskIsAddedAndStartedAtOnce() throws {
+        controller.onPhaseStart = { [tracker] in if $0 == .focus { tracker.beginFocus() } }
+        tracker.addTask(titled: "Write report")
+        let label = "Add this task and start focus"
+        let blank = TaskListView(tracker: tracker, controller: controller, newTitle: "  ").frame(width: 268)
+        XCTAssertFalse(read("add blank", blank, in: english).contains { $0.contains(label) })
+        let typed = TaskListView(tracker: tracker, controller: controller, newTitle: " Read book ")
+            .frame(width: 268, height: 300, alignment: .top)
+        assertReads(read("add ko", typed, in: try korean()), ["작업을 더하고 바로 집중 시작"])
+        XCTAssertEqual(tracker.data.tasks.count, 1)
+        let added = read("add pressed", typed, in: english, after: [.press(label)])
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report", "Read book"])
+        XCTAssertEqual(tracker.activeTask?.title, "Read book")
+        XCTAssertEqual(tracker.data.focusTaskID, tracker.data.tasks[1].id)
+        XCTAssertTrue(controller.timer.isRunning)
+        assertReads(added, ["Mark Read book as done"])
+        XCTAssertFalse(added.contains { $0.contains(label) })
+        let call = TaskListView(tracker: tracker, controller: controller, newTitle: "Call bank").frame(width: 268)
+        XCTAssertTrue(AccessibilityReader.press(36, 13, .command, in: call))
+        XCTAssertEqual(tracker.activeTask?.title, "Call bank")
+    }
+
     func testForecastIsReadUnderTheTasks() throws {
         let view = FocusForecastView(controller: controller, tracker: tracker)
             .environment(\.timeZone, TimeZone(identifier: "UTC")!)

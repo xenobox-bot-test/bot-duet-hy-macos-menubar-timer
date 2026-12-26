@@ -5,25 +5,37 @@ struct TaskListView: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
     let controller: TimerController?
-    @State private var newTitle = ""
+    @State private var newTitle: String
     @State private var showsDone: Bool
     @State private var query: String
 
-    init(tracker: Tracker, controller: TimerController? = nil, showsDone: Bool = false, query: String = "") {
+    init(tracker: Tracker, controller: TimerController? = nil, showsDone: Bool = false, query: String = "", newTitle: String = "") {
         self.tracker = tracker
         self.controller = controller
         _showsDone = State(initialValue: showsDone)
         _query = State(initialValue: query)
+        _newTitle = State(initialValue: newTitle)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField(strings("Add a task"), text: $newTitle)
-                .textFieldStyle(.roundedBorder)
-                .onSubmit {
-                    if tracker.addTask(titled: newTitle) != nil { newTitle = "" }
+            HStack {
+                TextField(strings("Add a task"), text: $newTitle)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { addTask() }
+                    .onChange(of: newTitle) { _, text in addPastedLines(text) }
+                if let controller, newTitle.contains(where: { !$0.isWhitespace }) {
+                    Button {
+                        if let task = addTask() { tracker.startFocus(on: task.id, with: controller) }
+                    } label: {
+                        Image(systemName: "play.fill")
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .help(strings("Add this task and start focus (⌘Return)"))
+                    .accessibilityLabel(strings("Add this task and start focus"))
                 }
-                .onChange(of: newTitle) { _, text in addPastedLines(text) }
+            }
             TaskChangeNotice(tracker: tracker)
             if isLong || !query.isEmpty { searchField }
             if TaskSearch.words(in: query).isEmpty {
@@ -90,6 +102,13 @@ struct TaskListView: View {
                 }
             }
         }
+    }
+
+    @discardableResult
+    private func addTask() -> TaskItem? {
+        let task = tracker.addTask(titled: newTitle)
+        if task != nil { newTitle = "" }
+        return task
     }
 
     private func addPastedLines(_ text: String) {
