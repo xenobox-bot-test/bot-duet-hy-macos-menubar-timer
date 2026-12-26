@@ -55,6 +55,7 @@
 "Focused for %lld min" = "%lld분 집중했어요";
 "Add to log" = "기록에 넣기";
 "No sessions yet" = "아직 기록이 없어요";
+"Deleted %@" = "%@ 작업을 지웠어요";
 "Session deleted" = "세션을 지웠어요";
 "Undo" = "되돌리기";
 "Deleted task" = "지운 작업";

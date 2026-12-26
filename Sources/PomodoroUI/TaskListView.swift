@@ -19,6 +19,9 @@ struct TaskListView: View {
                 .onSubmit {
                     if tracker.addTask(titled: newTitle) != nil { newTitle = "" }
                 }
+            if let removed = tracker.removedTask {
+                RemovedTaskNotice(title: removed.task.title, tracker: tracker)
+            }
             rows(tracker.openTasks)
             if !tracker.doneTasks.isEmpty {
                 DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
@@ -53,6 +56,31 @@ struct TaskListView: View {
             if let id = tracker.data.activeTaskID { tracker.moveTask(id, by: offset) }
         }
         .keyboardShortcut(key, modifiers: [.command, .option])
+    }
+}
+
+struct RemovedTaskNotice: View {
+    @Environment(\.strings) private var strings
+    let title: String
+    let tracker: Tracker
+
+    var body: some View {
+        HStack {
+            Text(strings("Deleted \(title)"))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(strings("Undo"), action: tracker.restoreRemovedTask)
+                .buttonStyle(.link)
+            Button(action: tracker.forgetRemovedTask) {
+                Image(systemName: "xmark")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help(strings("Dismiss"))
+            .accessibilityLabel(strings("Dismiss"))
+        }
     }
 }
 

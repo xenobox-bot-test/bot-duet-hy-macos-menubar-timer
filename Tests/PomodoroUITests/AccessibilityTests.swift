@@ -201,6 +201,27 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testDeletedTaskCanBeBroughtBackOrDismissedInTheList() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.addTask(titled: "Read book")
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+
+        let deleted = read("task deleted", list, in: english, after: [.press("Delete Write report")])
+        assertReads(deleted, ["Deleted Write report", "Undo", "Dismiss", "Edit Read book"])
+        XCTAssertFalse(deleted.contains { $0.contains("Edit Write report") })
+        assertReads(read("task deleted ko", list, in: try korean()), ["Write report 작업을 지웠어요", "되돌리기"])
+
+        let undone = read("task undone", list, in: english, after: [.press("Undo")])
+        assertReads(undone, ["Edit Write report", "Edit Read book"])
+        XCTAssertFalse(undone.contains { $0.contains("Undo") })
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report", "Read book"])
+
+        let dismissed = read("task dismissed", list, in: english, after: [.press("Delete Read book"), .press("Dismiss")])
+        assertReads(dismissed, ["Edit Write report"])
+        XCTAssertFalse(dismissed.contains { $0.contains("Undo") })
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
+    }
+
     func testSessionRowsAreReadAsOneItemWithTheirOwnDeleteButton() throws {
         tracker.addTask(titled: "Write report")
         controller.onCompletion = tracker.record

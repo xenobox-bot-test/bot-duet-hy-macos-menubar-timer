@@ -55,6 +55,7 @@
 "Focused for %lld min" = "Focused for %lld min";
 "Add to log" = "Add to log";
 "No sessions yet" = "No sessions yet";
+"Deleted %@" = "Deleted %@";
 "Session deleted" = "Session deleted";
 "Undo" = "Undo";
 "Deleted task" = "Deleted task";
