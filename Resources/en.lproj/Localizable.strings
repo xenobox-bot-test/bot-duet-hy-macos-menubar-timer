@@ -7,7 +7,6 @@
 "Start" = "Start";
 "Pause" = "Pause";
 "Skip" = "Skip";
-"Control-Option-Command-P works from any app" = "Control-Option-Command-P works from any app";
 "%lld of %lld focus sessions done" = "%lld of %lld focus sessions done";
 "Ends at %@" = "Ends at %@";
 "-%lld min" = "-%lld min";
@@ -93,6 +92,8 @@
 "Icon, time left, and task" = "Icon, time left, and task";
 "Play a sound with alerts" = "Play a sound with alerts";
 "Alert 1 minute before focus ends" = "Alert 1 minute before focus ends";
+"Start and pause with ⌃⌥⌘P" = "Start and pause with ⌃⌥⌘P";
+"Works from any app" = "Works from any app";
 "1 minute of focus left" = "1 minute of focus left";
 "Time to wrap up: %@" = "Time to wrap up: %@";
 "Time to wrap up." = "Time to wrap up.";

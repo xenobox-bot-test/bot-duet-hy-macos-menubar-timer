@@ -43,7 +43,8 @@ public final class BackupManager {
                 dailyGoal: goal.target,
                 menuBarContent: preferences.menuBarContent,
                 playsAlertSound: preferences.playsAlertSound,
-                warnsBeforeEnd: preferences.warnsBeforeEnd
+                warnsBeforeEnd: preferences.warnsBeforeEnd,
+                usesGlobalShortcut: preferences.usesGlobalShortcut
             )
         )
     }
@@ -81,6 +82,7 @@ public final class BackupManager {
         preferences.setMenuBarContent(backup.settings.menuBarContent)
         preferences.setPlaysAlertSound(backup.settings.playsAlertSound)
         if let warns = backup.settings.warnsBeforeEnd { preferences.setWarnsBeforeEnd(warns) }
+        if let uses = backup.settings.usesGlobalShortcut { preferences.setUsesGlobalShortcut(uses) }
         return previous
     }
 

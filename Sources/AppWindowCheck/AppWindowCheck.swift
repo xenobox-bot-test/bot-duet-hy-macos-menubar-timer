@@ -31,10 +31,11 @@ struct AppWindowCheck {
         switch arguments.first {
         case "open-settings": try check.openFromPopover()
         case "close-settings": try check.closeAndReopen()
+        case "shortcut": try check.useShortcut()
         case "chart": try check.openDayFromChart()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|chart|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|files <folder>")
         }
     }
 
@@ -54,6 +55,47 @@ struct AppWindowCheck {
         press(43, [.maskCommand])
         try expectSettingsWindow("after Command-comma")
         try closeWithTheKeyboard()
+    }
+
+    private func useShortcut() throws {
+        try bringFinderForward()
+        let paused = menuBarText
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        try require("running timer") { menuBarText != paused ? true : nil }
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        pause(0.5)
+        try expect("shortcut from \(frontApp)", isStill)
+
+        try setShortcut(isOn: false)
+        try bringFinderForward()
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        try expect("shortcut that is turned off", isStill)
+        try setShortcut(isOn: true)
+    }
+
+    private var menuBarText: [String] { menuBarItem.map(names) ?? [] }
+
+    private var isStill: Bool {
+        let before = menuBarText
+        pause(2)
+        return !before.isEmpty && menuBarText == before
+    }
+
+    private func setShortcut(isOn: Bool) throws {
+        try openPopover()
+        press(43, [.maskCommand])
+        try expectSettingsWindow("before the shortcut setting")
+        let box = try require("shortcut setting") {
+            find(in: root) { role($0) == kAXCheckBoxRole && names($0).contains("Start and pause with ⌃⌥⌘P") }
+        }
+        try click(box)
+        try require("changed setting") { attribute(kAXValueAttribute, of: box) == (isOn ? 1 : 0) ? true : nil }
+        try closeWithTheKeyboard()
+    }
+
+    private func bringFinderForward() throws {
+        NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.finder" }?.activate()
+        try require("Finder in front") { frontApp == "Finder" ? true : nil }
     }
 
     private func openDayFromChart() throws {
@@ -314,7 +356,14 @@ struct AppWindowCheck {
     }
 
     private func press(_ key: CGKeyCode, _ modifiers: [CGEventFlags]) {
-        let codes: [CGKeyCode] = modifiers.map { $0 == .maskCommand ? 55 : 56 }
+        let codes = modifiers.map { modifier -> CGKeyCode in
+            switch modifier {
+            case .maskCommand: return 55
+            case .maskShift: return 56
+            case .maskAlternate: return 58
+            default: return 59
+            }
+        }
         let all = CGEventFlags(modifiers)
         var steps: [(CGKeyCode, Bool, CGEventFlags)] = codes.indices.map { (codes[$0], true, CGEventFlags(modifiers.prefix($0 + 1))) }
         steps += [(key, true, all), (key, false, all)]

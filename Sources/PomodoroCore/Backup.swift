@@ -24,19 +24,22 @@ public struct Backup: Codable, Equatable, Sendable {
         public let menuBarContent: MenuBarContent
         public let playsAlertSound: Bool
         public let warnsBeforeEnd: Bool?
+        public let usesGlobalShortcut: Bool?
 
         public init(
             timer: TimerConfiguration,
             dailyGoal: Int,
             menuBarContent: MenuBarContent,
             playsAlertSound: Bool,
-            warnsBeforeEnd: Bool? = nil
+            warnsBeforeEnd: Bool? = nil,
+            usesGlobalShortcut: Bool? = nil
         ) {
             self.timer = timer
             self.dailyGoal = dailyGoal
             self.menuBarContent = menuBarContent
             self.playsAlertSound = playsAlertSound
             self.warnsBeforeEnd = warnsBeforeEnd
+            self.usesGlobalShortcut = usesGlobalShortcut
         }
     }
 

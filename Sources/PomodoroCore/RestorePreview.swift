@@ -7,6 +7,7 @@ public struct RestorePreview: Equatable, Sendable {
         case menuBar
         case alertSound
         case warningBeforeEnd
+        case globalShortcut
 
         func name(in strings: Strings) -> String {
             switch self {
@@ -15,6 +16,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .menuBar: return strings("Menu bar")
             case .alertSound: return strings("Play a sound with alerts")
             case .warningBeforeEnd: return strings("Alert 1 minute before focus ends")
+            case .globalShortcut: return strings("Start and pause with ⌃⌥⌘P")
             }
         }
     }
@@ -52,7 +54,8 @@ public struct RestorePreview: Equatable, Sendable {
             before.dailyGoal == after.dailyGoal ? nil : .dailyGoal,
             before.menuBarContent == after.menuBarContent ? nil : .menuBar,
             before.playsAlertSound == after.playsAlertSound ? nil : .alertSound,
-            before.warnsBeforeEnd == after.warnsBeforeEnd ?? before.warnsBeforeEnd ? nil : .warningBeforeEnd
+            before.warnsBeforeEnd == after.warnsBeforeEnd ?? before.warnsBeforeEnd ? nil : .warningBeforeEnd,
+            before.usesGlobalShortcut == after.usesGlobalShortcut ?? before.usesGlobalShortcut ? nil : .globalShortcut
         ].compactMap { $0 }
         isUnchanged = changedSettings.isEmpty
             && old.tasks == new.tasks

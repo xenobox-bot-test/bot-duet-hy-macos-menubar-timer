@@ -146,7 +146,6 @@ struct TimerControls: View {
             )
             .buttonStyle(.borderedProminent)
             .keyboardShortcut("p")
-            .help(strings("Control-Option-Command-P works from any app"))
             Button(strings("Skip"), systemImage: "forward.end", action: controller.skip)
                 .keyboardShortcut("k")
         }

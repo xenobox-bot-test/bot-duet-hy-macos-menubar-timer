@@ -16,6 +16,11 @@ struct PreferencesView: View {
                 get: { preferences.warnsBeforeEnd },
                 set: { preferences.setWarnsBeforeEnd($0) }
             ))
+            Toggle(strings("Start and pause with ⌃⌥⌘P"), isOn: Binding(
+                get: { preferences.usesGlobalShortcut },
+                set: { preferences.setUsesGlobalShortcut($0) }
+            ))
+            .help(strings("Works from any app"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
