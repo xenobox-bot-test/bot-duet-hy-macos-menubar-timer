@@ -95,6 +95,7 @@
 "Move down" = "Move down";
 "Start break" = "Start break";
 "Start focus" = "Start focus";
+"Start focus on %@" = "Start focus on %@";
 "Completed tasks: %lld" = "Completed tasks: %lld";
 "Menu bar" = "Menu bar";
 "Icon only" = "Icon only";

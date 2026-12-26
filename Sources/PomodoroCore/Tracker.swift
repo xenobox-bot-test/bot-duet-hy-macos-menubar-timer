@@ -77,6 +77,16 @@ public final class Tracker {
         save()
     }
 
+    public func startFocus(on id: UUID, with controller: TimerController) {
+        guard let task = data.tasks.first(where: { $0.id == id }), !task.isDone else { return }
+        controller.refresh()
+        if data.activeTaskID != id {
+            setActiveTask(id)
+            save()
+        }
+        controller.startFocus()
+    }
+
     public func toggleDone(_ id: UUID) {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
         data.tasks[index].isDone.toggle()

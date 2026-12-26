@@ -77,6 +77,12 @@ public final class TimerController {
         }
     }
 
+    public func startFocus() {
+        refresh()
+        if timer.phase.isBreak { skip() }
+        if !timer.isRunning { toggle() }
+    }
+
     public func skip() {
         synchronize()
         let unfinished = unfinishedFocus
