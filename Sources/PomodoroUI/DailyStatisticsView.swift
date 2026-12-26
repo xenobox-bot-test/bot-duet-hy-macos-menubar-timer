@@ -7,6 +7,7 @@ struct DailyStatisticsView: View {
     let goal: DailyGoal
     let now: Date
     var skipsWeekends = false
+    var tasksDone = 0
     var onOpen: (Date) -> Void = { _ in }
     @State private var showsWeeks = false
 
@@ -49,6 +50,15 @@ struct DailyStatisticsView: View {
                     Text(streak).foregroundStyle(.secondary)
                 } icon: {
                     Image(systemName: "flame.fill").foregroundStyle(.orange)
+                }
+                .font(.subheadline)
+            }
+            if tasksDone > 0 {
+                Label {
+                    Text(tasksDone == 1 ? strings("\(tasksDone) task done today") : strings("\(tasksDone) tasks done today"))
+                        .foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                 }
                 .font(.subheadline)
             }
