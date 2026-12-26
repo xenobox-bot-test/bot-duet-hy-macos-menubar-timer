@@ -22,9 +22,7 @@ struct AppWindowCheck {
     }
 
     private static func run() throws {
-        guard
-            let app = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == "PomodoroBar" })
-        else { throw CheckFailure(description: "PomodoroBar is not running") }
+        guard let app = runningApp() else { throw CheckFailure(description: "PomodoroBar is not running") }
         report("accessibility allowed: \(AXIsProcessTrusted()), events allowed: \(CGPreflightPostEventAccess())")
         let check = AppWindowCheck(app: app)
         let arguments = CommandLine.arguments.dropFirst()
@@ -40,6 +38,16 @@ struct AppWindowCheck {
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
         default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|files <folder>")
         }
+    }
+
+    private static func runningApp() -> NSRunningApplication? {
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while Date() < deadline {
+            let app = NSWorkspace.shared.runningApplications.first { $0.localizedName == "PomodoroBar" }
+            if let app { return app }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return nil
     }
 
     private func openFromPopover() throws {
@@ -80,7 +88,7 @@ struct AppWindowCheck {
 
     private var isStill: Bool {
         let before = menuBarText
-        pause(2)
+        pause(1.5)
         return !before.isEmpty && menuBarText == before
     }
 

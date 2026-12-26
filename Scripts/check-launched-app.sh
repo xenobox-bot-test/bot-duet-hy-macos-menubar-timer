@@ -39,16 +39,36 @@ capture() {
         system_profiler SPDisplaysDataType
         exit 1
     fi
+    "$read_text" "build/$1.png" > "build/$1.txt"
+}
+
+show() {
     echo "--- $1"
-    "$read_text" "build/$1.png" | tee "build/$1.txt"
+    cat "build/$1.txt"
+}
+
+has_in_menu_bar() {
+    local name="$1" text
+    shift
+    for text in "$@"; do
+        grep -q "y[0-3]% .*$text" "build/$name.txt" || return 1
+    done
 }
 
 launch_and_expect() {
+    local name="$1" deadline=$((SECONDS + 10))
+    shift
     open build/PomodoroBar.app
-    sleep 3
+    until capture "$name" && has_in_menu_bar "$name" "$@"; do
+        if [ "$SECONDS" -ge "$deadline" ]; then
+            show "$name"
+            echo "not in the menu bar: $*"
+            exit 1
+        fi
+        sleep 0.2
+    done
+    show "$name"
     pgrep -x PomodoroBar
-    capture "$1"
-    grep -q "y[0-3]% .*$2" "build/$1.txt"
     quit
 }
 
@@ -61,16 +81,15 @@ mkdir -p "$(dirname "$records")"
 recent=$(($(date +%s) - 978307200 - 3600))
 task=8B1C2E0A-5D0F-4C3E-9C55-0D2A7F1B6E11
 printf '{"tasks":[{"id":"%s","title":"Write report","isDone":false,"completedFocuses":1}],"activeTaskID":"%s","sessions":[{"phase":"focus","duration":1500,"endedAt":810000000,"taskID":"%s","timeZoneIdentifier":"Asia/Seoul"},{"phase":"focus","duration":1500,"endedAt":%s,"taskID":"%s"}]}' "$task" "$task" "$task" "$recent" "$task" > "$records"
-launch_and_expect relaunch-with-paused-session 12:34
-grep -q "y[0-3]% .*Write report" build/relaunch-with-paused-session.txt
+launch_and_expect relaunch-with-paused-session 12:34 "Write report"
 
 open build/PomodoroBar.app
-sleep 3
 check_windows() {
-    "$window_check" "$@" || { capture window-check-failed; exit 1; }
+    "$window_check" "$@" || { capture window-check-failed; show window-check-failed; exit 1; }
 }
 check_windows open-settings
 capture settings-window
+show settings-window
 check_windows close-settings
 check_windows shortcut
 check_windows chart
