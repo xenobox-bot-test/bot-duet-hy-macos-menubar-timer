@@ -64,7 +64,7 @@ public struct TimerPopover: View {
 
     private var content: some View {
         VStack(spacing: 16) {
-            PhaseHeader(timer: controller.timer)
+            PhaseHeader(timer: controller.timer, minutesWaiting: controller.minutesWaiting)
 
             Text(controller.remainingText)
                 .font(.system(size: 48, weight: .semibold, design: .rounded))
@@ -121,18 +121,28 @@ struct PhaseHeader: View {
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
     let timer: PomodoroTimer
+    var minutesWaiting: Int?
 
     var body: some View {
         HStack {
             Label(timer.phase.title(in: strings), systemImage: timer.phase.symbolName)
                 .font(.headline)
                 .foregroundStyle(timer.phase.tint)
-            if let end = timer.endsAt.map(text) {
-                Text(strings("Ends at \(end)"))
+            if let note {
+                Text(note)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
+        }
+    }
+
+    private var note: String? {
+        if let end = timer.endsAt.map(text) { return strings("Ends at \(end)") }
+        return minutesWaiting.map { minutes in
+            timer.phase.isBreak
+                ? strings("Focus ended \(minutes) min ago")
+                : strings("Break ended \(minutes) min ago")
         }
     }
 
