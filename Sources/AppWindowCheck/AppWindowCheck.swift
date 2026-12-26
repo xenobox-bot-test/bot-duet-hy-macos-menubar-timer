@@ -34,10 +34,11 @@ struct AppWindowCheck {
         case "shortcut": try check.useShortcut()
         case "chart": try check.openDayFromChart()
         case "small-timer": try check.useSmallTimer()
+        case "lock": try check.lockTheScreen()
         case "paste": try check.pasteTasks()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|paste|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|files <folder>")
         }
     }
 
@@ -105,6 +106,25 @@ struct AppWindowCheck {
         try click(try button("Hide the small timer"))
         try require("hidden small timer") { smallTimerFrame == nil ? true : nil }
         Self.report("small timer is hidden again")
+    }
+
+    private func lockTheScreen() throws {
+        try bringFinderForward()
+        let paused = menuBarText
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        try require("running timer") { menuBarText != paused ? true : nil }
+        tellAppsTheScreenIsLocked()
+        try expect("timer that runs on while the setting is off", !isStill)
+        try set("Pause focus when the screen locks", isOn: true)
+        tellAppsTheScreenIsLocked()
+        pause(0.5)
+        try expect("focus paused by the lock", isStill)
+    }
+
+    private func tellAppsTheScreenIsLocked() {
+        DistributedNotificationCenter.default().postNotificationName(
+            Notification.Name("com.apple.screenIsLocked"), object: nil, userInfo: nil, deliverImmediately: true
+        )
     }
 
     private func pasteTasks() throws {

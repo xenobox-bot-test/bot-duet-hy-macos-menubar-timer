@@ -106,4 +106,30 @@ final class StartFocusTests: XCTestCase {
         XCTAssertEqual(model.controller.timer.status, .idle)
         XCTAssertNil(model.tracker.data.activeTaskID)
     }
+
+    func testPausingFocusLeavesBreaksAndStoppedTimersAlone() {
+        let model = launch()
+        model.controller.pauseFocus()
+        XCTAssertEqual(model.controller.timer.status, .idle)
+        model.controller.toggle()
+        date += 600
+        model.controller.pauseFocus()
+        XCTAssertEqual(model.controller.timer.status, .paused(remaining: 900))
+        model.controller.pauseFocus()
+        XCTAssertEqual(model.controller.timer.status, .paused(remaining: 900))
+        model.controller.skip()
+        model.controller.toggle()
+        model.controller.pauseFocus()
+        XCTAssertEqual(model.controller.timer.phase, .shortBreak)
+        XCTAssertTrue(model.controller.timer.isRunning)
+    }
+
+    func testPausingAfterTheFocusEndedRecordsItAsDone() {
+        let model = launch()
+        model.controller.toggle()
+        date += 1600
+        model.controller.pauseFocus()
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1500])
+        XCTAssertEqual(model.controller.timer.status, .idle)
+    }
 }

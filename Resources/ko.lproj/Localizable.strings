@@ -121,6 +121,8 @@
 "Hide the small timer" = "작은 타이머 숨기기";
 "Keep the streak over weekends" = "주말에 쉬어도 연속 기록 이어 가기";
 "Weekend days with focus still count" = "주말에 집중한 날은 그대로 세요";
+"Pause focus when the screen locks" = "화면이 잠기면 집중 멈추기";
+"Breaks keep running" = "휴식은 멈추지 않아요";
 "Works from any app" = "어느 앱에서나 돼요";
 "1 minute of focus left" = "집중 시간이 1분 남았어요";
 "Time to wrap up: %@" = "마무리할 시간이에요: %@";

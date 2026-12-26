@@ -23,7 +23,7 @@ cleanup() {
     quit
     rm -rf "$files"
     rm -f "$records" "$(dirname "$records")"/before-restore-*.json
-    for key in menuBarContent showsFloatingTimer "NSWindow Frame FloatingTimer"; do
+    for key in menuBarContent showsFloatingTimer pausesWhenLocked "NSWindow Frame FloatingTimer"; do
         defaults delete "$bundle_id" "$key" 2>/dev/null || true
     done
 }
@@ -75,6 +75,7 @@ check_windows close-settings
 check_windows shortcut
 check_windows chart
 check_windows small-timer
+check_windows lock
 check_windows paste
 check_windows files "$files"
 quit

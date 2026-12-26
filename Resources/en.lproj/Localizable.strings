@@ -121,6 +121,8 @@
 "Hide the small timer" = "Hide the small timer";
 "Keep the streak over weekends" = "Keep the streak over weekends";
 "Weekend days with focus still count" = "Weekend days with focus still count";
+"Pause focus when the screen locks" = "Pause focus when the screen locks";
+"Breaks keep running" = "Breaks keep running";
 "Works from any app" = "Works from any app";
 "1 minute of focus left" = "1 minute of focus left";
 "Time to wrap up: %@" = "Time to wrap up: %@";

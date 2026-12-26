@@ -8,6 +8,7 @@ public struct RestorePreview: Equatable, Sendable {
         case alertSound
         case warningBeforeEnd
         case reminderAfterBreak
+        case pauseWhenLocked
         case streakOverWeekends
         case floatingTimer
         case globalShortcut
@@ -20,6 +21,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .alertSound: return strings("Play a sound with alerts")
             case .warningBeforeEnd: return strings("Alert 1 minute before focus ends")
             case .reminderAfterBreak: return strings("Remind me 5 minutes after a break")
+            case .pauseWhenLocked: return strings("Pause focus when the screen locks")
             case .streakOverWeekends: return strings("Keep the streak over weekends")
             case .floatingTimer: return strings("Keep a small timer on screen")
             case .globalShortcut: return strings("Start and pause with ⌃⌥⌘P")
@@ -62,6 +64,7 @@ public struct RestorePreview: Equatable, Sendable {
             before.playsAlertSound == after.playsAlertSound ? nil : .alertSound,
             before.warnsBeforeEnd == after.warnsBeforeEnd ?? before.warnsBeforeEnd ? nil : .warningBeforeEnd,
             before.remindsAfterBreak == after.remindsAfterBreak ?? before.remindsAfterBreak ? nil : .reminderAfterBreak,
+            before.pausesWhenLocked == after.pausesWhenLocked ?? before.pausesWhenLocked ? nil : .pauseWhenLocked,
             before.keepsStreakOverWeekends == after.keepsStreakOverWeekends ?? before.keepsStreakOverWeekends
                 ? nil : .streakOverWeekends,
             before.showsFloatingTimer == after.showsFloatingTimer ?? before.showsFloatingTimer ? nil : .floatingTimer,
