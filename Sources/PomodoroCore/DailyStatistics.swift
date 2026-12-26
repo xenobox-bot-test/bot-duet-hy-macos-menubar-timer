@@ -13,6 +13,12 @@ public struct DailyStatistics: Equatable, Sendable {
         self.focusTime = focuses.reduce(0) { $0 + $1.duration }
     }
 
+    init(day: Date, focusCount: Int, focusTime: TimeInterval) {
+        self.day = day
+        self.focusCount = focusCount
+        self.focusTime = focusTime
+    }
+
     public func summary(in strings: Strings = .main) -> String {
         Self.summary(count: focusCount, time: focusTime, in: strings)
     }

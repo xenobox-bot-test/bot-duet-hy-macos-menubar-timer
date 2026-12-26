@@ -7,6 +7,7 @@ struct DailyStatisticsView: View {
     let goal: DailyGoal
     let now: Date
     var onOpen: (Date) -> Void = { _ in }
+    @State private var showsWeeks = false
 
     private var today: DailyStatistics {
         DailyStatistics(sessions: sessions, day: now)
@@ -20,15 +21,28 @@ struct DailyStatisticsView: View {
             : strings("Focused \(days) days in a row")
     }
 
+    private var switchButton: some View {
+        let title = showsWeeks ? strings("Show 7 days") : strings("Show 12 weeks")
+        return Button { showsWeeks.toggle() } label: {
+            Image(systemName: showsWeeks ? "chart.bar.fill" : "calendar")
+        }
+        .buttonStyle(.borderless)
+        .help(title)
+        .accessibilityLabel(title)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(strings("Today")).font(.headline)
-                Spacer()
-                Text(today.summary(in: strings))
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text(strings("Today")).font(.headline)
+                    Spacer()
+                    Text(today.summary(in: strings))
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                switchButton
             }
-            .accessibilityElement(children: .combine)
             if let streak {
                 Label {
                     Text(streak).foregroundStyle(.secondary)
@@ -38,7 +52,11 @@ struct DailyStatisticsView: View {
                 .font(.subheadline)
             }
             DailyGoalView(goal: goal, today: today)
-            WeekChart(sessions: sessions, now: now, onOpen: onOpen)
+            if showsWeeks {
+                FocusCalendarView(sessions: sessions, now: now, onOpen: onOpen)
+            } else {
+                WeekChart(sessions: sessions, now: now, onOpen: onOpen)
+            }
         }
     }
 }

@@ -50,6 +50,7 @@ struct SpeedCheck {
             _ = StatisticsPages.count(for: data.sessions, endingAt: now)
             _ = StatisticsPages.statistics(onPage: 0, endingAt: now, sessions: data.sessions)
         }
+        report(label, "12 weeks") { _ = FocusCalendar.statistics(endingAt: now, sessions: data.sessions) }
         report(label, "focus by task, 7 days") { _ = TaskFocus.breakdown(of: data, days: 7, endingAt: now) }
         report(label, "csv, all") { _ = SessionCSV.fileContents(from: data) }
 
