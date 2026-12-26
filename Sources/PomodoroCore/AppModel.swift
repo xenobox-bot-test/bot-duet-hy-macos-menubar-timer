@@ -20,7 +20,8 @@ public final class AppModel {
         postAlert: @escaping (SessionAlert) -> Void,
         setKeepAwake: @escaping (Bool) -> Void,
         warnsBeforeEnd: @escaping () -> Bool = { false },
-        remindsAfterBreak: @escaping () -> Bool = { false }
+        remindsAfterBreak: @escaping () -> Bool = { false },
+        dailyGoal: @escaping () -> Int = { 0 }
     ) {
         self.controller = controller
         self.tracker = tracker
@@ -47,7 +48,8 @@ public final class AppModel {
                 next: next.phase,
                 taskTitle: tracker.activeTask?.title,
                 nextHasStarted: next.isRunning,
-                startOffer: offer
+                startOffer: offer,
+                reachedGoal: Self.goal(dailyGoal(), reachedWith: completion, in: tracker.data.sessions)
             ))
             self?.waitForStart(after: completion, offer)
         }
@@ -75,6 +77,15 @@ public final class AppModel {
         controller.refresh()
         remindOfMissedStart()
         tracker.retryFailedSave(at: controller.now)
+    }
+
+    private static func goal(
+        _ goal: Int,
+        reachedWith completion: PomodoroTimer.Completion,
+        in sessions: [SessionRecord]
+    ) -> Int? {
+        guard goal > 0, completion.phase == .focus else { return nil }
+        return DailyStatistics(sessions: sessions, day: completion.endedAt).focusCount == goal ? goal : nil
     }
 
     private func waitForStart(after completion: PomodoroTimer.Completion, _ offer: StartOffer?) {
