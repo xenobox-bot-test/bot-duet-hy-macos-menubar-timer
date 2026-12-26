@@ -85,7 +85,7 @@ public struct TimerPopover: View {
             }
 
             Divider()
-            TaskListView(tracker: tracker)
+            TaskListView(tracker: tracker, controller: controller)
             Divider()
             DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now, onOpen: log.open)
             TaskFocusView(data: tracker.data, now: controller.now)

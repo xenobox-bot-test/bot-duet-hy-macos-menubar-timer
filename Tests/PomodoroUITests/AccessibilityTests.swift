@@ -201,6 +201,20 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testPlayButtonStartsFocusOnThatTask() throws {
+        controller.onPhaseStart = { [tracker] in if $0 == .focus { tracker.beginFocus() } }
+        tracker.addTask(titled: "Write report")
+        let book = try XCTUnwrap(tracker.addTask(titled: "Read book"))
+        let list = TaskListView(tracker: tracker, controller: controller).frame(width: 268)
+        assertReads(read("play ko", list, in: try korean()), ["Write report 집중 시작", "Read book 집중 시작"])
+        let started = read("play pressed", list, in: english, after: [.press("Start focus on Read book")])
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertEqual(tracker.data.activeTaskID, book.id)
+        XCTAssertEqual(tracker.data.focusTaskID, book.id)
+        assertReads(started, ["Start focus on Write report"])
+        XCTAssertFalse(started.contains { $0.contains("Start focus on Read book") })
+    }
+
     func testDeletedTaskCanBeBroughtBackOrDismissedInTheList() throws {
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")

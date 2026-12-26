@@ -4,11 +4,13 @@ import SwiftUI
 struct TaskListView: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
+    let controller: TimerController?
     @State private var newTitle = ""
     @State private var showsDone: Bool
 
-    init(tracker: Tracker, showsDone: Bool = false) {
+    init(tracker: Tracker, controller: TimerController? = nil, showsDone: Bool = false) {
         self.tracker = tracker
+        self.controller = controller
         _showsDone = State(initialValue: showsDone)
     }
 
@@ -44,11 +46,23 @@ struct TaskListView: View {
         ScrollView {
             LazyVStack(spacing: 6) {
                 ForEach(tasks) { task in
-                    TaskRow(task: task, isActive: task.id == tracker.data.activeTaskID, tracker: tracker)
+                    TaskRow(
+                        task: task,
+                        isActive: task.id == tracker.data.activeTaskID,
+                        tracker: tracker,
+                        startFocus: startAction(for: task)
+                    )
                 }
             }
         }
         .frame(height: min(140, CGFloat(tasks.count) * 26))
+    }
+
+    private func startAction(for task: TaskItem) -> (() -> Void)? {
+        guard let controller, !task.isDone else { return nil }
+        let isInFocus = controller.timer.phase == .focus && controller.timer.isRunning
+        if isInFocus, task.id == tracker.data.activeTaskID { return nil }
+        return { tracker.startFocus(on: task.id, with: controller) }
     }
 
     private func moveButton(_ title: String, by offset: Int, key: KeyEquivalent) -> some View {
@@ -89,13 +103,21 @@ struct TaskRow: View {
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
+    let startFocus: (() -> Void)?
     @State private var draft: String?
     @FocusState private var isEditing: Bool
 
-    init(task: TaskItem, isActive: Bool, tracker: Tracker, draft: String? = nil) {
+    init(
+        task: TaskItem,
+        isActive: Bool,
+        tracker: Tracker,
+        startFocus: (() -> Void)? = nil,
+        draft: String? = nil
+    ) {
         self.task = task
         self.isActive = isActive
         self.tracker = tracker
+        self.startFocus = startFocus
         _draft = State(initialValue: draft)
     }
 
@@ -127,6 +149,13 @@ struct TaskRow: View {
                     .foregroundStyle(task.isPastEstimate ? Color.orange : Color.secondary)
                     .help(progress)
                     .accessibilityHidden(true)
+                if let startFocus {
+                    Button(action: startFocus) {
+                        Image(systemName: "play.fill")
+                    }
+                    .help(strings("Start focus on \(task.title)"))
+                    .accessibilityLabel(strings("Start focus on \(task.title)"))
+                }
                 Button {
                     draft = task.title
                 } label: {
