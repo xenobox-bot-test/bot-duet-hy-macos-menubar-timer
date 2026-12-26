@@ -113,7 +113,7 @@ struct SessionLogList: View {
                 let indices = shownIndices
                 SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $selection.day)
                 ScrollView {
-                    VStack(spacing: 8) {
+                    LazyVStack(spacing: 8) {
                         ForEach(indices, id: \.self) { index in
                             let session = tracker.data.sessions[index]
                             SessionRow(
