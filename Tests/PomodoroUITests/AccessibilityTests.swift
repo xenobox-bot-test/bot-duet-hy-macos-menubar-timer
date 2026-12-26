@@ -717,7 +717,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testSmallTimerStartsPausesAndHides() throws {
         preferences.setShowsFloatingTimer(true)
-        let view = FloatingTimerView(controller: controller, preferences: preferences)
+        let view = FloatingTimerView(controller: controller, tracker: tracker, preferences: preferences)
         assertReads(read("small timer ko", view, in: try korean()), ["집중, 25분", "시작", "작은 타이머 숨기기"])
         assertShows(try ScreenReader.read("small timer", view), ["25:00"])
         assertReads(read("small timer en", view, in: english, after: [.press("Start")]), [
@@ -727,6 +727,18 @@ final class AccessibilityTests: XCTestCase {
         _ = read("small timer hidden", view, in: english, after: [.press("Hide the small timer")])
         XCTAssertFalse(preferences.showsFloatingTimer)
         XCTAssertTrue(controller.timer.isRunning)
+    }
+
+    func testSmallTimerNamesTheTaskOnlyDuringFocus() throws {
+        let view = FloatingTimerView(controller: controller, tracker: tracker, preferences: preferences)
+        let size = NSHostingView(rootView: view).fittingSize
+        tracker.addTask(titled: "Write report")
+        XCTAssertEqual(NSHostingView(rootView: view).fittingSize, size)
+        assertReads(read("small timer task en", view, in: english), ["Focus, 25 minutes, Write report"])
+        assertReads(read("small timer task ko", view, in: try korean()), ["집중, 25분, Write report"])
+        assertShows(try ScreenReader.read("small timer task", view), ["25:00", "Write report"])
+        controller.skip()
+        XCTAssertFalse(read("small timer break", view, in: english).contains { $0.contains("Write report") })
     }
 
     func testChartTurnsWithTheKeyboard() {
