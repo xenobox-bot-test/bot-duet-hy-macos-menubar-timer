@@ -7,15 +7,19 @@ public enum FocusStreak {
         in sessions: [SessionRecord],
         endingAt now: Date,
         focusesPerDay: Int = 1,
+        skipsWeekends: Bool = false,
         calendar: Calendar = .autoupdatingCurrent
     ) -> Int {
         let needed = max(1, focusesPerDay)
         var counter = DayCounter(sessions: sessions, calendar: calendar)
         var day = calendar.startOfDay(for: now)
         var length = counter.focuses(on: day, margin: margin) >= needed ? 1 : 0
-        while let previous = calendar.date(byAdding: .day, value: -1, to: day).map(calendar.startOfDay),
-              counter.focuses(on: previous, margin: margin) >= needed {
-            length += 1
+        while let previous = calendar.date(byAdding: .day, value: -1, to: day).map(calendar.startOfDay) {
+            if counter.focuses(on: previous, margin: margin) >= needed {
+                length += 1
+            } else if !skipsWeekends || !calendar.isDateInWeekend(previous) {
+                break
+            }
             day = previous
         }
         return length

@@ -6,6 +6,7 @@ struct DailyStatisticsView: View {
     let sessions: [SessionRecord]
     let goal: DailyGoal
     let now: Date
+    var skipsWeekends = false
     var onOpen: (Date) -> Void = { _ in }
     @State private var showsWeeks = false
 
@@ -14,7 +15,7 @@ struct DailyStatisticsView: View {
     }
 
     private var streak: String? {
-        let days = FocusStreak.days(in: sessions, endingAt: now, focusesPerDay: goal.target)
+        let days = FocusStreak.days(in: sessions, endingAt: now, focusesPerDay: goal.target, skipsWeekends: skipsWeekends)
         guard days > 1 else { return nil }
         return goal.target > 0
             ? strings("Goal reached \(days) days in a row")
