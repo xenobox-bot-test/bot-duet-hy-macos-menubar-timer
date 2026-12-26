@@ -24,6 +24,16 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
         DailyStatistics.summary(count: focusCount, time: focusTime, in: strings)
     }
 
+    public static func text(of items: [TaskFocus], dates: String, in strings: Strings = .main) -> String {
+        let total = DailyStatistics.summary(
+            count: items.reduce(0) { $0 + $1.focusCount },
+            time: items.reduce(0) { $0 + $1.focusTime },
+            in: strings
+        )
+        let lines = items.map { "- \($0.name(in: strings)): \($0.summary(in: strings))" }
+        return (["\(dates): \(total)"] + lines).joined(separator: "\n")
+    }
+
     public static func breakdown(
         of data: TrackerData,
         days count: Int,

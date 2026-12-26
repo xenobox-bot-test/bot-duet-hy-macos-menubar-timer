@@ -44,6 +44,21 @@ final class TaskFocusTests: XCTestCase {
         XCTAssertEqual(items.map { $0.summary() }, ["2 sessions, 1 h 15 min", "1 session, 25 min"])
     }
 
+    func testTextListsTheTotalAndEachTask() {
+        let items = breakdown([
+            focus(report.id, date(25, 9)),
+            focus(review.id, date(25, 10)),
+            focus(review.id, date(25, 11), minutes: 50),
+            focus(nil, date(25, 12), minutes: 5)
+        ])
+        XCTAssertEqual(TaskFocus.text(of: items, dates: "Fri, Dec 25, 2026"), """
+            Fri, Dec 25, 2026: 4 sessions, 1 h 45 min
+            - Review code: 2 sessions, 1 h 15 min
+            - Write report: 1 session, 25 min
+            - No task: 1 session, 5 min
+            """)
+    }
+
     func testEqualTimesKeepTheTaskListOrder() {
         let items = breakdown([
             focus(nil, date(25, 9)), focus(review.id, date(25, 10)), focus(report.id, date(25, 11))
