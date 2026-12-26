@@ -5,29 +5,40 @@ public struct FloatingTimerView: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     let controller: TimerController
+    let tracker: Tracker
     let preferences: AppPreferences
 
-    public init(controller: TimerController, preferences: AppPreferences) {
+    public init(controller: TimerController, tracker: Tracker, preferences: AppPreferences) {
         self.controller = controller
+        self.tracker = tracker
         self.preferences = preferences
     }
 
     private var phase: SessionPhase { controller.timer.phase }
+    private var taskTitle: String? { phase == .focus ? tracker.activeTask?.title : nil }
 
     public var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: phase.symbolName)
                     .foregroundStyle(phase.tint)
-                Text(controller.remainingText)
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(controller.remainingText)
+                        .font(.system(size: taskTitle == nil ? 22 : 18, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                    if let taskTitle {
+                        Text(taskTitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .overlay { WindowDragArea() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(phase.title(in: strings))
-            .accessibilityValue(controller.spokenRemaining(locale: locale))
+            .accessibilityValue([controller.spokenRemaining(locale: locale), taskTitle].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.updatesFrequently)
             button(
                 controller.timer.isRunning ? strings("Pause") : strings("Start"),

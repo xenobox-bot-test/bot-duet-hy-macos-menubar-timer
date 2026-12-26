@@ -60,7 +60,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem: loginItem,
         backup: backup
     ))
-    lazy var floatingTimer = FloatingTimer(FloatingTimerView(controller: model.controller, preferences: preferences))
+    lazy var floatingTimer = FloatingTimer(FloatingTimerView(
+        controller: model.controller,
+        tracker: model.tracker,
+        preferences: preferences
+    ))
     private let ticker = Ticker()
     private let notifier = SessionNotifier()
     private let napGuard = AppNapGuard()
