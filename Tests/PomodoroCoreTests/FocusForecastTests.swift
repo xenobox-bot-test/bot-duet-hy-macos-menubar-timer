@@ -61,8 +61,8 @@ final class FocusForecastTests: XCTestCase {
         func text(_ estimate: Int) -> String? {
             forecast([task(estimate)])?.text(at: now, locale: locale, timeZone: zone)
         }
-        XCTAssertEqual(text(1), "1 session left, done around 06:38")
-        XCTAssertEqual(text(2), "2 sessions left, done around 07:08")
+        XCTAssertEqual(text(1), "1 session left, done around 6:38")
+        XCTAssertEqual(text(2), "2 sessions left, done around 7:08")
         let late = now + 17 * 3600
         let night = FocusForecast(data: TrackerData(tasks: [task(2)]), timer: PomodoroTimer(), now: late)
         XCTAssertEqual(night?.text(at: late, locale: locale, timeZone: zone), "2 sessions left, about 55 min")
