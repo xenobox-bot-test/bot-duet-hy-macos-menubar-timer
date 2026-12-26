@@ -90,6 +90,11 @@
 "Edit %@" = "Edit %@";
 "Finish editing" = "Finish editing";
 "Estimated focus sessions" = "Estimated focus sessions";
+"%lld session left, done around %@" = "%lld session left, done around %@";
+"%lld sessions left, done around %@" = "%lld sessions left, done around %@";
+"%lld session left, about %@" = "%lld session left, about %@";
+"%lld sessions left, about %@" = "%lld sessions left, about %@";
+"Counts the estimated focus sessions of your open tasks and the breaks between them" = "Counts the estimated focus sessions of your open tasks and the breaks between them";
 "not set" = "not set";
 "Move up" = "Move up";
 "Move down" = "Move down";

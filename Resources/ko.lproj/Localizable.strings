@@ -90,6 +90,11 @@
 "Edit %@" = "%@ 고치기";
 "Finish editing" = "고치기 끝내기";
 "Estimated focus sessions" = "예상 집중 횟수";
+"%lld session left, done around %@" = "집중 %lld회 남았어요. %@쯤 끝나요";
+"%lld sessions left, done around %@" = "집중 %lld회 남았어요. %@쯤 끝나요";
+"%lld session left, about %@" = "집중 %lld회 남았어요. %@쯤 걸려요";
+"%lld sessions left, about %@" = "집중 %lld회 남았어요. %@쯤 걸려요";
+"Counts the estimated focus sessions of your open tasks and the breaks between them" = "열린 작업의 예상 집중 횟수와 그 사이 휴식을 더한 시간이에요";
 "not set" = "정하지 않음";
 "Move up" = "위로 옮기기";
 "Move down" = "아래로 옮기기";
