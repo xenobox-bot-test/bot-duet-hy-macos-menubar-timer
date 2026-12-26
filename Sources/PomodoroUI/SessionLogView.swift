@@ -72,6 +72,7 @@ struct SessionLogList: View {
     var onEdit: (SavedSession) -> Void = { _ in }
 
     private var shownIndices: [Int] {
+        if let task = selection.task { return TaskSessions(of: task, in: tracker.data).indices.reversed() }
         let sessions = tracker.data.sessions
         guard let day = selection.day else { return sessions.indices.suffix(Self.limit).reversed() }
         return SessionLogDays.indices(on: day, in: sessions).reversed()
@@ -111,7 +112,11 @@ struct SessionLogList: View {
                     .foregroundStyle(.secondary)
             } else {
                 let indices = shownIndices
-                SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $selection.day)
+                if let task = selection.task {
+                    SessionLogTaskHeader(focus: TaskSessions(of: task, in: tracker.data).focus) { selection.task = nil }
+                } else {
+                    SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $selection.day)
+                }
                 if selection.day != nil,
                    let timeline = DayTimeline(sessions: indices.map { tracker.data.sessions[$0] }) {
                     DayTimelineView(timeline: timeline)
@@ -131,6 +136,7 @@ struct SessionLogList: View {
                 }
                 .frame(height: min(160, indices.reduce(0) { $0 + SessionRow.height(of: tracker.data.sessions[$1]) }))
                 .id(selection.day)
+                .id(selection.task)
             }
         }
     }
@@ -138,6 +144,30 @@ struct SessionLogList: View {
     private func taskName(of session: SessionRecord) -> String? {
         session.taskID.map { id in
             tracker.data.tasks.first { $0.id == id }?.title ?? strings("Deleted task")
+        }
+    }
+}
+
+private struct SessionLogTaskHeader: View {
+    @Environment(\.strings) private var strings
+    let focus: TaskFocus
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(focus.name(in: strings))
+                    .italic(focus.title == nil)
+                    .lineLimit(1)
+                Text(focus.summary(in: strings))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer()
+            Button(strings("Show all tasks"), action: onClose)
+                .buttonStyle(.link)
+                .fixedSize()
         }
     }
 }

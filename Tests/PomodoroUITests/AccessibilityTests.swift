@@ -357,6 +357,41 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("log back to latest", log(), in: english, after: [earlier, later]), ["Latest sessions"])
     }
 
+    func testPressingATaskShowsOnlyItsSessions() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 9 * 24 * 3600))
+        tracker.addTask(titled: "Read mail")
+        let mail = try XCTUnwrap(tracker.data.tasks.last?.id)
+        for (hoursAgo, task) in [(3.0, mail), (2, tracker.data.tasks[0].id), (1, nil)] {
+            tracker.addMissedSession(SessionEntry(taskID: task, endedAt: date - hoursAgo * 3600, minutes: 25), at: date)
+        }
+        let selection = SessionLogSelection()
+        func screen() -> some View {
+            VStack {
+                TaskFocusDetails(data: tracker.data, now: date, onOpen: { selection.open($0) })
+                SessionLogList(tracker: tracker, selection: selection)
+            }
+            .frame(width: 268)
+        }
+        let report = read("task sessions en", screen(), in: english, after: [.press("Write report")])
+        XCTAssertEqual(selection.task, .task(tracker.data.tasks[0].id))
+        XCTAssertTrue(selection.isOpen)
+        assertReads(report, ["Write report, 2 sessions, 50 min", "Delete Focus: Write report", "Show all tasks"])
+        XCTAssertFalse(report.contains { $0.contains("Delete Focus: Read mail") || $0.contains("Earlier day") })
+        assertReads(read("task sessions ko", screen(), in: try korean()), ["모든 작업 보기", "집중 2회, 50분"])
+        assertShows(try ScreenReader.read("task sessions", screen()), ["Write report", "Show all tasks"])
+        let none = read("sessions without a task", screen(), in: english, after: [.press("No task")])
+        XCTAssertEqual(none.filter { $0.contains("No task, 1 session, 25 min") }.count, 2)
+        XCTAssertFalse(none.contains { $0.contains("Delete Focus: ") })
+        let all = read("task sessions closed", screen(), in: english, after: [.press("Show all tasks")])
+        XCTAssertNil(selection.task)
+        assertReads(all, ["Latest sessions", "Delete Focus: Read mail", "Delete Focus: Write report"])
+        selection.open(.task(mail))
+        selection.open(date)
+        XCTAssertNil(selection.task)
+        XCTAssertEqual(selection.timesOpened, 4)
+    }
+
     func testADayInTheLogShowsWhenItsSessionsHappened() throws {
         let hour: TimeInterval = 3600
         for hoursAgo in [51.0, 26, 24] {
