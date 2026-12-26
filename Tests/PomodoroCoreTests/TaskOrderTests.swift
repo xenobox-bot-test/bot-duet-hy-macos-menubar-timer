@@ -69,6 +69,25 @@ final class TaskOrderTests: XCTestCase {
         XCTAssertEqual(tracker.openTasks.map(\.title), ["First", "Third"])
     }
 
+    func testFinishingThePickedTaskPicksTheNextOpenOne() {
+        tracker.toggleDone(ids[1])
+        XCTAssertEqual(tracker.activeTask?.title, "First")
+        tracker.toggleDone(ids[0])
+        XCTAssertEqual(tracker.activeTask?.title, "Third")
+        tracker.toggleDone(ids[1])
+        tracker.toggleDone(ids[2])
+        XCTAssertEqual(tracker.activeTask?.title, "Second")
+        XCTAssertEqual(Tracker(store: store).activeTask?.title, "Second")
+        tracker.toggleDone(ids[1])
+        XCTAssertNil(tracker.activeTask)
+    }
+
+    func testFinishingATaskWithNothingPickedPicksNothing() {
+        tracker.selectTask(ids[0])
+        tracker.toggleDone(ids[0])
+        XCTAssertNil(tracker.activeTask)
+    }
+
     func testDoneTasksMoveAmongThemselves() {
         tracker.toggleDone(ids[0])
         tracker.toggleDone(ids[2])

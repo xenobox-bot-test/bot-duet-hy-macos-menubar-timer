@@ -93,7 +93,7 @@ final class RemoveTaskTests: XCTestCase {
             finishFocus()
             tracker.toggleDone(ids[index])
         }
-        tracker.selectTask(ids[1])
+        XCTAssertEqual(tracker.data.activeTaskID, ids[1])
         let before = tracker.data
 
         tracker.removeDoneTasks()
