@@ -24,6 +24,36 @@ public enum FocusStreak {
         }
         return length
     }
+
+    public static func longest(
+        in sessions: [SessionRecord],
+        focusesPerDay: Int = 1,
+        skipsWeekends: Bool = false,
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> Int {
+        var finder = DayFinder(calendar: calendar)
+        var counts: [Date: Int] = [:]
+        for session in sessions where session.phase == .focus {
+            if let day = finder.day(of: session) { counts[day, default: 0] += 1 }
+        }
+        let reached = Set(counts.filter { $0.value >= max(1, focusesPerDay) }.keys)
+        var longest = 0
+        var length = 0
+        var expected: Date?
+        for day in reached.sorted() {
+            while skipsWeekends, let skipped = expected, skipped < day, calendar.isDateInWeekend(skipped) {
+                expected = nextDay(after: skipped, in: calendar)
+            }
+            length = expected == day ? length + 1 : 1
+            longest = max(longest, length)
+            expected = nextDay(after: day, in: calendar)
+        }
+        return longest
+    }
+
+    private static func nextDay(after day: Date, in calendar: Calendar) -> Date? {
+        calendar.date(byAdding: .day, value: 1, to: day).map(calendar.startOfDay)
+    }
 }
 
 private struct DayCounter {

@@ -6,10 +6,17 @@ struct FocusCalendarView: View {
     @Environment(\.locale) private var locale
     let sessions: [SessionRecord]
     let now: Date
+    var focusesPerDay = 1
+    var skipsWeekends = false
     var onOpen: (Date) -> Void = { _ in }
 
     var body: some View {
         let weeks = FocusCalendar.statistics(endingAt: now, sessions: sessions)
+        let longestStreak = FocusStreak.longest(
+            in: sessions,
+            focusesPerDay: focusesPerDay,
+            skipsWeekends: skipsWeekends
+        )
         let longest = weeks.joined().map(\.focusTime).max() ?? 0
         VStack(spacing: 8) {
             VStack(spacing: 0) {
@@ -20,6 +27,11 @@ struct FocusCalendarView: View {
                 if let first = weeks.first?.first?.day,
                    let hours = FocusHours(sessions: sessions, from: first, to: now) {
                     Text(hours.text(locale: locale, in: strings))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if longestStreak > 1 {
+                    Text(strings("Longest streak: \(longestStreak) days"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

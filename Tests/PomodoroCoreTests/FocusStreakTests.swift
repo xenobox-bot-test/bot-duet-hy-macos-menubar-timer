@@ -93,6 +93,38 @@ final class FocusStreakTests: XCTestCase {
         XCTAssertEqual(streak(sessions, at: date(21, 12)), 1)
     }
 
+    private func longest(_ sessions: [SessionRecord], focusesPerDay: Int = 1, skipsWeekends: Bool = false) -> Int {
+        FocusStreak.longest(
+            in: sessions,
+            focusesPerDay: focusesPerDay,
+            skipsWeekends: skipsWeekends,
+            calendar: calendar
+        )
+    }
+
+    func testLongestStreakIsFoundAnywhereInTheRecords() {
+        let sessions = [1, 2, 3, 3, 4, 7, 8, 10].map { focus($0) }
+        XCTAssertEqual(longest(sessions), 4)
+        XCTAssertEqual(longest(sessions.reversed()), 4)
+        XCTAssertEqual(longest([]), 0)
+        XCTAssertEqual(longest([SessionRecord(phase: .longBreak, duration: 900, endedAt: date(1, 9))]), 0)
+        XCTAssertEqual(longest(sessions, focusesPerDay: 2), 1)
+    }
+
+    func testLongestStreakSkipsOnlyWeekendsWhenAsked() {
+        let sessions = [10, 11, 14, 15, 17, 18, 20, 21].map { focus($0) }
+        XCTAssertEqual(longest(sessions), 2)
+        XCTAssertEqual(longest(sessions, skipsWeekends: true), 4)
+        XCTAssertEqual(longest(Array(sessions.prefix(4)), skipsWeekends: true), 4)
+    }
+
+    func testCurrentStreakIsNeverLongerThanTheLongest() {
+        let sessions = [17, 18, 19, 21, 22, 23, 24, 25].map { focus($0) }
+        for skips in [false, true] {
+            XCTAssertEqual(longest(sessions, skipsWeekends: skips), streak(sessions, at: date(25, 12), skipsWeekends: skips))
+        }
+    }
+
     func testLongStreakIsCountedToItsStart() throws {
         let now = date(25, 12)
         let sessions = try (0..<400).reversed().map { offset in

@@ -54,7 +54,13 @@ struct DailyStatisticsView: View {
             }
             DailyGoalView(goal: goal, today: today)
             if showsWeeks {
-                FocusCalendarView(sessions: sessions, now: now, onOpen: onOpen)
+                FocusCalendarView(
+                    sessions: sessions,
+                    now: now,
+                    focusesPerDay: goal.target,
+                    skipsWeekends: skipsWeekends,
+                    onOpen: onOpen
+                )
             } else {
                 WeekChart(sessions: sessions, now: now, onOpen: onOpen)
             }
