@@ -14,6 +14,7 @@ struct PomodoroBarApp: App {
                 controller: delegate.model.controller,
                 tracker: delegate.model.tracker,
                 goal: delegate.goal,
+                preferences: delegate.preferences,
                 openSettings: delegate.settingsWindow.open
             )
         } label: {

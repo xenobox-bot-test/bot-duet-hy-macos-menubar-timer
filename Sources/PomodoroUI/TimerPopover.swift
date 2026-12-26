@@ -11,6 +11,7 @@ public struct TimerPopover: View {
     let controller: TimerController
     let tracker: Tracker
     let goal: DailyGoal
+    let preferences: AppPreferences?
     let openSettings: () -> Void
     let maxHeight: CGFloat?
     @State private var log = SessionLogSelection()
@@ -19,12 +20,14 @@ public struct TimerPopover: View {
         controller: TimerController,
         tracker: Tracker,
         goal: DailyGoal,
+        preferences: AppPreferences? = nil,
         maxHeight: CGFloat? = nil,
         openSettings: @escaping () -> Void
     ) {
         self.controller = controller
         self.tracker = tracker
         self.goal = goal
+        self.preferences = preferences
         self.openSettings = openSettings
         self.maxHeight = maxHeight
     }
@@ -88,7 +91,13 @@ public struct TimerPopover: View {
             TaskListView(tracker: tracker, controller: controller)
             FocusForecastView(controller: controller, tracker: tracker)
             Divider()
-            DailyStatisticsView(sessions: tracker.data.sessions, goal: goal, now: controller.now, onOpen: log.open)
+            DailyStatisticsView(
+                sessions: tracker.data.sessions,
+                goal: goal,
+                now: controller.now,
+                skipsWeekends: preferences?.keepsStreakOverWeekends ?? false,
+                onOpen: log.open
+            )
             TaskFocusView(data: tracker.data, now: controller.now)
             SessionLogView(
                 tracker: tracker,

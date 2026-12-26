@@ -16,8 +16,14 @@ final class FocusStreakTests: XCTestCase {
         SessionRecord(phase: .focus, duration: 1500, endedAt: date(day, hour, minute), timeZoneIdentifier: zone)
     }
 
-    private func streak(_ sessions: [SessionRecord], at now: Date, focusesPerDay: Int = 1) -> Int {
-        FocusStreak.days(in: sessions, endingAt: now, focusesPerDay: focusesPerDay, calendar: calendar)
+    private func streak(_ sessions: [SessionRecord], at now: Date, focusesPerDay: Int = 1, skipsWeekends: Bool = false) -> Int {
+        FocusStreak.days(
+            in: sessions,
+            endingAt: now,
+            focusesPerDay: focusesPerDay,
+            skipsWeekends: skipsWeekends,
+            calendar: calendar
+        )
     }
 
     func testCountsDaysInARowIncludingToday() {
@@ -69,6 +75,22 @@ final class FocusStreakTests: XCTestCase {
         }
         let now = try XCTUnwrap(sessions.last?.endedAt)
         XCTAssertEqual(FocusStreak.days(in: sessions, endingAt: now, calendar: newYork), 4)
+    }
+
+    func testWeekendsOffKeepTheStreakOnlyWhenAsked() {
+        let sessions = [focus(17), focus(18), focus(21), focus(22), focus(25)]
+        XCTAssertEqual(streak(Array(sessions.prefix(4)), at: date(22, 12)), 2)
+        XCTAssertEqual(streak(Array(sessions.prefix(4)), at: date(22, 12), skipsWeekends: true), 4)
+        XCTAssertEqual(streak(sessions, at: date(25, 12), skipsWeekends: true), 1)
+        XCTAssertEqual(streak(sessions, at: date(28, 9), skipsWeekends: true), 1)
+        XCTAssertEqual(streak(sessions, at: date(29, 9), skipsWeekends: true), 0)
+    }
+
+    func testWeekendDaysWithFocusStillCount() {
+        let sessions = [focus(18), focus(19), focus(21)]
+        XCTAssertEqual(streak(sessions, at: date(21, 12), skipsWeekends: true), 3)
+        XCTAssertEqual(streak(sessions, at: date(20, 12), skipsWeekends: true), 2)
+        XCTAssertEqual(streak(sessions, at: date(21, 12)), 1)
     }
 
     func testLongStreakIsCountedToItsStart() throws {

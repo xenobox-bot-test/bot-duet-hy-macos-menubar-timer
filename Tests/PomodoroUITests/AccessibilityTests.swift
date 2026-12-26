@@ -89,6 +89,7 @@ final class AccessibilityTests: XCTestCase {
             controller: controller,
             tracker: tracker,
             goal: goal,
+            preferences: preferences,
             maxHeight: 2000,
             openSettings: { [unowned self] in self.settingsOpened += 1 }
         )
@@ -179,7 +180,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Start and pause with ⌃⌥⌘P, 1"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Keep the streak over weekends, 0", "Start and pause with ⌃⌥⌘P, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
@@ -566,6 +567,17 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("streak goal ko", view(days: 3), in: try korean()), ["3일 연속 목표 달성"])
         goal.setTarget(2)
         XCTAssertFalse(read("streak goal missed", view(days: 3), in: english).contains { $0.contains("in a row") })
+    }
+
+    func testWeekendOffKeepsTheStreakInThePopoverWhenAsked() {
+        let sessions = [1.0, -2].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date - $0 * 24 * 3600, timeZoneIdentifier: "UTC")
+        }
+        tracker.replaceData(with: TrackerData(sessions: sessions), keepsFocusTask: false)
+        pass(2 * 24 * 3600)
+        XCTAssertFalse(read("streak weekend", popover(), in: english).contains { $0.contains("in a row") })
+        preferences.setKeepsStreakOverWeekends(true)
+        assertReads(read("streak weekend kept", popover(), in: english), ["Focused 2 days in a row"])
     }
 
     private func chartWithTwoWeeks() -> some View {
