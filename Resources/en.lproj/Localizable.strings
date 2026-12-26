@@ -8,6 +8,8 @@
 "Pause" = "Pause";
 "Skip" = "Skip";
 "%lld of %lld focus sessions done" = "%lld of %lld focus sessions done";
+"Focus ended %lld min ago" = "Focus ended %lld min ago";
+"Break ended %lld min ago" = "Break ended %lld min ago";
 "Ends at %@" = "Ends at %@";
 "-%lld min" = "-%lld min";
 "+%lld min" = "+%lld min";

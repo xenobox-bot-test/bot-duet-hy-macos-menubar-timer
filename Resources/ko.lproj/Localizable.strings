@@ -8,6 +8,8 @@
 "Pause" = "일시정지";
 "Skip" = "넘기기";
 "%lld of %lld focus sessions done" = "집중 %2$lld회 중 %1$lld회 완료";
+"Focus ended %lld min ago" = "집중이 끝난 지 %lld분 됐어요";
+"Break ended %lld min ago" = "휴식이 끝난 지 %lld분 됐어요";
 "Ends at %@" = "%@에 끝나요";
 "-%lld min" = "-%lld분";
 "+%lld min" = "+%lld분";

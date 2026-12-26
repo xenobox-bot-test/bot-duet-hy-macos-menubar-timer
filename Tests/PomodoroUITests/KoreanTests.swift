@@ -135,6 +135,19 @@ final class KoreanTests: XCTestCase {
                 let header = width(of: PhaseHeader(timer: controller.timer), strings)
                 print("[width] \(language) running \(isRunning): header \(header)")
                 XCTAssertLessThanOrEqual(header, 268)
+                for phase in [SessionPhase.focus, .shortBreak, .longBreak] {
+                    var timer = PomodoroTimer(configuration: TimerConfiguration(
+                        focusDuration: 1500,
+                        shortBreakDuration: 300,
+                        longBreakDuration: 900,
+                        focusesPerLongBreak: phase == .longBreak ? 1 : 4
+                    ))
+                    if phase.isBreak { _ = timer.skip(at: controller.now) }
+                    XCTAssertEqual(timer.phase, phase)
+                    let waiting = width(of: PhaseHeader(timer: timer, minutesWaiting: 60), strings)
+                    print("[width] \(language) waiting \(phase): \(waiting)")
+                    XCTAssertLessThanOrEqual(waiting, 268)
+                }
                 let cycle = width(of: CycleRow(controller: controller), strings)
                 print("[width] \(language) running \(isRunning): cycle \(cycle)")
                 XCTAssertLessThanOrEqual(cycle, 268)
