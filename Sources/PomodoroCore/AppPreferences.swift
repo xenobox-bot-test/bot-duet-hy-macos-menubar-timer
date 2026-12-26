@@ -7,11 +7,13 @@ public final class AppPreferences {
     static let menuBarContentKey = "menuBarContent"
     static let playsAlertSoundKey = "playsAlertSound"
     static let warnsBeforeEndKey = "warnsBeforeEnd"
+    static let remindsAfterBreakKey = "remindsAfterBreak"
     static let usesGlobalShortcutKey = "usesGlobalShortcut"
 
     public private(set) var menuBarContent: MenuBarContent
     public private(set) var playsAlertSound: Bool
     public private(set) var warnsBeforeEnd: Bool
+    public private(set) var remindsAfterBreak: Bool
     public private(set) var usesGlobalShortcut: Bool
     @ObservationIgnored public var onGlobalShortcutChange: ((Bool) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
@@ -22,6 +24,7 @@ public final class AppPreferences {
             .flatMap(MenuBarContent.init(rawValue:)) ?? .timeLeft
         playsAlertSound = defaults.object(forKey: Self.playsAlertSoundKey) as? Bool ?? true
         warnsBeforeEnd = defaults.bool(forKey: Self.warnsBeforeEndKey)
+        remindsAfterBreak = defaults.bool(forKey: Self.remindsAfterBreakKey)
         usesGlobalShortcut = defaults.object(forKey: Self.usesGlobalShortcutKey) as? Bool ?? true
     }
 
@@ -38,6 +41,11 @@ public final class AppPreferences {
     public func setWarnsBeforeEnd(_ warns: Bool) {
         warnsBeforeEnd = warns
         defaults.set(warns, forKey: Self.warnsBeforeEndKey)
+    }
+
+    public func setRemindsAfterBreak(_ reminds: Bool) {
+        remindsAfterBreak = reminds
+        defaults.set(reminds, forKey: Self.remindsAfterBreakKey)
     }
 
     public func setUsesGlobalShortcut(_ uses: Bool) {

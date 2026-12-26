@@ -109,6 +109,9 @@
 "Play a sound with alerts" = "알림 소리 내기";
 "Alert 1 minute before focus ends" = "집중이 끝나기 1분 전에 알리기";
 "Start and pause with ⌃⌥⌘P" = "⌃⌥⌘P로 시작하고 멈추기";
+"Remind me 5 minutes after a break" = "휴식이 끝나고 5분 뒤에 다시 알리기";
+"Only if focus has not started" = "집중을 시작하지 않았을 때만 알려요";
+"Your break ended %lld minutes ago" = "휴식이 끝난 지 %lld분 지났어요";
 "Works from any app" = "어느 앱에서나 돼요";
 "1 minute of focus left" = "집중 시간이 1분 남았어요";
 "Time to wrap up: %@" = "마무리할 시간이에요: %@";

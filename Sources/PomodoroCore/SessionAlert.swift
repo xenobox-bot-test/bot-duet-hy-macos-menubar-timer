@@ -11,6 +11,13 @@ public struct SessionAlert: Equatable, Sendable {
         self.offersMoreTime = offersMoreTime
     }
 
+    public init(minutesSinceBreak minutes: Int, taskTitle: String?, startOffer: StartOffer, strings: Strings = .main) {
+        title = strings("Your break ended \(minutes) minutes ago")
+        body = Self.readyToFocus(on: taskTitle, in: strings)
+        self.startOffer = startOffer
+        offersMoreTime = false
+    }
+
     public init(
         completed: SessionPhase,
         next: SessionPhase,
@@ -31,11 +38,15 @@ public struct SessionAlert: Equatable, Sendable {
         case .focus where nextHasStarted:
             body = taskTitle.map { strings("Focus has started: \($0)") } ?? strings("Focus has started.")
         case .focus:
-            body = taskTitle.map { strings("Ready to focus on \($0)?") } ?? strings("Ready to focus?")
+            body = Self.readyToFocus(on: taskTitle, in: strings)
         case .shortBreak:
             body = strings("Time for a short break.")
         case .longBreak:
             body = strings("Time for a long break.")
         }
+    }
+
+    private static func readyToFocus(on taskTitle: String?, in strings: Strings) -> String {
+        taskTitle.map { strings("Ready to focus on \($0)?") } ?? strings("Ready to focus?")
     }
 }

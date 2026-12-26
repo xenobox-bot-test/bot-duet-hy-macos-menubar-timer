@@ -24,6 +24,7 @@ public struct Backup: Codable, Equatable, Sendable {
         public let menuBarContent: MenuBarContent
         public let playsAlertSound: Bool
         public let warnsBeforeEnd: Bool?
+        public let remindsAfterBreak: Bool?
         public let usesGlobalShortcut: Bool?
 
         public init(
@@ -32,6 +33,7 @@ public struct Backup: Codable, Equatable, Sendable {
             menuBarContent: MenuBarContent,
             playsAlertSound: Bool,
             warnsBeforeEnd: Bool? = nil,
+            remindsAfterBreak: Bool? = nil,
             usesGlobalShortcut: Bool? = nil
         ) {
             self.timer = timer
@@ -39,6 +41,7 @@ public struct Backup: Codable, Equatable, Sendable {
             self.menuBarContent = menuBarContent
             self.playsAlertSound = playsAlertSound
             self.warnsBeforeEnd = warnsBeforeEnd
+            self.remindsAfterBreak = remindsAfterBreak
             self.usesGlobalShortcut = usesGlobalShortcut
         }
     }
