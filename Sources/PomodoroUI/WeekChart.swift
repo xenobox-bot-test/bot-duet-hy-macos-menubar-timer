@@ -29,8 +29,18 @@ struct WeekChart: View {
                 .accessibilityElement(children: .combine)
                 turnButton(strings("Next 7 days"), "chevron.right", to: page - 1, of: lastPage, key: "]")
             }
+            if page < lastPage, let comparison = comparison(of: days, onPage: page) {
+                Text(comparison)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             chart(days)
         }
+    }
+
+    private func comparison(of days: [DailyStatistics], onPage page: Int) -> String? {
+        let earlier = StatisticsPages.statistics(onPage: page + 1, endingAt: now, sessions: sessions)
+        return DailyStatistics.comparison(of: days, with: earlier, in: strings)
     }
 
     private func turnButton(

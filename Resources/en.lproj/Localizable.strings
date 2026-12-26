@@ -18,6 +18,9 @@
 "Today" = "Today";
 "%lld session, %@" = "%lld session, %@";
 "%lld sessions, %@" = "%lld sessions, %@";
+"Same as the 7 days before" = "Same as the 7 days before";
+"%@ more than the 7 days before" = "%@ more than the 7 days before";
+"%@ less than the 7 days before" = "%@ less than the 7 days before";
 "%lld h" = "%lld h";
 "%lld h %lld min" = "%lld h %lld min";
 "Day" = "Day";

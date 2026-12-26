@@ -18,6 +18,9 @@
 "Today" = "오늘";
 "%lld session, %@" = "집중 %lld회, %@";
 "%lld sessions, %@" = "집중 %lld회, %@";
+"Same as the 7 days before" = "그 전 7일과 같아요";
+"%@ more than the 7 days before" = "그 전 7일보다 %@ 더 집중했어요";
+"%@ less than the 7 days before" = "그 전 7일보다 %@ 덜 집중했어요";
 "%lld h" = "%lld시간";
 "%lld h %lld min" = "%lld시간 %lld분";
 "Day" = "날짜";
