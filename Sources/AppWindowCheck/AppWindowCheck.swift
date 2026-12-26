@@ -171,6 +171,17 @@ struct AppWindowCheck {
             (try? store.load())?.tasks.map(\.title) == original + ["Stay here", "Drag me"] ? true : nil
         }
         Self.report("task moved by dragging it")
+        let active = try store.load().activeTaskID
+        try click(try named("Stay here"))
+        try require("task picked by a click") {
+            (try? store.load()).flatMap { data in data.tasks.first { $0.id == data.activeTaskID }?.title } == "Stay here" ? true : nil
+        }
+        let pickedBefore = try store.load().tasks.first { $0.id == active }?.title
+        if let pickedBefore {
+            try click(try named(pickedBefore))
+            try require("task that was picked before") { (try? store.load())?.activeTaskID == active ? true : nil }
+        }
+        Self.report("tasks are still picked by a click")
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
