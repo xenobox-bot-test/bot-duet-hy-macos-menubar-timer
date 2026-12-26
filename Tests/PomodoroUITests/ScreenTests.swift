@@ -198,6 +198,7 @@ final class ScreenTests: XCTestCase {
         XCTAssertLessThan(foldedHeight, 100)
         XCTAssertLessThan(openedHeight, foldedHeight + 160)
         for task in tracker.doneTasks.dropFirst() { tracker.removeTask(task.id) }
+        tracker.forgetRemovedTask()
         XCTAssertEqual(NSHostingView(rootView: folded).fittingSize.height, foldedHeight)
     }
 
