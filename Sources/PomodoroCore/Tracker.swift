@@ -7,7 +7,7 @@ public final class Tracker {
     public private(set) var data: TrackerData
     public private(set) var storageError: String?
     public private(set) var unreadableFileCopy: URL?
-    public private(set) var removedTask: RemovedTask?
+    public private(set) var removedTasks: [RemovedTask] = []
     public private(set) var removedSession: RemovedSession?
     public private(set) var addedSession: AddedSession?
     public private(set) var editedSession: EditedSession?
@@ -119,33 +119,47 @@ public final class Tracker {
     }
 
     public func removeTask(_ id: UUID) {
-        guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
-        removedTask = RemovedTask(
-            task: data.tasks.remove(at: index),
-            index: index,
-            wasActive: data.activeTaskID == id,
-            wasInFocus: data.focusTaskID == id
-        )
-        if data.focusTaskID == id { data.focusTaskID = nil }
-        if data.activeTaskID == id { data.activeTaskID = nil }
+        removeTasks { $0.id == id }
+    }
+
+    public func removeDoneTasks() {
+        removeTasks(where: \.isDone)
+    }
+
+    private func removeTasks(where isRemoved: (TaskItem) -> Bool) {
+        let removed = data.tasks.enumerated().filter { isRemoved($0.element) }.map { index, task in
+            RemovedTask(
+                task: task,
+                index: index,
+                wasActive: data.activeTaskID == task.id,
+                wasInFocus: data.focusTaskID == task.id
+            )
+        }
+        guard !removed.isEmpty else { return }
+        removedTasks = removed
+        data.tasks.removeAll(where: isRemoved)
+        if removed.contains(where: \.wasInFocus) { data.focusTaskID = nil }
+        if removed.contains(where: \.wasActive) { data.activeTaskID = nil }
         save()
     }
 
-    public func restoreRemovedTask() {
-        guard let removed = removedTask else { return }
-        removedTask = nil
-        data.tasks.insert(removed.task, at: min(removed.index, data.tasks.count))
-        if removed.wasActive, data.activeTaskID == nil { data.activeTaskID = removed.task.id }
-        if removed.wasInFocus, data.focusTaskID == nil { data.focusTaskID = removed.task.id }
+    public func restoreRemovedTasks() {
+        guard !removedTasks.isEmpty else { return }
+        for removed in removedTasks {
+            data.tasks.insert(removed.task, at: min(removed.index, data.tasks.count))
+            if removed.wasActive, data.activeTaskID == nil { data.activeTaskID = removed.task.id }
+            if removed.wasInFocus, data.focusTaskID == nil { data.focusTaskID = removed.task.id }
+        }
+        removedTasks = []
         save()
     }
 
-    public func forgetRemovedTask() {
-        removedTask = nil
+    public func forgetRemovedTasks() {
+        removedTasks = []
     }
 
     public func beginFocus() {
-        removedTask = nil
+        removedTasks = []
         unfinishedFocus = nil
         guard data.focusTaskID != data.activeTaskID else { return }
         data.focusTaskID = data.activeTaskID
@@ -284,7 +298,7 @@ public final class Tracker {
         if activeTask?.isDone ?? true { data.activeTaskID = nil }
         data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
         unfinishedFocus = nil
-        removedTask = nil
+        removedTasks = []
         forgetLastChange()
         save()
     }
@@ -325,8 +339,8 @@ public final class Tracker {
         guard session.phase == .focus else { return }
         if let index = data.tasks.firstIndex(where: { $0.id == session.taskID }) {
             data.tasks[index].completedFocuses = max(0, data.tasks[index].completedFocuses + change)
-        } else if let removed = removedTask, removed.task.id == session.taskID {
-            removedTask?.task.completedFocuses = max(0, removed.task.completedFocuses + change)
+        } else if let index = removedTasks.firstIndex(where: { $0.task.id == session.taskID }) {
+            removedTasks[index].task.completedFocuses = max(0, removedTasks[index].task.completedFocuses + change)
         }
     }
 

@@ -21,14 +21,21 @@ struct TaskListView: View {
                 .onSubmit {
                     if tracker.addTask(titled: newTitle) != nil { newTitle = "" }
                 }
-            if let removed = tracker.removedTask {
-                RemovedTaskNotice(title: removed.task.title, tracker: tracker)
+            if !tracker.removedTasks.isEmpty {
+                RemovedTaskNotice(tracker: tracker)
             }
             rows(tracker.openTasks)
             if !tracker.doneTasks.isEmpty {
                 DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
-                    rows(tracker.doneTasks)
-                        .padding(.top, 6)
+                    VStack(alignment: .trailing, spacing: 6) {
+                        rows(tracker.doneTasks)
+                        if tracker.doneTasks.count > 1 {
+                            Button(strings("Delete all completed"), action: tracker.removeDoneTasks)
+                                .buttonStyle(.link)
+                                .help(strings("Their focus sessions stay in the log"))
+                        }
+                    }
+                    .padding(.top, 6)
                 }
             }
         }
@@ -75,19 +82,25 @@ struct TaskListView: View {
 
 struct RemovedTaskNotice: View {
     @Environment(\.strings) private var strings
-    let title: String
     let tracker: Tracker
+
+    private var text: String {
+        let removed = tracker.removedTasks
+        return removed.count == 1
+            ? strings("Deleted \(removed[0].task.title)")
+            : strings("Deleted \(removed.count) tasks")
+    }
 
     var body: some View {
         HStack {
-            Text(strings("Deleted \(title)"))
+            Text(text)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button(strings("Undo"), action: tracker.restoreRemovedTask)
+            Button(strings("Undo"), action: tracker.restoreRemovedTasks)
                 .buttonStyle(.link)
-            Button(action: tracker.forgetRemovedTask) {
+            Button(action: tracker.forgetRemovedTasks) {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.plain)
