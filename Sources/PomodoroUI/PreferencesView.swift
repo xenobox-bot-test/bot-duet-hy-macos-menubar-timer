@@ -16,6 +16,11 @@ struct PreferencesView: View {
                 get: { preferences.warnsBeforeEnd },
                 set: { preferences.setWarnsBeforeEnd($0) }
             ))
+            Toggle(strings("Remind me 5 minutes after a break"), isOn: Binding(
+                get: { preferences.remindsAfterBreak },
+                set: { preferences.setRemindsAfterBreak($0) }
+            ))
+            .help(strings("Only if focus has not started"))
             Toggle(strings("Start and pause with ⌃⌥⌘P"), isOn: Binding(
                 get: { preferences.usesGlobalShortcut },
                 set: { preferences.setUsesGlobalShortcut($0) }

@@ -3,9 +3,15 @@ import Foundation
 @MainActor
 public final class AppModel {
     public nonisolated static let moreMinutes = 5
+    static let reminderMinutes = 5
+    static let longestReminderDelay: TimeInterval = 300
 
     public let controller: TimerController
     public let tracker: Tracker
+    private let postAlert: (SessionAlert) -> Void
+    private let setKeepAwake: (Bool) -> Void
+    private let remindsAfterBreak: () -> Bool
+    private var missedStart: StartOffer?
 
     public init(
         controller: TimerController,
@@ -13,10 +19,14 @@ public final class AppModel {
         saveTimer: @escaping (PomodoroTimer) -> Void,
         postAlert: @escaping (SessionAlert) -> Void,
         setKeepAwake: @escaping (Bool) -> Void,
-        warnsBeforeEnd: @escaping () -> Bool = { false }
+        warnsBeforeEnd: @escaping () -> Bool = { false },
+        remindsAfterBreak: @escaping () -> Bool = { false }
     ) {
         self.controller = controller
         self.tracker = tracker
+        self.postAlert = postAlert
+        self.setKeepAwake = setKeepAwake
+        self.remindsAfterBreak = remindsAfterBreak
         controller.onTimerChange = saveTimer
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = setKeepAwake
@@ -28,16 +38,18 @@ public final class AppModel {
                 offersMoreTime: controller.canChangeLength(byMinutes: Self.moreMinutes)
             ))
         }
-        controller.onCompletion = { [unowned controller] completion in
+        controller.onCompletion = { [weak self, unowned controller] completion in
             tracker.record(completion)
             let next = controller.timer
+            let offer = next.isRunning ? nil : StartOffer(phase: next.phase, madeAt: completion.endedAt)
             postAlert(SessionAlert(
                 completed: completion.phase,
                 next: next.phase,
                 taskTitle: tracker.activeTask?.title,
                 nextHasStarted: next.isRunning,
-                startOffer: next.isRunning ? nil : StartOffer(phase: next.phase, madeAt: completion.endedAt)
+                startOffer: offer
             ))
+            self?.waitForStart(after: completion, offer)
         }
         if controller.timer.isRunning { setKeepAwake(true) }
         controller.refresh()
@@ -61,6 +73,29 @@ public final class AppModel {
 
     public func tick() {
         controller.refresh()
+        remindOfMissedStart()
         tracker.retryFailedSave(at: controller.now)
+    }
+
+    private func waitForStart(after completion: PomodoroTimer.Completion, _ offer: StartOffer?) {
+        guard completion.phase.isBreak, let offer, remindsAfterBreak() else { return }
+        missedStart = offer
+        setKeepAwake(true)
+    }
+
+    private func remindOfMissedStart() {
+        guard let offer = missedStart else { return }
+        let timer = controller.timer
+        let late = controller.now.timeIntervalSince(offer.madeAt) - TimeInterval(Self.reminderMinutes * 60)
+        let isWaiting = timer.status == .idle && timer.phase == offer.phase && remindsAfterBreak()
+        if isWaiting, late < 0 { return }
+        missedStart = nil
+        if !timer.isRunning { setKeepAwake(false) }
+        guard isWaiting, late <= Self.longestReminderDelay else { return }
+        postAlert(SessionAlert(
+            minutesSinceBreak: Self.reminderMinutes,
+            taskTitle: tracker.activeTask?.title,
+            startOffer: offer
+        ))
     }
 }

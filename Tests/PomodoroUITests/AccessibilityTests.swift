@@ -179,7 +179,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Start and pause with ⌃⌥⌘P, 1"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Start and pause with ⌃⌥⌘P, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
