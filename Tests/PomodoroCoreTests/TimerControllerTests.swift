@@ -65,6 +65,45 @@ final class TimerControllerTests: XCTestCase {
         XCTAssertEqual(controller.timer.completedFocusesInCycle, 1)
     }
 
+    func testWaitingTimeCountsFromTheEndForAnHour() {
+        let clock = TestClock()
+        let controller = makeController(clock)
+        clock.date += 600
+        controller.refresh()
+        XCTAssertNil(controller.minutesWaiting)
+        controller.toggle()
+        clock.date += 100 + 59
+        controller.refresh()
+        XCTAssertNil(controller.minutesWaiting)
+        clock.date += 1
+        controller.refresh()
+        XCTAssertEqual(controller.minutesWaiting, 1)
+        clock.date += 59 * 60
+        controller.refresh()
+        XCTAssertEqual(controller.minutesWaiting, 60)
+        clock.date += 60
+        controller.refresh()
+        XCTAssertNil(controller.minutesWaiting)
+    }
+
+    func testWaitingTimeEndsWhenTheNextPhaseStartsOrIsSkipped() {
+        let clock = TestClock()
+        let controller = makeController(clock)
+        controller.toggle()
+        clock.date += 220
+        controller.refresh()
+        XCTAssertEqual(controller.minutesWaiting, 2)
+        controller.skip()
+        XCTAssertEqual(controller.timer.phase, .focus)
+        XCTAssertNil(controller.minutesWaiting)
+        controller.toggle()
+        XCTAssertNil(controller.minutesWaiting)
+        controller.toggle()
+        clock.date += 120
+        controller.refresh()
+        XCTAssertNil(controller.minutesWaiting)
+    }
+
     func testSkipDoesNotRecordCompletion() {
         let controller = makeController(TestClock())
         controller.toggle()

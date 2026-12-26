@@ -5,6 +5,7 @@ import Observation
 @Observable
 public final class TimerController {
     static let warningTime: TimeInterval = 60
+    static let longestWait = 60
 
     public private(set) var timer: PomodoroTimer {
         didSet {
@@ -48,6 +49,16 @@ public final class TimerController {
 
     public var progress: Double {
         1 - timer.remaining(at: now) / timer.phaseDuration
+    }
+
+    public var minutesWaiting: Int? {
+        guard
+            timer.status == .idle,
+            let lastCompletion,
+            lastCompletion.phase.isBreak != timer.phase.isBreak
+        else { return nil }
+        let minutes = Int(now.timeIntervalSince(lastCompletion.endedAt) / 60)
+        return (1...Self.longestWait).contains(minutes) ? minutes : nil
     }
 
     var isFocusEndingSoon: Bool {
