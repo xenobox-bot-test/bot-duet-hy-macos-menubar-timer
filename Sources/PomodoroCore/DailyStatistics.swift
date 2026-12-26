@@ -26,10 +26,17 @@ public struct DailyStatistics: Equatable, Sendable {
     }
 
     static func summary(count: Int, time: TimeInterval, in strings: Strings) -> String {
-        let minutes = Int(time / 60)
+        let length = Self.length(of: time, in: strings)
         return count == 1
-            ? strings("\(count) session, \(minutes) min")
-            : strings("\(count) sessions, \(minutes) min")
+            ? strings("\(count) session, \(length)")
+            : strings("\(count) sessions, \(length)")
+    }
+
+    static func length(of time: TimeInterval, in strings: Strings) -> String {
+        let total = Int(time / 60)
+        let (hours, minutes) = total.quotientAndRemainder(dividingBy: 60)
+        if hours == 0 { return strings("\(minutes) min") }
+        return minutes == 0 ? strings("\(hours) h") : strings("\(hours) h \(minutes) min")
     }
 
     public static func recentDays(

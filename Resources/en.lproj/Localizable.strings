@@ -16,8 +16,10 @@
 "Add a task" = "Add a task";
 "Task name" = "Task name";
 "Today" = "Today";
-"%lld session, %lld min" = "%lld session, %lld min";
-"%lld sessions, %lld min" = "%lld sessions, %lld min";
+"%lld session, %@" = "%lld session, %@";
+"%lld sessions, %@" = "%lld sessions, %@";
+"%lld h" = "%lld h";
+"%lld h %lld min" = "%lld h %lld min";
 "Day" = "Day";
 "Minutes" = "Minutes";
 "Daily goal: %@" = "Daily goal: %@";

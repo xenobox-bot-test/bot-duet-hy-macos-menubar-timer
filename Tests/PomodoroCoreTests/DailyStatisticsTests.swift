@@ -37,6 +37,17 @@ final class DailyStatisticsTests: XCTestCase {
         XCTAssertEqual(two.summary(), "2 sessions, 50 min")
     }
 
+    func testLongFocusIsWrittenInHoursAndMinutes() {
+        func summary(_ minutes: Double) -> String {
+            let session = SessionRecord(phase: .focus, duration: minutes * 60, endedAt: date(25, 9))
+            return DailyStatistics(sessions: [session], day: date(25, 12), calendar: calendar).summary()
+        }
+        XCTAssertEqual(summary(59.99), "1 session, 59 min")
+        XCTAssertEqual(summary(60), "1 session, 1 h")
+        XCTAssertEqual(summary(61), "1 session, 1 h 1 min")
+        XCTAssertEqual(summary(1250), "1 session, 20 h 50 min")
+    }
+
     func testSessionsStayOnTheDayTheyEndedAfterTravel() {
         let sessions = [
             SessionRecord(

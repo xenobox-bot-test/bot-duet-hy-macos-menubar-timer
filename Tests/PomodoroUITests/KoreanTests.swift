@@ -67,6 +67,9 @@ final class KoreanTests: XCTestCase {
         let now = Date()
         let session = SessionRecord(phase: .focus, duration: 1500, endedAt: now)
         XCTAssertEqual(DailyStatistics(sessions: [session], day: now).summary(in: strings), "집중 1회, 25분")
+        let long = [SessionRecord(phase: .focus, duration: 7500, endedAt: now), session]
+        XCTAssertEqual(DailyStatistics(sessions: long, day: now).summary(in: strings), "집중 2회, 2시간 30분")
+        XCTAssertEqual(DailyStatistics(sessions: Array(long.prefix(1)), day: now).summary(in: strings), "집중 1회, 2시간 5분")
         XCTAssertEqual(GoalProgress(completed: 3, target: 8)?.summary(in: strings), "8회 중 3회")
     }
 
