@@ -125,7 +125,7 @@ struct SessionLogList: View {
                         }
                     }
                 }
-                .frame(height: min(160, CGFloat(indices.count) * 40))
+                .frame(height: min(160, indices.reduce(0) { $0 + SessionRow.height(of: tracker.data.sessions[$1]) }))
                 .id(selection.day)
             }
         }
@@ -182,6 +182,8 @@ private struct SessionLogDayPicker: View {
 }
 
 private struct SessionRow: View {
+    static func height(of session: SessionRecord) -> CGFloat { session.note == nil ? 40 : 56 }
+
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     let session: SessionRecord
@@ -214,6 +216,12 @@ private struct SessionRow: View {
                     Text(endedAt)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let note = session.note {
+                        Text(note)
+                            .font(.caption)
+                            .lineLimit(1)
+                            .help(note)
+                    }
                 }
                 Spacer()
                 Text(strings("\(minutes) min"))

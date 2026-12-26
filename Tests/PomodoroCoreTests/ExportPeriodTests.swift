@@ -86,7 +86,7 @@ final class ExportPeriodTests: XCTestCase {
         )
         XCTAssertEqual(
             SessionCSV.text(from: records),
-            "Ended at,Time zone,Type,Minutes,Task\r\n2026-12-25T09:00:00+09:00,Asia/Seoul,Focus,25,Write report\r\n"
+            "Ended at,Time zone,Type,Minutes,Task,Note\r\n2026-12-25T09:00:00+09:00,Asia/Seoul,Focus,25,Write report,\r\n"
         )
     }
 }

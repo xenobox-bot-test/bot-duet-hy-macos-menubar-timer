@@ -401,6 +401,28 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data.sessions.map(\.duration), [1500])
     }
 
+    func testNoteIsWrittenInTheFormAndReadInTheLog() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 3600))
+        let log = SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
+        let height = NSHostingView(rootView: log).fittingSize.height
+        let saved = SavedSession(session: tracker.data.sessions[0], index: 0)
+        let form = SessionForm(tracker: tracker, now: date, editing: saved, onClose: {}).frame(width: 268)
+        assertReads(read("note form en", form, in: english), ["TextField: Note"])
+        assertReads(read("note form ko", form, in: try korean()), ["TextField: 메모"])
+        assertShows(try ScreenReader.read("note form", form), ["Note", "What you did", "Length in minutes"])
+        var entry = SessionEntry(of: saved.session)
+        entry.note = "First draft"
+        XCTAssertTrue(tracker.updateSession(saved, to: entry, at: date))
+        tracker.record(PomodoroTimer.Completion(phase: .shortBreak, duration: 300, endedAt: date - 3300))
+        assertReads(read("note log", log, in: english), ["Focus: Write report, ", "First draft"])
+        assertShows(try ScreenReader.read("note log", log), ["Write report", "First draft", "Short Break"])
+        XCTAssertGreaterThanOrEqual(NSHostingView(rootView: log).fittingSize.height, height + 56)
+        let edited = SavedSession(session: tracker.data.sessions[0], index: 0)
+        let again = SessionForm(tracker: tracker, now: date, editing: edited, onClose: {}).frame(width: 268)
+        assertReads(read("note form again", again, in: english), ["TextField: Note, First draft"])
+    }
+
     func testSavedSessionIsEditedFromTheLog() throws {
         tracker.addTask(titled: "Write report")
         tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 3600))

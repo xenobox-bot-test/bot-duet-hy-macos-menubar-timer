@@ -11,20 +11,32 @@ public struct SessionEntry: Equatable, Sendable {
     public var taskID: UUID?
     public var endedAt: Date
     public var minutes: Int
+    public var note: String
 
-    public init(taskID: UUID?, endedAt: Date, minutes: Int) {
+    public init(taskID: UUID?, endedAt: Date, minutes: Int, note: String = "") {
         self.taskID = taskID
         self.endedAt = endedAt
         self.minutes = minutes
+        self.note = note
     }
 
     public init(of session: SessionRecord) {
-        self.init(taskID: session.taskID, endedAt: session.endedAt, minutes: Int(session.duration / 60))
+        self.init(
+            taskID: session.taskID,
+            endedAt: session.endedAt,
+            minutes: Int(session.duration / 60),
+            note: session.note ?? ""
+        )
     }
 
     public func problem(at now: Date) -> Problem? {
         guard Self.minutesRange.contains(minutes) else { return .length }
         return endedAt > now ? .endsInTheFuture : nil
+    }
+
+    var savedNote: String? {
+        let words = note.split(whereSeparator: \.isWhitespace)
+        return words.isEmpty ? nil : words.joined(separator: " ")
     }
 
     var duration: TimeInterval { TimeInterval(minutes) * 60 }

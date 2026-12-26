@@ -259,7 +259,8 @@ public final class Tracker {
             duration: missed.duration,
             endedAt: missed.endedAt,
             taskID: data.tasks.contains { $0.id == missed.taskID } ? missed.taskID : nil,
-            timeZoneIdentifier: timeZone().identifier
+            timeZoneIdentifier: timeZone().identifier,
+            note: missed.savedNote
         )
         let index = insertInOrder(session)
         forgetLastChange()
@@ -306,7 +307,8 @@ public final class Tracker {
             duration: entry.minutes == SessionEntry(of: old).minutes ? old.duration : entry.duration,
             endedAt: entry.endedAt,
             taskID: old.phase == .focus && isKnownTask ? entry.taskID : nil,
-            timeZoneIdentifier: old.timeZoneIdentifier
+            timeZoneIdentifier: old.timeZoneIdentifier,
+            note: entry.savedNote
         )
         data.sessions.remove(at: index)
         let newIndex = insertInOrder(session)
