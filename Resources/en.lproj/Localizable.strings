@@ -29,6 +29,8 @@
 "Focused %lld days in a row" = "Focused %lld days in a row";
 "Goal reached %lld days in a row" = "Goal reached %lld days in a row";
 "off" = "off";
+"Daily goal reached: %lld session" = "Daily goal reached: %lld session";
+"Daily goal reached: %lld sessions" = "Daily goal reached: %lld sessions";
 "Goal reached" = "Goal reached";
 "%lld of %lld session" = "%lld of %lld session";
 "%lld of %lld sessions" = "%lld of %lld sessions";

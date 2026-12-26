@@ -24,13 +24,18 @@ public struct SessionAlert: Equatable, Sendable {
         taskTitle: String? = nil,
         nextHasStarted: Bool = false,
         startOffer: StartOffer? = nil,
+        reachedGoal: Int? = nil,
         strings: Strings = .main
     ) {
         self.startOffer = startOffer
         offersMoreTime = false
         switch completed {
         case .focus:
-            title = strings("Focus session done")
+            title = reachedGoal.map { goal in
+                goal == 1
+                    ? strings("Daily goal reached: \(goal) session")
+                    : strings("Daily goal reached: \(goal) sessions")
+            } ?? strings("Focus session done")
         case .shortBreak, .longBreak:
             title = strings("Break is over")
         }
