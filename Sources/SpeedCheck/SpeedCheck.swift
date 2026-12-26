@@ -52,7 +52,7 @@ struct SpeedCheck {
         }
         report(label, "focus hours") { _ = FocusHours(sessions: data.sessions, from: now - 84 * 24 * 3600, to: now) }
         report(label, "12 weeks") { _ = FocusCalendar.statistics(endingAt: now, sessions: data.sessions) }
-        report(label, "focus by task, 7 days") { _ = TaskFocus.breakdown(of: data, days: 7, endingAt: now) }
+        report(label, "focus by task, 30 days") { _ = TaskFocus.breakdown(of: data, days: 30, endingAt: now) }
         report(label, "csv, all") { _ = SessionCSV.fileContents(from: data) }
 
         let tracker = Tracker(store: store)

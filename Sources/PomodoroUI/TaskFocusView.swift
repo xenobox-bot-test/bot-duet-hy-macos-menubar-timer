@@ -20,8 +20,8 @@ struct TaskFocusDetails: View {
     @Environment(\.locale) private var locale
     let data: TrackerData
     let now: Date
+    @State var days = 1
     var copy: (String) -> Void = { Clipboard.copy($0) }
-    @State private var days = 1
     @State private var copiedText: String?
 
     var body: some View {
@@ -30,6 +30,7 @@ struct TaskFocusDetails: View {
             Picker(strings("Period"), selection: $days) {
                 Text(strings("Today")).tag(1)
                 Text(strings("Last 7 days")).tag(7)
+                Text(strings("Last 30 days")).tag(30)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
