@@ -368,7 +368,7 @@ final class AccessibilityTests: XCTestCase {
         }
         let earlier = AccessibilityReader.Step.press("Earlier day")
         XCTAssertFalse(read("band latest", log(), in: english).contains { $0.contains("Sessions from") })
-        assertReads(read("band en", log(), in: english, after: [earlier]), ["Sessions from 12:48", "to 3:18"])
+        assertReads(read("band en", log(), in: english, after: [earlier]), ["StaticText: Sessions from 12:48", "to 3:18"])
         XCTAssertFalse(read("band one session", log(), in: english, after: [earlier, earlier]).contains { $0.contains("Sessions from") })
         let timeline = try XCTUnwrap(DayTimeline(sessions: Array(tracker.data.sessions.dropFirst())))
         let band = DayTimelineView(timeline: timeline).frame(width: 268)

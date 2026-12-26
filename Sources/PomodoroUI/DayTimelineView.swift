@@ -35,5 +35,6 @@ struct DayTimelineView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(strings("Sessions from \(start) to \(end)"))
+        .accessibilityAddTraits(.isStaticText)
     }
 }
