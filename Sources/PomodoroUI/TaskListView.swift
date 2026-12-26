@@ -25,7 +25,7 @@ struct TaskListView: View {
                 }
                 .onChange(of: newTitle) { _, text in addPastedLines(text) }
             TaskChangeNotice(tracker: tracker)
-            if tracker.data.tasks.count >= TaskSearch.smallestList || !query.isEmpty { searchField }
+            if isLong || !query.isEmpty { searchField }
             if TaskSearch.words(in: query).isEmpty {
                 allTasks
             } else {
@@ -40,6 +40,10 @@ struct TaskListView: View {
             .opacity(0)
             .accessibilityHidden(true)
         }
+    }
+
+    private var isLong: Bool {
+        (showsDone ? tracker.data.tasks : tracker.openTasks).count >= TaskSearch.smallestList
     }
 
     private var searchField: some View {
