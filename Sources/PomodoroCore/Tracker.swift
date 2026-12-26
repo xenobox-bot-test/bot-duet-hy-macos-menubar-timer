@@ -7,6 +7,7 @@ public final class Tracker {
     public private(set) var data: TrackerData
     public private(set) var storageError: String?
     public private(set) var unreadableFileCopy: URL?
+    public private(set) var addedTasks: Set<UUID> = []
     public private(set) var removedTasks: [RemovedTask] = []
     public private(set) var removedSession: RemovedSession?
     public private(set) var addedSession: AddedSession?
@@ -50,6 +51,23 @@ public final class Tracker {
         if data.activeTaskID == nil { setActiveTask(task.id) }
         save()
         return task
+    }
+
+    public func addTasks(titled titles: [String]) {
+        let tasks = titles.compactMap(Self.cleaned).map { TaskItem(title: $0) }
+        guard let first = tasks.first else { return }
+        data.tasks += tasks
+        if data.activeTaskID == nil { setActiveTask(first.id) }
+        forgetTaskChange()
+        addedTasks = Set(tasks.map(\.id))
+        save()
+    }
+
+    public func takeBackAddedTasks() {
+        let added = addedTasks
+        guard !added.isEmpty else { return }
+        removeTasks { added.contains($0.id) }
+        forgetTaskChange()
     }
 
     @discardableResult
@@ -136,6 +154,7 @@ public final class Tracker {
             )
         }
         guard !removed.isEmpty else { return }
+        forgetTaskChange()
         removedTasks = removed
         data.tasks.removeAll(where: isRemoved)
         if removed.contains(where: \.wasInFocus) { data.focusTaskID = nil }
@@ -154,12 +173,13 @@ public final class Tracker {
         save()
     }
 
-    public func forgetRemovedTasks() {
+    public func forgetTaskChange() {
+        addedTasks = []
         removedTasks = []
     }
 
     public func beginFocus() {
-        removedTasks = []
+        forgetTaskChange()
         unfinishedFocus = nil
         guard data.focusTaskID != data.activeTaskID else { return }
         data.focusTaskID = data.activeTaskID
@@ -298,7 +318,7 @@ public final class Tracker {
         if activeTask?.isDone ?? true { data.activeTaskID = nil }
         data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
         unfinishedFocus = nil
-        removedTasks = []
+        forgetTaskChange()
         forgetLastChange()
         save()
     }

@@ -68,6 +68,7 @@
 "Delete all completed" = "Delete all completed";
 "Their focus sessions stay in the log" = "Their focus sessions stay in the log";
 "Deleted %lld tasks" = "Deleted %lld tasks";
+"Added %lld tasks" = "Added %lld tasks";
 "Deleted task" = "Deleted task";
 "%lld min" = "%lld min";
 "Your saved records could not be read. The old file was kept, and new records start from zero." = "Your saved records could not be read. The old file was kept, and new records start from zero.";

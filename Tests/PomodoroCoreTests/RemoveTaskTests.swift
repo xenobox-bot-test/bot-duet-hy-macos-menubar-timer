@@ -124,7 +124,7 @@ final class RemoveTaskTests: XCTestCase {
         XCTAssertEqual(tracker.removedTasks, [])
 
         tracker.removeTask(ids[1])
-        tracker.forgetRemovedTasks()
+        tracker.forgetTaskChange()
         XCTAssertEqual(tracker.removedTasks, [])
 
         tracker.removeTask(ids[2])

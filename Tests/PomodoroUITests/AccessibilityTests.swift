@@ -265,6 +265,16 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data, before)
     }
 
+    func testPastedTasksCanBeTakenBack() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.addTasks(titled: ["Read book", "Call bank"])
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        assertReads(read("tasks added ko", list, in: try korean()), ["작업 2개를 더했어요", "되돌리기"])
+        let undone = read("tasks added", list, in: english, after: [.press("Undo")])
+        XCTAssertFalse(undone.contains { $0.contains("Added") || $0.contains("Deleted") })
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
+    }
+
     func testSessionRowsAreReadAsOneItemWithTheirOwnDeleteButton() throws {
         tracker.addTask(titled: "Write report")
         controller.onCompletion = tracker.record

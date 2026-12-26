@@ -68,6 +68,7 @@
 "Delete all completed" = "완료한 작업 모두 지우기";
 "Their focus sessions stay in the log" = "집중한 기록은 그대로 남아요";
 "Deleted %lld tasks" = "작업 %lld개를 지웠어요";
+"Added %lld tasks" = "작업 %lld개를 더했어요";
 "Deleted task" = "지운 작업";
 "%lld min" = "%lld분";
 "Your saved records could not be read. The old file was kept, and new records start from zero." = "저장된 기록을 읽지 못했어요. 예전 파일은 그대로 보관했고, 새 기록은 처음부터 쌓여요.";
