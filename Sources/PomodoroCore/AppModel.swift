@@ -11,6 +11,9 @@ public final class AppModel {
     private let postAlert: (SessionAlert) -> Void
     private let setKeepAwake: (Bool) -> Void
     private let remindsAfterBreak: () -> Bool
+    private let keepsScreenOn: () -> Bool
+    private let setScreenOn: (Bool) -> Void
+    private var isScreenKeptOn = false
     private var missedStart: StartOffer?
 
     public init(
@@ -21,13 +24,17 @@ public final class AppModel {
         setKeepAwake: @escaping (Bool) -> Void,
         warnsBeforeEnd: @escaping () -> Bool = { false },
         remindsAfterBreak: @escaping () -> Bool = { false },
-        dailyGoal: @escaping () -> Int = { 0 }
+        dailyGoal: @escaping () -> Int = { 0 },
+        keepsScreenOn: @escaping () -> Bool = { false },
+        setScreenOn: @escaping (Bool) -> Void = { _ in }
     ) {
         self.controller = controller
         self.tracker = tracker
         self.postAlert = postAlert
         self.setKeepAwake = setKeepAwake
         self.remindsAfterBreak = remindsAfterBreak
+        self.keepsScreenOn = keepsScreenOn
+        self.setScreenOn = setScreenOn
         controller.onTimerChange = saveTimer
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = setKeepAwake
@@ -76,7 +83,16 @@ public final class AppModel {
     public func tick() {
         controller.refresh()
         remindOfMissedStart()
+        updateScreen()
         tracker.retryFailedSave(at: controller.now)
+    }
+
+    private func updateScreen() {
+        let timer = controller.timer
+        let keepsOn = timer.isRunning && timer.phase == .focus && keepsScreenOn()
+        guard keepsOn != isScreenKeptOn else { return }
+        isScreenKeptOn = keepsOn
+        setScreenOn(keepsOn)
     }
 
     private static func goal(

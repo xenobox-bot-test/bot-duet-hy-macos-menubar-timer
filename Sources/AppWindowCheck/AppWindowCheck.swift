@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import IOKit.pwr_mgt
 import PomodoroCore
 
 struct CheckFailure: Error, CustomStringConvertible {
@@ -124,10 +125,27 @@ struct AppWindowCheck {
         try require("running timer") { menuBarText != paused ? true : nil }
         tellAppsTheScreenIsLocked()
         try expect("timer that runs on while the setting is off", !isStill)
+        try expect("screen that may turn off while the setting is off", !screenIsKeptOn)
+        try set("Keep the screen on during focus", isOn: true)
+        try require("screen kept on during focus") { screenIsKeptOn ? true : nil }
+        Self.report("screen is kept on during focus")
         try set("Pause focus when the screen locks", isOn: true)
         tellAppsTheScreenIsLocked()
         pause(0.5)
         try expect("focus paused by the lock", isStill)
+        try require("screen that may turn off after a pause") { screenIsKeptOn ? nil : true }
+        Self.report("screen may turn off after a pause")
+    }
+
+    private var screenIsKeptOn: Bool {
+        var assertions: Unmanaged<CFDictionary>?
+        guard
+            IOPMCopyAssertionsByProcess(&assertions) == kIOReturnSuccess,
+            let all = assertions?.takeRetainedValue() as? [NSNumber: [[String: Any]]]
+        else { return false }
+        return all[NSNumber(value: app.processIdentifier)]?.contains {
+            $0[kIOPMAssertionTypeKey] as? String == kIOPMAssertPreventUserIdleDisplaySleep
+        } ?? false
     }
 
     private func tellAppsTheScreenIsLocked() {
@@ -213,6 +231,7 @@ struct AppWindowCheck {
         let box = try require("setting") {
             find(in: root) { role($0) == kAXCheckBoxRole && names($0).contains(setting) }
         }
+        try bringIntoSettingsWindow(box)
         try click(box)
         try require("changed setting") { attribute(kAXValueAttribute, of: box) == (isOn ? 1 : 0) ? true : nil }
         try closeWithTheKeyboard()
@@ -253,14 +272,38 @@ struct AppWindowCheck {
         try require("visible \(names(element))") { () -> Bool? in
             guard let target = frame(of: element), let edge = frame(of: footer)?.minY else { return nil }
             if target.maxY < edge { return true }
-            let event = CGEvent(
-                scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -40, wheel2: 0, wheel3: 0
-            )
-            event?.location = CGPoint(x: target.midX, y: edge - 60)
-            event?.post(tap: .cghidEventTap)
-            pause(0.2)
+            turnWheel(by: -40, at: CGPoint(x: target.midX, y: edge - 60))
             return nil
         }
+    }
+
+    private func turnWheel(by distance: Int32, at point: CGPoint) {
+        let event = CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: distance, wheel2: 0, wheel3: 0
+        )
+        event?.location = point
+        event?.post(tap: .cghidEventTap)
+        pause(0.2)
+    }
+
+    private func clickInSettingsWindow(_ name: String) throws {
+        let element = try named(name)
+        try bringIntoSettingsWindow(element)
+        try click(element)
+    }
+
+    private func bringIntoSettingsWindow(_ element: AXUIElement) throws {
+        try require("\(names(element)) inside the settings window") { () -> Bool? in
+            guard let target = frame(of: element), let window = settingsWindow.flatMap({ frame(of: $0) }) else { return nil }
+            if target.minY >= window.minY + 28, target.maxY <= window.maxY { return true }
+            turnWheel(by: target.maxY > window.maxY ? -40 : 40, at: CGPoint(x: window.midX, y: window.midY))
+            return nil
+        }
+    }
+
+    private var settingsWindowIsOnScreen: Bool {
+        guard let window = settingsWindow.flatMap({ frame(of: $0) }), let screen = NSScreen.screens.first else { return false }
+        return window.maxY <= screen.frame.maxY - screen.visibleFrame.minY
     }
 
     private func saveAndRestoreFiles(in folder: URL) throws {
@@ -275,7 +318,7 @@ struct AppWindowCheck {
         try openPopover()
         press(43, [.maskCommand])
         try expectSettingsWindow("before the backup")
-        try click(try named("Back up"))
+        try clickInSettingsWindow("Back up")
         try choose(folder.path, in: "Save")
         let file = try savedFile("json", in: folder)
         try expect("backup file", try Backup(fileContents: Data(contentsOf: file)).records == original)
@@ -288,14 +331,15 @@ struct AppWindowCheck {
         let changed = try store.load()
         press(43, [.maskCommand])
         try expectSettingsWindow("before restoring")
-        try click(try named("Restore from a backup"))
+        try clickInSettingsWindow("Restore from a backup")
         try choose(file.path, in: "Open")
         try require("confirmation") { find(in: root) { names($0).contains("Restore this backup?") } }
         try click(try button("Restore"))
         try require("restored records") { savedRecords(match: original, in: store) ? true : nil }
         _ = try named("Backup restored.")
         Self.report("restored records are right")
-        try click(try named("Undo"))
+        try expect("settings window that stays above the Dock", settingsWindowIsOnScreen)
+        try clickInSettingsWindow("Undo")
         try require("records from before the restore") { savedRecords(match: changed, in: store) ? true : nil }
         Self.report("undo brought the earlier records back")
     }

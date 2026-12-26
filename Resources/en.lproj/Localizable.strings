@@ -185,3 +185,5 @@
 "Edit %@, %@" = "Edit %@, %@";
 "Save changes" = "Save changes";
 "Sessions from %@ to %@" = "Sessions from %@ to %@";
+"Keep the screen on during focus" = "Keep the screen on during focus";
+"During breaks the screen turns off as usual" = "During breaks the screen turns off as usual";
