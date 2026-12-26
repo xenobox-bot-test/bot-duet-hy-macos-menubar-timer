@@ -90,7 +90,7 @@ struct AppWindowCheck {
 
     private var isStill: Bool {
         let before = menuBarText
-        pause(1.5)
+        pause(1.2)
         return !before.isEmpty && menuBarText == before
     }
 
@@ -126,10 +126,9 @@ struct AppWindowCheck {
         tellAppsTheScreenIsLocked()
         try expect("timer that runs on while the setting is off", !isStill)
         try expect("screen that may turn off while the setting is off", !screenIsKeptOn)
-        try set("Keep the screen on during focus", isOn: true)
+        try set("Keep the screen on during focus", "Pause focus when the screen locks", isOn: true)
         try require("screen kept on during focus") { screenIsKeptOn ? true : nil }
         Self.report("screen is kept on during focus")
-        try set("Pause focus when the screen locks", isOn: true)
         tellAppsTheScreenIsLocked()
         pause(0.5)
         try expect("focus paused by the lock", isStill)
@@ -224,16 +223,18 @@ struct AppWindowCheck {
         }
     }
 
-    private func set(_ setting: String, isOn: Bool) throws {
+    private func set(_ settings: String..., isOn: Bool) throws {
         try openPopover()
         press(43, [.maskCommand])
         try expectSettingsWindow("before the setting")
-        let box = try require("setting") {
-            find(in: root) { role($0) == kAXCheckBoxRole && names($0).contains(setting) }
+        for setting in settings {
+            let box = try require("setting") {
+                find(in: root) { role($0) == kAXCheckBoxRole && names($0).contains(setting) }
+            }
+            try bringIntoSettingsWindow(box)
+            try click(box)
+            try require("changed setting") { attribute(kAXValueAttribute, of: box) == (isOn ? 1 : 0) ? true : nil }
         }
-        try bringIntoSettingsWindow(box)
-        try click(box)
-        try require("changed setting") { attribute(kAXValueAttribute, of: box) == (isOn ? 1 : 0) ? true : nil }
         try closeWithTheKeyboard()
     }
 
@@ -514,7 +515,7 @@ struct AppWindowCheck {
         var last: CGRect?
         return try require("steady position for \(names(element))") {
             let previous = last
-            pause(0.2)
+            pause(0.1)
             last = frame(of: element)
             return last == previous ? last : nil
         }
@@ -528,7 +529,7 @@ struct AppWindowCheck {
             let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
             event?.flags = []
             event?.post(tap: .cghidEventTap)
-            pause(0.1)
+            pause(0.05)
         }
     }
 
