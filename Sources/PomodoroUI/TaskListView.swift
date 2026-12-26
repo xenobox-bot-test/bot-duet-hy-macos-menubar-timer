@@ -21,9 +21,8 @@ struct TaskListView: View {
                 .onSubmit {
                     if tracker.addTask(titled: newTitle) != nil { newTitle = "" }
                 }
-            if !tracker.removedTasks.isEmpty {
-                RemovedTaskNotice(tracker: tracker)
-            }
+                .onChange(of: newTitle) { _, text in addPastedLines(text) }
+            TaskChangeNotice(tracker: tracker)
             rows(tracker.openTasks)
             if !tracker.doneTasks.isEmpty {
                 DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
@@ -46,6 +45,17 @@ struct TaskListView: View {
             }
             .opacity(0)
             .accessibilityHidden(true)
+        }
+    }
+
+    private func addPastedLines(_ text: String) {
+        guard text.contains(where: \.isNewline) else { return }
+        let titles = TaskLines.titles(in: text)
+        if titles.count > 1 {
+            tracker.addTasks(titled: titles)
+            newTitle = ""
+        } else {
+            newTitle = titles.first ?? ""
         }
     }
 
@@ -80,27 +90,31 @@ struct TaskListView: View {
     }
 }
 
-struct RemovedTaskNotice: View {
+struct TaskChangeNotice: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
 
-    private var text: String {
+    var body: some View {
         let removed = tracker.removedTasks
-        return removed.count == 1
-            ? strings("Deleted \(removed[0].task.title)")
-            : strings("Deleted \(removed.count) tasks")
+        if !tracker.addedTasks.isEmpty {
+            notice(strings("Added \(tracker.addedTasks.count) tasks"), undo: tracker.takeBackAddedTasks)
+        } else if removed.count == 1 {
+            notice(strings("Deleted \(removed[0].task.title)"), undo: tracker.restoreRemovedTasks)
+        } else if !removed.isEmpty {
+            notice(strings("Deleted \(removed.count) tasks"), undo: tracker.restoreRemovedTasks)
+        }
     }
 
-    var body: some View {
+    private func notice(_ text: String, undo: @escaping () -> Void) -> some View {
         HStack {
             Text(text)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button(strings("Undo"), action: tracker.restoreRemovedTasks)
+            Button(strings("Undo"), action: undo)
                 .buttonStyle(.link)
-            Button(action: tracker.forgetRemovedTasks) {
+            Button(action: tracker.forgetTaskChange) {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.plain)

@@ -34,9 +34,10 @@ struct AppWindowCheck {
         case "shortcut": try check.useShortcut()
         case "chart": try check.openDayFromChart()
         case "small-timer": try check.useSmallTimer()
+        case "paste": try check.pasteTasks()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|paste|files <folder>")
         }
     }
 
@@ -104,6 +105,24 @@ struct AppWindowCheck {
         try click(try button("Hide the small timer"))
         try require("hidden small timer") { smallTimerFrame == nil ? true : nil }
         Self.report("small timer is hidden again")
+    }
+
+    private func pasteTasks() throws {
+        let store = TrackerStore.applicationSupport()
+        let original = try store.load().tasks.map(\.title)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString("- Buy milk\n- Call bank\n", forType: .string)
+        try openPopover()
+        try click(try named("Add a task"))
+        press(9, [.maskCommand])
+        _ = try named("Added 2 tasks")
+        let pasted = try store.load().tasks.map(\.title)
+        try expect("list of pasted tasks", pasted == original + ["Buy milk", "Call bank"])
+        try click(try named("Undo"))
+        try require("tasks from before the paste") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
+        Self.report("undo took the pasted tasks back")
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
     private func drag(from start: CGPoint, by distance: CGVector) {
