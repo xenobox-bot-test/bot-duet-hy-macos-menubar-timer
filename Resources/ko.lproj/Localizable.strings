@@ -115,6 +115,9 @@
 "Remind me 5 minutes after a break" = "휴식이 끝나고 5분 뒤에 다시 알리기";
 "Only if focus has not started" = "집중을 시작하지 않았을 때만 알려요";
 "Your break ended %lld minutes ago" = "휴식이 끝난 지 %lld분 지났어요";
+"Keep a small timer on screen" = "화면에 작은 타이머 띄워 두기";
+"Stays on top of other windows. Drag it anywhere." = "다른 창 위에 늘 보여요. 끌어서 옮길 수 있어요.";
+"Hide the small timer" = "작은 타이머 숨기기";
 "Works from any app" = "어느 앱에서나 돼요";
 "1 minute of focus left" = "집중 시간이 1분 남았어요";
 "Time to wrap up: %@" = "마무리할 시간이에요: %@";

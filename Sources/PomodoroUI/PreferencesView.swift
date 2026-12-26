@@ -8,6 +8,11 @@ struct PreferencesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             menuBarPicker
+            Toggle(strings("Keep a small timer on screen"), isOn: Binding(
+                get: { preferences.showsFloatingTimer },
+                set: { preferences.setShowsFloatingTimer($0) }
+            ))
+            .help(strings("Stays on top of other windows. Drag it anywhere."))
             Toggle(strings("Play a sound with alerts"), isOn: Binding(
                 get: { preferences.playsAlertSound },
                 set: { preferences.setPlaysAlertSound($0) }

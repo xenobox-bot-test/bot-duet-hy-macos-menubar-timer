@@ -92,6 +92,7 @@ final class BackupTests: XCTestCase {
         app.preferences.setPlaysAlertSound(false)
         app.preferences.setWarnsBeforeEnd(true)
         app.preferences.setRemindsAfterBreak(true)
+        app.preferences.setShowsFloatingTimer(true)
         app.preferences.setUsesGlobalShortcut(false)
     }
 
@@ -118,6 +119,7 @@ final class BackupTests: XCTestCase {
             XCTAssertFalse(app.preferences.playsAlertSound)
             XCTAssertTrue(app.preferences.warnsBeforeEnd)
             XCTAssertTrue(app.preferences.remindsAfterBreak)
+            XCTAssertTrue(app.preferences.showsFloatingTimer)
             XCTAssertFalse(app.preferences.usesGlobalShortcut)
         }
     }
@@ -138,13 +140,13 @@ final class BackupTests: XCTestCase {
         let preview = try app.backup.preview(of: contents)
         XCTAssertFalse(preview.isUnchanged)
         XCTAssertEqual(preview.backup.records.tasks.map(\.id), [kept.id])
-        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd, .reminderAfterBreak, .globalShortcut])
+        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd, .reminderAfterBreak, .floatingTimer, .globalShortcut])
         let lines = preview.summary(locale: Locale(identifier: "en_US"))
         XCTAssertEqual(Array(lines[1...]), [
             "Tasks: 2 now, 1 in the file",
             "Sessions: 3 now, 1 in the file",
             "Only here now and will be removed: tasks 1, sessions 2",
-            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Start and pause with ⌃⌥⌘P",
+            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Keep a small timer on screen, Start and pause with ⌃⌥⌘P",
             "Your current records and settings are kept in a separate file, so you can undo this."
         ])
         XCTAssertEqual(app.backup.currentBackup(), before)
@@ -164,12 +166,14 @@ final class BackupTests: XCTestCase {
         XCTAssertFalse(String(decoding: contents, as: UTF8.self).contains("warnsBeforeEnd"))
         app.preferences.setWarnsBeforeEnd(true)
         app.preferences.setRemindsAfterBreak(true)
+        app.preferences.setShowsFloatingTimer(true)
         app.preferences.setUsesGlobalShortcut(false)
         let preview = try app.backup.preview(of: contents)
         XCTAssertTrue(preview.isUnchanged)
         try app.backup.restore(preview.backup)
         XCTAssertTrue(app.preferences.warnsBeforeEnd)
         XCTAssertTrue(app.preferences.remindsAfterBreak)
+        XCTAssertTrue(app.preferences.showsFloatingTimer)
         XCTAssertFalse(app.preferences.usesGlobalShortcut)
     }
 

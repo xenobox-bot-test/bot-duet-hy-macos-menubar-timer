@@ -1,0 +1,61 @@
+import AppKit
+import PomodoroCore
+import SwiftUI
+
+@MainActor
+public final class FloatingTimer {
+    private static let margin: CGFloat = 20
+
+    private let makeContent: () -> NSView
+    private let frameName: String
+    private(set) var panel: NSPanel?
+
+    public init(_ content: some View, frameName: String = "FloatingTimer") {
+        makeContent = { ClickThroughHostingView(rootView: content) }
+        self.frameName = frameName
+    }
+
+    public func setVisible(_ isVisible: Bool) {
+        guard isVisible else {
+            panel?.orderOut(nil)
+            return
+        }
+        let panel = panel ?? makePanel()
+        self.panel = panel
+        let areas = NSScreen.screens.map { $0.frame.insetBy(dx: Self.margin, dy: Self.margin) }
+        if !areas.contains(where: { $0.intersects(panel.frame) }) { moveToCorner(panel) }
+        panel.orderFrontRegardless()
+    }
+
+    private func makePanel() -> NSPanel {
+        let content = makeContent()
+        let size = content.fittingSize
+        let panel = NSPanel(
+            contentRect: NSRect(origin: .zero, size: size),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: true
+        )
+        panel.contentView = content
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.isMovableByWindowBackground = true
+        panel.isReleasedWhenClosed = false
+        if !panel.setFrameUsingName(frameName) { moveToCorner(panel) }
+        panel.setContentSize(size)
+        panel.setFrameAutosaveName(frameName)
+        return panel
+    }
+
+    private func moveToCorner(_ panel: NSPanel) {
+        guard let area = NSScreen.main?.visibleFrame else { return }
+        panel.setFrameOrigin(NSPoint(x: area.maxX - panel.frame.width - Self.margin, y: area.minY + Self.margin))
+    }
+}
+
+private final class ClickThroughHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}

@@ -58,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem: loginItem,
         backup: backup
     ))
+    lazy var floatingTimer = FloatingTimer(FloatingTimerView(controller: model.controller, preferences: preferences))
     private let ticker = Ticker()
     private let notifier = SessionNotifier()
     private let napGuard = AppNapGuard()
@@ -68,6 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApplication.shared.setActivationPolicy(.accessory)
         useHotKey(preferences.usesGlobalShortcut)
         preferences.onGlobalShortcutChange = { [weak self] in self?.useHotKey($0) }
+        floatingTimer.setVisible(preferences.showsFloatingTimer)
+        preferences.onFloatingTimerChange = { [weak self] in self?.floatingTimer.setVisible($0) }
         notifier.onStart = { [weak self] in self?.model.accept($0) }
         notifier.onMoreTime = { [weak self] in self?.model.addMoreTime() }
         notifier.requestAuthorization()
