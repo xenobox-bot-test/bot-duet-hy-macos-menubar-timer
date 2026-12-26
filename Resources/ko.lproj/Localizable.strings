@@ -16,8 +16,10 @@
 "Add a task" = "작업 추가";
 "Task name" = "작업 이름";
 "Today" = "오늘";
-"%lld session, %lld min" = "집중 %lld회, %lld분";
-"%lld sessions, %lld min" = "집중 %lld회, %lld분";
+"%lld session, %@" = "집중 %lld회, %@";
+"%lld sessions, %@" = "집중 %lld회, %@";
+"%lld h" = "%lld시간";
+"%lld h %lld min" = "%lld시간 %lld분";
 "Day" = "날짜";
 "Minutes" = "분";
 "Daily goal: %@" = "하루 목표: %@";

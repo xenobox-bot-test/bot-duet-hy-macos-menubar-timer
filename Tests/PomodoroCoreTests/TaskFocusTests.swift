@@ -41,7 +41,7 @@ final class TaskFocusTests: XCTestCase {
             focus(review.id, date(25, 11), minutes: 50)
         ])
         XCTAssertEqual(items.map { $0.name() }, ["Review code", "Write report"])
-        XCTAssertEqual(items.map { $0.summary() }, ["2 sessions, 75 min", "1 session, 25 min"])
+        XCTAssertEqual(items.map { $0.summary() }, ["2 sessions, 1 h 15 min", "1 session, 25 min"])
     }
 
     func testEqualTimesKeepTheTaskListOrder() {
