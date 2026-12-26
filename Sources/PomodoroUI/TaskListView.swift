@@ -48,6 +48,10 @@ struct TaskListView: View {
             Group {
                 moveButton(strings("Move up"), by: -1, key: .upArrow)
                 moveButton(strings("Move down"), by: 1, key: .downArrow)
+                ForEach(1...9, id: \.self) { number in
+                    Button("\(number)") { pickTask(number) }
+                        .keyboardShortcut(KeyEquivalent(Character("\(number)")))
+                }
             }
             .opacity(0)
             .accessibilityHidden(true)
@@ -73,6 +77,16 @@ struct TaskListView: View {
                 .accessibilityLabel(strings("Show all tasks"))
             }
         }
+    }
+
+    private var numberedTasks: [TaskItem] {
+        Array(TaskSearch.tasks(tracker.openTasks, matching: query).prefix(9))
+    }
+
+    private func pickTask(_ number: Int) {
+        let tasks = numberedTasks
+        guard number <= tasks.count, tasks[number - 1].id != tracker.data.activeTaskID else { return }
+        tracker.selectTask(tasks[number - 1].id)
     }
 
     @ViewBuilder private var foundTasks: some View {
@@ -123,13 +137,15 @@ struct TaskListView: View {
     }
 
     private func rows(_ tasks: [TaskItem]) -> some View {
-        ScrollView {
+        let numbers = Dictionary(uniqueKeysWithValues: zip(numberedTasks.map(\.id), 1...))
+        return ScrollView {
             LazyVStack(spacing: 6) {
                 ForEach(tasks) { task in
                     TaskRow(
                         task: task,
                         isActive: task.id == tracker.data.activeTaskID,
                         tracker: tracker,
+                        number: numbers[task.id],
                         startFocus: startAction(for: task)
                     )
                 }
@@ -199,6 +215,7 @@ struct TaskRow: View {
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
+    let number: Int?
     let startFocus: (() -> Void)?
     @State private var draft: String?
     @State private var isDropTarget = false
@@ -208,12 +225,14 @@ struct TaskRow: View {
         task: TaskItem,
         isActive: Bool,
         tracker: Tracker,
+        number: Int? = nil,
         startFocus: (() -> Void)? = nil,
         draft: String? = nil
     ) {
         self.task = task
         self.isActive = isActive
         self.tracker = tracker
+        self.number = number
         self.startFocus = startFocus
         _draft = State(initialValue: draft)
     }
@@ -301,7 +320,7 @@ struct TaskRow: View {
                     .buttonStyle(DraggableButtonStyle())
             }
         }
-        .help(task.title)
+        .help(number.map { "\(task.title) (⌘\($0))" } ?? task.title)
         .accessibilityValue(progress)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityActions {

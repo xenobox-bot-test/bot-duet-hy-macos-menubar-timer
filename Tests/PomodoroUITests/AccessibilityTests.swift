@@ -981,4 +981,23 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["First", "Second", "Third"])
         XCTAssertEqual(tracker.activeTask?.title, "First")
     }
+
+    func testNumberKeysPickTheVisibleTasks() throws {
+        for title in ["First", "Second", "Third"] { tracker.addTask(titled: title) }
+        tracker.toggleDone(tracker.data.tasks[0].id)
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        XCTAssertEqual(tracker.activeTask?.title, "Second")
+        XCTAssertTrue(AccessibilityReader.press(19, 50, .command, in: list))
+        XCTAssertEqual(tracker.activeTask?.title, "Third")
+        for (key, character) in [(19, 50), (20, 51)] {
+            _ = AccessibilityReader.press(key, character, .command, in: list)
+            XCTAssertEqual(tracker.activeTask?.title, "Third")
+        }
+        XCTAssertTrue(AccessibilityReader.press(18, 49, .command, in: list))
+        XCTAssertEqual(tracker.activeTask?.title, "Second")
+        let found = TaskListView(tracker: tracker, query: "thi").frame(width: 268)
+        XCTAssertTrue(AccessibilityReader.press(18, 49, .command, in: found))
+        XCTAssertEqual(tracker.activeTask?.title, "Third")
+        XCTAssertFalse(read("number keys", list, in: english).contains { $0.contains("Button: 1") })
+    }
 }
