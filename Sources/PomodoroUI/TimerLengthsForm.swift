@@ -8,6 +8,7 @@ struct TimerLengthsForm: View {
 
     var body: some View {
         VStack(spacing: 6) {
+            presets
             minutes(strings("Focus"), configuration.focusDuration, 1...180) { apply(focus: $0) }
             minutes(strings("Short break"), configuration.shortBreakDuration, 1...60) { apply(shortBreak: $0) }
             minutes(strings("Long break"), configuration.longBreakDuration, 1...120) { apply(longBreak: $0) }
@@ -37,6 +38,28 @@ struct TimerLengthsForm: View {
             ))
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var presets: some View {
+        HStack {
+            Text(strings("Presets"))
+            Spacer()
+            ForEach(LengthPreset.all, id: \.self) { preset in
+                let name = name(of: preset)
+                Toggle("\(preset.focusMinutes)/\(preset.shortBreakMinutes)", isOn: Binding(
+                    get: { preset.matches(configuration) },
+                    set: { _ in onChange(preset.applied(to: configuration)) }
+                ))
+                .toggleStyle(.button)
+                .help(name)
+                .accessibilityLabel(name)
+            }
+        }
+    }
+
+    private func name(of preset: LengthPreset) -> String {
+        let (focus, rest, long) = (preset.focusMinutes, preset.shortBreakMinutes, preset.longBreakMinutes)
+        return strings("Focus \(focus) min, short break \(rest) min, long break \(long) min")
     }
 
     private func minutes(

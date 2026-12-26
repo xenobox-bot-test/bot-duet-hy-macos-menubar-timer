@@ -79,6 +79,8 @@
 "Daily goal" = "Daily goal";
 "after %lld sessions" = "after %lld sessions";
 "Timer settings" = "Timer settings";
+"Presets" = "Presets";
+"Focus %lld min, short break %lld min, long break %lld min" = "Focus %lld min, short break %lld min, long break %lld min";
 "Start breaks automatically" = "Start breaks automatically";
 "Start focus automatically" = "Start focus automatically";
 "Focus has started." = "Focus has started.";

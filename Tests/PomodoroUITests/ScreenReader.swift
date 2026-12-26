@@ -58,5 +58,7 @@ func assertShows(_ screen: String, _ expected: [String], file: StaticString = #f
 }
 
 private func comparable(_ text: String) -> String {
-    text.replacingOccurrences(of: "O", with: "0").replacingOccurrences(of: " ", with: "")
+    text.replacingOccurrences(of: "O", with: "0")
+        .replacingOccurrences(of: "/", with: "1")
+        .replacingOccurrences(of: " ", with: "")
 }
