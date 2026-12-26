@@ -125,6 +125,12 @@ struct TaskChangeNotice: View {
     }
 }
 
+struct DraggableButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.onTapGesture(perform: configuration.trigger)
+    }
+}
+
 struct TaskRow: View {
     @Environment(\.strings) private var strings
     let task: TaskItem
@@ -229,6 +235,7 @@ struct TaskRow: View {
                 name.foregroundStyle(.secondary)
             } else {
                 Button { tracker.selectTask(task.id) } label: { name }
+                    .buttonStyle(DraggableButtonStyle())
             }
         }
         .help(task.title)

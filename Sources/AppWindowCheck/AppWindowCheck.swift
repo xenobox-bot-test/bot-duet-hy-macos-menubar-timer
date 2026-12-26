@@ -187,10 +187,11 @@ struct AppWindowCheck {
         for point in points { events.append((.leftMouseDragged, point)) }
         events.append((.leftMouseUp, points[steps]))
         for (type, point) in events {
+            if type == .leftMouseUp { pause(0.4) }
             let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
             event?.flags = []
             event?.post(tap: .cghidEventTap)
-            pause(0.03)
+            pause(type == .leftMouseDown ? 0.3 : 0.03)
         }
     }
 
