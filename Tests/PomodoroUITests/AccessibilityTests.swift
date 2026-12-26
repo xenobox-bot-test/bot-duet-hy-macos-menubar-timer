@@ -423,6 +423,27 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("note form again", again, in: english), ["TextField: Note, First draft"])
     }
 
+    func testFocusThatJustEndedTakesANoteInThePopover() throws {
+        controller.onCompletion = tracker.record
+        controller.toggle()
+        XCTAssertFalse(read("note while focusing", popover(), in: english).contains { $0.contains("TextField: Note") })
+        pass(1500)
+        let asked = read("note asked en", popover(), in: english)
+        assertReads(asked, ["TextField: Note"])
+        XCTAssertFalse(asked.contains { $0.contains("Add note") })
+        assertReads(read("note asked ko", popover(), in: try korean()), ["TextField: 메모"])
+        assertShows(try ScreenReader.read("note asked", popover()), ["What did you just do?"])
+        let focus = try XCTUnwrap(tracker.focusWithoutNote(endedAt: date))
+        let typed = FocusNoteField(tracker: tracker, now: date, focus: focus, note: " First draft ").frame(width: 268)
+        assertReads(read("note typed ko", typed, in: try korean()), ["메모 넣기"])
+        _ = read("note added", typed, in: english, after: [.press("Add note")])
+        XCTAssertEqual(tracker.data.sessions.map(\.note), ["First draft"])
+        XCTAssertFalse(read("note given", popover(), in: english).contains { $0.contains("TextField: Note") })
+        controller.toggle()
+        pass(300)
+        XCTAssertFalse(read("note after break", popover(), in: english).contains { $0.contains("TextField: Note") })
+    }
+
     func testSavedSessionIsEditedFromTheLog() throws {
         tracker.addTask(titled: "Write report")
         tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 3600))

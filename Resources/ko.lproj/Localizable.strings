@@ -176,6 +176,8 @@
 "Add session" = "세션 추가";
 "Note" = "메모";
 "What you did" = "한 일을 적으세요";
+"What did you just do?" = "방금 무엇을 했나요?";
+"Add note" = "메모 넣기";
 "Length in minutes" = "길이(분)";
 "Session changed" = "세션을 고쳤어요";
 "Edit %@, %@" = "%@ 고치기, %@";

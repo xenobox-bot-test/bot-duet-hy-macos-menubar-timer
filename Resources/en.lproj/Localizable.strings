@@ -176,6 +176,8 @@
 "Add session" = "Add session";
 "Note" = "Note";
 "What you did" = "What you did";
+"What did you just do?" = "What did you just do?";
+"Add note" = "Add note";
 "Length in minutes" = "Length in minutes";
 "Session changed" = "Session changed";
 "Edit %@, %@" = "Edit %@, %@";
