@@ -42,7 +42,7 @@ struct TaskListView: View {
 
     private func rows(_ tasks: [TaskItem]) -> some View {
         ScrollView {
-            VStack(spacing: 6) {
+            LazyVStack(spacing: 6) {
                 ForEach(tasks) { task in
                     TaskRow(task: task, isActive: task.id == tracker.data.activeTaskID, tracker: tracker)
                 }
