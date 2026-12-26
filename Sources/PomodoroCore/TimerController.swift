@@ -50,6 +50,10 @@ public final class TimerController {
         1 - timer.remaining(at: now) / timer.phaseDuration
     }
 
+    var isFocusEndingSoon: Bool {
+        timer.phase == .focus && timer.status != .idle && timer.remaining(at: now) <= Self.warningTime
+    }
+
     public func refresh() {
         let before = timer.remaining(at: now)
         synchronize()

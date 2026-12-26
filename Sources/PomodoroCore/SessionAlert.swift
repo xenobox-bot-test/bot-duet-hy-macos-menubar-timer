@@ -2,11 +2,13 @@ public struct SessionAlert: Equatable, Sendable {
     public let title: String
     public let body: String
     public let startOffer: StartOffer?
+    public let offersMoreTime: Bool
 
-    public init(focusEndingSoonOn taskTitle: String?, strings: Strings = .main) {
+    public init(focusEndingSoonOn taskTitle: String?, offersMoreTime: Bool = false, strings: Strings = .main) {
         title = strings("1 minute of focus left")
         body = taskTitle.map { strings("Time to wrap up: \($0)") } ?? strings("Time to wrap up.")
         startOffer = nil
+        self.offersMoreTime = offersMoreTime
     }
 
     public init(
@@ -18,6 +20,7 @@ public struct SessionAlert: Equatable, Sendable {
         strings: Strings = .main
     ) {
         self.startOffer = startOffer
+        offersMoreTime = false
         switch completed {
         case .focus:
             title = strings("Focus session done")

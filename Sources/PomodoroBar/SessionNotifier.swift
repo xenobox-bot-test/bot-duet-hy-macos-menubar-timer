@@ -6,6 +6,7 @@ import UserNotifications
 @MainActor
 final class SessionNotifier: NSObject, UNUserNotificationCenterDelegate {
     var onStart: ((StartOffer) -> Void)?
+    var onMoreTime: (() -> Void)?
     private let center: UNUserNotificationCenter?
 
     override init() {
@@ -43,6 +44,8 @@ final class SessionNotifier: NSObject, UNUserNotificationCenterDelegate {
         )
         if let offer {
             Task { @MainActor in onStart?(offer) }
+        } else if SessionNotification.asksForMoreTime(action: response.actionIdentifier) {
+            Task { @MainActor in onMoreTime?() }
         }
         completionHandler()
     }
