@@ -96,5 +96,6 @@ check_windows chart
 check_windows small-timer
 check_windows lock
 check_windows paste
+check_windows drag
 check_windows files "$files"
 quit

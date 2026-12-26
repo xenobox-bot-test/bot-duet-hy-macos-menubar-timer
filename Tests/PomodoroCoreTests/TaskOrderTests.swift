@@ -29,6 +29,21 @@ final class TaskOrderTests: XCTestCase {
         XCTAssertFalse(tracker.canMoveTask(UUID(), by: 1))
     }
 
+    func testTakesThePlaceOfTheTaskItIsDroppedOn() {
+        XCTAssertTrue(tracker.moveTask(ids[0], toPlaceOf: ids[2]))
+        XCTAssertEqual(titles, ["Second", "Third", "First"])
+        XCTAssertTrue(tracker.moveTask(ids[0], toPlaceOf: ids[1]))
+        XCTAssertEqual(titles, ["First", "Second", "Third"])
+        XCTAssertFalse(tracker.moveTask(ids[0], toPlaceOf: ids[0]))
+        XCTAssertFalse(tracker.moveTask(ids[0], toPlaceOf: UUID()))
+        XCTAssertFalse(tracker.moveTask(UUID(), toPlaceOf: ids[0]))
+        tracker.toggleDone(ids[1])
+        XCTAssertFalse(tracker.moveTask(ids[0], toPlaceOf: ids[1]))
+        XCTAssertFalse(tracker.moveTask(ids[1], toPlaceOf: ids[2]))
+        XCTAssertTrue(tracker.moveTask(ids[2], toPlaceOf: ids[0]))
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Third", "First"])
+    }
+
     func testOrderSurvivesRelaunch() {
         tracker.moveTask(ids[2], by: -1)
         XCTAssertEqual(Tracker(store: store).data.tasks.map(\.title), ["First", "Third", "Second"])

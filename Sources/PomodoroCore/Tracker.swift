@@ -123,6 +123,20 @@ public final class Tracker {
         save()
     }
 
+    @discardableResult
+    public func moveTask(_ id: UUID, toPlaceOf other: UUID) -> Bool {
+        guard
+            id != other,
+            let task = data.tasks.first(where: { $0.id == id }),
+            let target = data.tasks.first(where: { $0.id == other }),
+            task.isDone == target.isDone
+        else { return false }
+        let group = data.tasks.filter { $0.isDone == task.isDone }.map(\.id)
+        guard let from = group.firstIndex(of: id), let to = group.firstIndex(of: other) else { return false }
+        moveTask(id, by: to - from)
+        return true
+    }
+
     private func destination(of id: UUID, movedBy offset: Int) -> (index: Int, target: Int)? {
         guard
             offset != 0,

@@ -132,6 +132,7 @@ struct TaskRow: View {
     let tracker: Tracker
     let startFocus: (() -> Void)?
     @State private var draft: String?
+    @State private var isDropTarget = false
     @FocusState private var isEditing: Bool
 
     init(
@@ -198,7 +199,13 @@ struct TaskRow: View {
             }
         }
         .buttonStyle(.plain)
+        .background(isDropTarget ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 4))
         .contextMenu { moveButtons }
+        .draggable(task.id.uuidString) { Text(task.title).padding(4) }
+        .dropDestination(for: String.self) { items, _ in
+            guard let id = items.first.flatMap(UUID.init(uuidString:)) else { return false }
+            return tracker.moveTask(id, toPlaceOf: task.id)
+        } isTargeted: { isDropTarget = $0 }
     }
 
     @ViewBuilder private var moveButtons: some View {

@@ -34,9 +34,10 @@ struct AppWindowCheck {
         case "small-timer": try check.useSmallTimer()
         case "lock": try check.lockTheScreen()
         case "paste": try check.pasteTasks()
+        case "drag": try check.dragTasks()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|files <folder>")
         }
     }
 
@@ -149,6 +150,29 @@ struct AppWindowCheck {
         try click(try named("Undo"))
         try require("tasks from before the paste") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         Self.report("undo took the pasted tasks back")
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func dragTasks() throws {
+        let store = TrackerStore.applicationSupport()
+        let original = try store.load().tasks.map(\.title)
+        try openPopover()
+        for title in ["Drag me", "Stay here"] {
+            try click(try named("Add a task"))
+            type(title)
+            press(36, [])
+            try require("saved \(title)") { (try? store.load())?.tasks.last?.title == title ? true : nil }
+        }
+        let start = try steadyFrame(of: try named("Drag me"))
+        let end = try steadyFrame(of: try named("Stay here"))
+        drag(from: CGPoint(x: start.minX + 20, y: start.midY), by: CGVector(dx: 0, dy: end.midY - start.midY))
+        try require("dragged task below the other") {
+            (try? store.load())?.tasks.map(\.title) == original + ["Stay here", "Drag me"] ? true : nil
+        }
+        Self.report("task moved by dragging it")
+        for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
+        try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
@@ -430,14 +454,18 @@ struct AppWindowCheck {
         return frame
     }
 
-    private func click(_ element: AXUIElement) throws {
+    private func steadyFrame(of element: AXUIElement) throws -> CGRect {
         var last: CGRect?
-        let steady = try require("steady position for \(names(element))") {
+        return try require("steady position for \(names(element))") {
             let previous = last
             pause(0.2)
             last = frame(of: element)
             return last == previous ? last : nil
         }
+    }
+
+    private func click(_ element: AXUIElement) throws {
+        let steady = try steadyFrame(of: element)
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
