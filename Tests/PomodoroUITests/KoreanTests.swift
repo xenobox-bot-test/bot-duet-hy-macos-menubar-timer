@@ -142,7 +142,10 @@ final class KoreanTests: XCTestCase {
                         longBreakDuration: 900,
                         focusesPerLongBreak: phase == .longBreak ? 1 : 4
                     ))
-                    if phase.isBreak { _ = timer.skip(at: controller.now) }
+                    if phase.isBreak {
+                        timer.start(at: controller.now)
+                        timer.tick(at: controller.now + 1500)
+                    }
                     XCTAssertEqual(timer.phase, phase)
                     let waiting = width(of: PhaseHeader(timer: timer, minutesWaiting: 60), strings)
                     print("[width] \(language) waiting \(phase): \(waiting)")
