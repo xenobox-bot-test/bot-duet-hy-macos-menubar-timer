@@ -248,6 +248,22 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
     }
 
+    func testAllCompletedTasksCanBeDeletedAndBroughtBackAtOnce() throws {
+        for title in ["Write report", "Read book", "Call bank"] {
+            let task = try XCTUnwrap(tracker.addTask(titled: title))
+            if title != "Read book" { tracker.toggleDone(task.id) }
+        }
+        let before = tracker.data
+        let list = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
+        assertReads(read("done tasks ko", list, in: try korean()), ["완료한 작업 모두 지우기"])
+        let deleted = read("done tasks deleted", list, in: english, after: [.press("Delete all completed")])
+        assertReads(deleted, ["Deleted 2 tasks", "Undo", "Edit Read book"])
+        XCTAssertFalse(deleted.contains { $0.contains("Edit Write report") || $0.contains("Completed tasks") })
+        assertReads(read("done tasks deleted ko", list, in: try korean()), ["작업 2개를 지웠어요"])
+        _ = read("done tasks undone", list, in: english, after: [.press("Undo")])
+        XCTAssertEqual(tracker.data, before)
+    }
+
     func testSessionRowsAreReadAsOneItemWithTheirOwnDeleteButton() throws {
         tracker.addTask(titled: "Write report")
         controller.onCompletion = tracker.record

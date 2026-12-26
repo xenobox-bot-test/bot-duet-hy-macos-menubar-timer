@@ -37,17 +37,17 @@ final class RemoveTaskTests: XCTestCase {
         XCTAssertEqual(try store.load().tasks.map(\.title), ["Write report", "Call bank"])
         XCTAssertNil(tracker.data.activeTaskID)
 
-        tracker.restoreRemovedTask()
+        tracker.restoreRemovedTasks()
         XCTAssertEqual(tracker.data, before)
         XCTAssertEqual(try store.load(), before)
-        XCTAssertNil(tracker.removedTask)
+        XCTAssertEqual(tracker.removedTasks, [])
     }
 
     func testUndoDuringAFocusStillCountsThatFocusForTheTask() throws {
         let ids = try add("Write report")
         tracker.beginFocus()
         tracker.removeTask(ids[0])
-        tracker.restoreRemovedTask()
+        tracker.restoreRemovedTasks()
         finishFocus()
         XCTAssertEqual(tracker.data.tasks.map(\.completedFocuses), [1])
     }
@@ -56,7 +56,7 @@ final class RemoveTaskTests: XCTestCase {
         let ids = try add("Write report", "Read book")
         tracker.removeTask(ids[0])
         tracker.selectTask(ids[1])
-        tracker.restoreRemovedTask()
+        tracker.restoreRemovedTasks()
         XCTAssertEqual(tracker.data.activeTaskID, ids[1])
         XCTAssertEqual(tracker.data.focusTaskID, ids[1])
         XCTAssertEqual(tracker.data.tasks.map(\.id), ids)
@@ -69,7 +69,7 @@ final class RemoveTaskTests: XCTestCase {
         finishFocus()
         tracker.removeTask(ids[0])
         tracker.removeSession(at: 0)
-        tracker.restoreRemovedTask()
+        tracker.restoreRemovedTasks()
         XCTAssertEqual(tracker.data.tasks.map(\.completedFocuses), [1])
         tracker.restoreRemovedSession()
         XCTAssertEqual(tracker.data.tasks.map(\.completedFocuses), [2])
@@ -80,8 +80,40 @@ final class RemoveTaskTests: XCTestCase {
         tracker.removeTask(ids[0])
         tracker.removeTask(ids[1])
         tracker.removeTask(UUID())
-        tracker.restoreRemovedTask()
-        tracker.restoreRemovedTask()
+        tracker.restoreRemovedTasks()
+        tracker.restoreRemovedTasks()
+        XCTAssertEqual(tracker.data.tasks.map(\.id), [ids[1]])
+    }
+
+    func testAllDoneTasksGoAndComeBackTogether() throws {
+        let ids = try add("Write report", "Read book", "Call bank", "Buy milk")
+        for index in [0, 2, 3] {
+            if tracker.data.activeTaskID != ids[index] { tracker.selectTask(ids[index]) }
+            tracker.beginFocus()
+            finishFocus()
+            tracker.toggleDone(ids[index])
+        }
+        tracker.selectTask(ids[1])
+        let before = tracker.data
+
+        tracker.removeDoneTasks()
+        XCTAssertEqual(try store.load().tasks.map(\.id), [ids[1]])
+        XCTAssertEqual(tracker.data.activeTaskID, ids[1])
+        XCTAssertEqual(tracker.data.sessions, before.sessions)
+        tracker.removeSession(at: 1)
+        tracker.restoreRemovedTasks()
+        XCTAssertEqual(tracker.data.tasks.map(\.id), ids)
+        XCTAssertEqual(tracker.data.tasks.map(\.completedFocuses), [1, 0, 0, 1])
+        tracker.restoreRemovedSession()
+        XCTAssertEqual(tracker.data, before)
+        XCTAssertEqual(try store.load(), before)
+    }
+
+    func testNothingHappensWithoutDoneTasks() throws {
+        let ids = try add("Write report", "Read book")
+        tracker.removeTask(ids[0])
+        tracker.removeDoneTasks()
+        XCTAssertEqual(tracker.removedTasks.map(\.task.id), [ids[0]])
         XCTAssertEqual(tracker.data.tasks.map(\.id), [ids[1]])
     }
 
@@ -89,16 +121,16 @@ final class RemoveTaskTests: XCTestCase {
         let ids = try add("Write report", "Read book", "Call bank")
         tracker.removeTask(ids[0])
         tracker.beginFocus()
-        XCTAssertNil(tracker.removedTask)
+        XCTAssertEqual(tracker.removedTasks, [])
 
         tracker.removeTask(ids[1])
-        tracker.forgetRemovedTask()
-        XCTAssertNil(tracker.removedTask)
+        tracker.forgetRemovedTasks()
+        XCTAssertEqual(tracker.removedTasks, [])
 
         tracker.removeTask(ids[2])
         tracker.replaceData(with: TrackerData(), keepsFocusTask: false)
-        XCTAssertNil(tracker.removedTask)
-        tracker.restoreRemovedTask()
+        XCTAssertEqual(tracker.removedTasks, [])
+        tracker.restoreRemovedTasks()
         XCTAssertEqual(tracker.data.tasks, [])
     }
 }
