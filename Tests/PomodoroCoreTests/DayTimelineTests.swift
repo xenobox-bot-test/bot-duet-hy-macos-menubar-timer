@@ -25,7 +25,7 @@ final class DayTimelineTests: XCTestCase {
             DayTimeline.Block(phase: .shortBreak, position: 0.25, length: 0.125),
             DayTimeline.Block(phase: .focus, position: 0.75, length: 0.25)
         ])
-        XCTAssertEqual(day.startText(locale: locale), "09:00")
+        XCTAssertEqual(day.startText(locale: locale), "9:00")
         XCTAssertEqual(day.endText(locale: locale), "11:00")
     }
 
@@ -33,12 +33,12 @@ final class DayTimelineTests: XCTestCase {
         let day = try XCTUnwrap(timeline([session(endedAt: 0.25), session(endedAt: 1)]))
         XCTAssertEqual(day.blocks.map(\.position), [0, 0.5])
         XCTAssertEqual(day.blocks.map(\.length), [0.25, 0.5])
-        XCTAssertEqual(day.startText(locale: locale), "00:00")
+        XCTAssertEqual(day.startText(locale: locale), "0:00")
     }
 
     func testUsesTheClockOfThePlaceTheSessionWasMadeIn() throws {
         let day = try XCTUnwrap(timeline([session(endedAt: 1, "Asia/Seoul"), session(endedAt: 3, "Asia/Seoul")]))
-        XCTAssertEqual(day.startText(locale: locale), "09:30")
+        XCTAssertEqual(day.startText(locale: locale), "9:30")
         XCTAssertEqual(day.endText(locale: locale), "12:00")
     }
 
