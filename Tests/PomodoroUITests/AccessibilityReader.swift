@@ -121,7 +121,7 @@ enum AccessibilityReader {
         let label = name(of: element)
         let value = ["accessibilityValueDescription", "accessibilityValue"]
             .compactMap { attribute($0, of: element) }
-            .map { "\($0)" }
+            .map { "\($0)".replacing(#/ 0x[0-9a-f]+/#, with: "") }
             .first { !$0.isEmpty }
         let role = attribute("accessibilityRole", of: element) as? String ?? "none"
         let text = [label, value].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
