@@ -129,6 +129,7 @@
 "Time to wrap up." = "이제 마무리할 시간이에요.";
 "Last 12 weeks" = "최근 12주";
 "Most focus between %@ and %@" = "%@~%@에 가장 많이 집중했어요";
+"Longest streak: %lld days" = "가장 길게 이어 간 기록: %lld일";
 "Show 12 weeks" = "12주 보기";
 "Show 7 days" = "7일 보기";
 "Previous 7 days" = "이전 7일";
