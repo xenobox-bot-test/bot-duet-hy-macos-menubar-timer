@@ -6,10 +6,11 @@ struct TaskFocusView: View {
     @Environment(\.strings) private var strings
     let data: TrackerData
     let now: Date
+    let onOpen: (TaskFocus.ID) -> Void
 
     var body: some View {
         DisclosureGroup(strings("Focus by task")) {
-            TaskFocusDetails(data: data, now: now)
+            TaskFocusDetails(data: data, now: now, onOpen: onOpen)
                 .padding(.top, 6)
         }
     }
@@ -22,6 +23,7 @@ struct TaskFocusDetails: View {
     let now: Date
     @State var days = 1
     var copy: (String) -> Void = { Clipboard.copy($0) }
+    var onOpen: (TaskFocus.ID) -> Void = { _ in }
     @State private var copiedText: String?
 
     var body: some View {
@@ -34,7 +36,7 @@ struct TaskFocusDetails: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            TaskFocusList(items: items)
+            TaskFocusList(items: items, onOpen: onOpen)
             if !items.isEmpty { copyButton(TaskFocus.text(of: items, dates: dates, in: strings)) }
         }
     }
@@ -67,6 +69,7 @@ enum Clipboard {
 struct TaskFocusList: View {
     @Environment(\.strings) private var strings
     let items: [TaskFocus]
+    var onOpen: (TaskFocus.ID) -> Void = { _ in }
 
     var body: some View {
         if items.isEmpty {
@@ -76,17 +79,25 @@ struct TaskFocusList: View {
             ScrollView {
                 VStack(spacing: 6) {
                     ForEach(items) { item in
-                        HStack {
-                            Text(item.name(in: strings))
-                                .italic(item.title == nil)
-                                .lineLimit(1)
-                                .help(item.name(in: strings))
-                            Spacer()
-                            Text(item.summary(in: strings))
-                                .foregroundStyle(.secondary)
-                                .fixedSize()
+                        Button { onOpen(item.id) } label: {
+                            HStack {
+                                Text(item.name(in: strings))
+                                    .italic(item.title == nil)
+                                    .lineLimit(1)
+                                Spacer()
+                                Text(item.summary(in: strings))
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .accessibilityElement(children: .combine)
+                        .buttonStyle(.plain)
+                        .help(item.name(in: strings))
+                        .accessibilityLabel(item.name(in: strings))
+                        .accessibilityValue(item.summary(in: strings))
                     }
                 }
             }

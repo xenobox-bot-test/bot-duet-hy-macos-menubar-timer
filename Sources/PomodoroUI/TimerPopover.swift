@@ -48,6 +48,9 @@ public struct TimerPopover: View {
                 .onChange(of: log.day) { _, day in
                     if day != nil { Task { scroll.scrollTo(Self.logID, anchor: .bottom) } }
                 }
+                .onChange(of: log.timesOpened) {
+                    Task { scroll.scrollTo(Self.logID, anchor: .bottom) }
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
                     scroll.scrollTo(Self.topID, anchor: .top)
                 }
@@ -102,9 +105,9 @@ public struct TimerPopover: View {
                 now: controller.now,
                 skipsWeekends: preferences?.keepsStreakOverWeekends ?? false,
                 tasksDone: tracker.tasksDone(on: controller.now),
-                onOpen: log.open
+                onOpen: { log.open($0) }
             )
-            TaskFocusView(data: tracker.data, now: controller.now)
+            TaskFocusView(data: tracker.data, now: controller.now) { log.open($0) }
             SessionLogView(
                 tracker: tracker,
                 now: controller.now,

@@ -15,7 +15,7 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
 
     public func name(in strings: Strings = .main) -> String {
         switch id {
-        case .task: return title ?? ""
+        case .task: return title ?? strings("Deleted task")
         case .noTask: return strings("No task")
         case .deletedTasks: return strings("Deleted tasks")
         }
