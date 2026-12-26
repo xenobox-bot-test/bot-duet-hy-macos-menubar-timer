@@ -357,6 +357,25 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("log back to latest", log(), in: english, after: [earlier, later]), ["Latest sessions"])
     }
 
+    func testADayInTheLogShowsWhenItsSessionsHappened() throws {
+        let hour: TimeInterval = 3600
+        for hoursAgo in [51.0, 26, 24] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - hoursAgo * hour))
+        }
+        tracker.record(PomodoroTimer.Completion(phase: .shortBreak, duration: 300, endedAt: date - 24 * hour + 300))
+        func log() -> some View {
+            SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
+        }
+        let earlier = AccessibilityReader.Step.press("Earlier day")
+        XCTAssertFalse(read("band latest", log(), in: english).contains { $0.contains("Sessions from") })
+        assertReads(read("band en", log(), in: english, after: [earlier]), ["StaticText: Sessions from 12:48", "to 3:18"])
+        XCTAssertFalse(read("band one session", log(), in: english, after: [earlier, earlier]).contains { $0.contains("Sessions from") })
+        let timeline = try XCTUnwrap(DayTimeline(sessions: Array(tracker.data.sessions.dropFirst())))
+        let band = DayTimelineView(timeline: timeline).frame(width: 268)
+        assertReads(read("band ko", band, in: try korean()), ["오후 12:48부터 오후 3:18까지의 세션이에요"])
+        assertShows(try ScreenReader.read("band", band), ["12:48", "3:18"])
+    }
+
     func testDeletingTheLastSessionOfADayCanBeUndoneThere() throws {
         for daysAgo in [2.0, 1, 0] {
             tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))

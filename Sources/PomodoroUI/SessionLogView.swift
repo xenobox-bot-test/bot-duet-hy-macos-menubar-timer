@@ -112,6 +112,10 @@ struct SessionLogList: View {
             } else {
                 let indices = shownIndices
                 SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $selection.day)
+                if selection.day != nil,
+                   let timeline = DayTimeline(sessions: indices.map { tracker.data.sessions[$0] }) {
+                    DayTimelineView(timeline: timeline)
+                }
                 ScrollView {
                     LazyVStack(spacing: 8) {
                         ForEach(indices, id: \.self) { index in

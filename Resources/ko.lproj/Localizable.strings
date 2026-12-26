@@ -184,3 +184,4 @@
 "Session changed" = "세션을 고쳤어요";
 "Edit %@, %@" = "%@ 고치기, %@";
 "Save changes" = "고친 내용 저장";
+"Sessions from %@ to %@" = "%@부터 %@까지의 세션이에요";
