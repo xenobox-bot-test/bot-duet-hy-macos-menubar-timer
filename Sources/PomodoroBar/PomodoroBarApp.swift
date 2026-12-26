@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         useHotKey(preferences.usesGlobalShortcut)
         preferences.onGlobalShortcutChange = { [weak self] in self?.useHotKey($0) }
         notifier.onStart = { [weak self] in self?.model.accept($0) }
+        notifier.onMoreTime = { [weak self] in self?.model.addMoreTime() }
         notifier.requestAuthorization()
         ticker.start(action: model.tick)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(

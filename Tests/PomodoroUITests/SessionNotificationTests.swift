@@ -46,6 +46,21 @@ final class SessionNotificationTests: XCTestCase {
         }
     }
 
+    func testEndingAlertHasOneButtonForMoreTime() throws {
+        let content = SessionNotification.content(for: SessionAlert(focusEndingSoonOn: nil, offersMoreTime: true))
+        for (strings, title) in [(Strings.main, "Extend by 5 minutes"), (try korean(), "5분 늘리기")] {
+            let category = SessionNotification.categories(in: strings).first { $0.identifier == content.categoryIdentifier }
+            let actions = try XCTUnwrap(category).actions
+            XCTAssertEqual(actions.map(\.title), [title])
+            XCTAssertEqual(actions.map { SessionNotification.asksForMoreTime(action: $0.identifier) }, [true])
+            XCTAssertNil(SessionNotification.acceptedOffer(action: actions[0].identifier, userInfo: content.userInfo))
+        }
+        for other in [UNNotificationDefaultActionIdentifier, UNNotificationDismissActionIdentifier, SessionNotification.startAction] {
+            XCTAssertFalse(SessionNotification.asksForMoreTime(action: other))
+        }
+        XCTAssertEqual(SessionNotification.content(for: SessionAlert(focusEndingSoonOn: nil)).categoryIdentifier, "")
+    }
+
     func testTurningSoundOffChangesOnlyTheSound() {
         let alert = SessionAlert(completed: .focus, next: .shortBreak, startOffer: offer)
         let loud = SessionNotification.content(for: alert)

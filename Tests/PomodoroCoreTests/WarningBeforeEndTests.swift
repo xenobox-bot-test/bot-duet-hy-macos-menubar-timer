@@ -91,6 +91,62 @@ final class WarningBeforeEndTests: XCTestCase {
         XCTAssertEqual(warnings, 2)
     }
 
+    func testAlertAddsFiveMinutesAndCanDoItAgainAtTheNewEnd() throws {
+        let model = launch()
+        model.controller.toggle()
+        pass(1450, model)
+        XCTAssertEqual(alerts.last?.offersMoreTime, true)
+        date += 10
+        model.addMoreTime()
+        XCTAssertEqual(model.controller.timer.status, .running(endsAt: date + 340))
+        model.addMoreTime()
+        XCTAssertEqual(model.controller.timer.status, .running(endsAt: date + 340))
+        pass(290, model)
+        XCTAssertEqual(warnings, 2)
+        model.addMoreTime()
+        pass(350, model)
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [2100])
+    }
+
+    func testAlertAddsTimeToAFocusPausedInItsLastMinute() {
+        let model = launch()
+        model.controller.toggle()
+        pass(1460, model)
+        model.controller.toggle()
+        pass(600, model)
+        model.addMoreTime()
+        XCTAssertEqual(model.controller.timer.status, .paused(remaining: 340))
+    }
+
+    func testPressAfterTheFocusEndedChangesNothing() {
+        let model = launch()
+        model.addMoreTime()
+        XCTAssertEqual(model.controller.timer.status, .idle)
+        model.controller.toggle()
+        pass(1450, model)
+        date += 100
+        model.addMoreTime()
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1500])
+        XCTAssertEqual(model.controller.timer.phase, .shortBreak)
+        XCTAssertEqual(model.controller.timer.status, .idle)
+        model.controller.toggle()
+        pass(270, model)
+        model.addMoreTime()
+        XCTAssertEqual(model.controller.timer.status, .running(endsAt: date + 30))
+    }
+
+    func testNoButtonWhenTheFocusIsAlreadyTheLongest() {
+        let model = launch(TimerConfiguration(
+            focusDuration: 180 * 60,
+            shortBreakDuration: 300,
+            longBreakDuration: 900,
+            focusesPerLongBreak: 4
+        ))
+        model.controller.toggle()
+        pass(179 * 60, model)
+        XCTAssertEqual(alerts.map(\.offersMoreTime), [false])
+    }
+
     func testPauseHoldsTheWarning() {
         let model = launch()
         model.controller.toggle()

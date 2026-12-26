@@ -2,6 +2,8 @@ import Foundation
 
 @MainActor
 public final class AppModel {
+    public nonisolated static let moreMinutes = 5
+
     public let controller: TimerController
     public let tracker: Tracker
 
@@ -19,8 +21,12 @@ public final class AppModel {
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = setKeepAwake
         controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
-        controller.onFocusEndingSoon = {
-            if warnsBeforeEnd() { postAlert(SessionAlert(focusEndingSoonOn: tracker.activeTask?.title)) }
+        controller.onFocusEndingSoon = { [unowned controller] in
+            guard warnsBeforeEnd() else { return }
+            postAlert(SessionAlert(
+                focusEndingSoonOn: tracker.activeTask?.title,
+                offersMoreTime: controller.canChangeLength(byMinutes: Self.moreMinutes)
+            ))
         }
         controller.onCompletion = { [unowned controller] completion in
             tracker.record(completion)
@@ -45,6 +51,12 @@ public final class AppModel {
             !tracker.data.sessions.contains(where: { $0.endedAt > offer.madeAt })
         else { return }
         controller.toggle()
+    }
+
+    public func addMoreTime() {
+        controller.refresh()
+        guard controller.isFocusEndingSoon else { return }
+        controller.changeLength(byMinutes: Self.moreMinutes)
     }
 
     public func tick() {
