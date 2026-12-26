@@ -106,6 +106,16 @@ final class KoreanTests: XCTestCase {
             let unfinished = width(of: UnfinishedFocusNotice(minutes: 179) {}, strings)
             print("[width] \(language) unfinished \(unfinished)")
             XCTAssertLessThanOrEqual(unfinished, 268)
+            let weeks = [Double(60), 6060].map { minutes in
+                [DailyStatistics(
+                    sessions: [SessionRecord(phase: .focus, duration: minutes * 60 + 59 * 60, endedAt: Date())],
+                    day: Date()
+                )]
+            }
+            let comparison = try XCTUnwrap(DailyStatistics.comparison(of: weeks[0], with: weeks[1], in: strings))
+            let compared = width(of: Text(comparison).font(.caption), strings)
+            print("[width] \(language) comparison \(compared): \(comparison)")
+            XCTAssertLessThanOrEqual(compared, 268)
             for isRunning in [false, true] {
                 if controller.timer.isRunning != isRunning { controller.toggle() }
                 let controls = width(of: TimerControls(controller: controller), strings)

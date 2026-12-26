@@ -48,6 +48,23 @@ final class DailyStatisticsTests: XCTestCase {
         XCTAssertEqual(summary(1250), "1 session, 20 h 50 min")
     }
 
+    func testWeekIsComparedWithTheOneBefore() {
+        func days(_ minutes: Double...) -> [DailyStatistics] {
+            minutes.map {
+                let session = SessionRecord(phase: .focus, duration: $0 * 60, endedAt: date(25, 9))
+                return DailyStatistics(sessions: [session], day: date(25, 12), calendar: calendar)
+            }
+        }
+        func comparison(_ now: [DailyStatistics], _ earlier: [DailyStatistics]) -> String? {
+            DailyStatistics.comparison(of: now, with: earlier)
+        }
+        XCTAssertEqual(comparison(days(100, 50), days(60)), "1 h 30 min more than the 7 days before")
+        XCTAssertEqual(comparison(days(25), days(25, 25)), "25 min less than the 7 days before")
+        XCTAssertEqual(comparison(days(25, 25), days(50)), "Same as the 7 days before")
+        XCTAssertNil(comparison(days(25), days(0)))
+        XCTAssertNil(comparison(days(0), days(25)))
+    }
+
     func testSessionsStayOnTheDayTheyEndedAfterTravel() {
         let sessions = [
             SessionRecord(

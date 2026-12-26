@@ -25,6 +25,26 @@ public struct DailyStatistics: Equatable, Sendable {
         )
     }
 
+    public static func comparison(
+        of days: [DailyStatistics],
+        with earlierDays: [DailyStatistics],
+        in strings: Strings = .main
+    ) -> String? {
+        let minutes = totalMinutes(of: days)
+        let earlierMinutes = totalMinutes(of: earlierDays)
+        guard minutes > 0, earlierMinutes > 0 else { return nil }
+        let change = minutes - earlierMinutes
+        if change == 0 { return strings("Same as the 7 days before") }
+        let difference = length(of: TimeInterval(abs(change) * 60), in: strings)
+        return change > 0
+            ? strings("\(difference) more than the 7 days before")
+            : strings("\(difference) less than the 7 days before")
+    }
+
+    private static func totalMinutes(of days: [DailyStatistics]) -> Int {
+        Int(days.reduce(0) { $0 + $1.focusTime } / 60)
+    }
+
     static func summary(count: Int, time: TimeInterval, in strings: Strings) -> String {
         let length = Self.length(of: time, in: strings)
         return count == 1

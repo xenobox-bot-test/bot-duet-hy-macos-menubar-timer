@@ -517,10 +517,10 @@ final class AccessibilityTests: XCTestCase {
     func testChartTurnsToEarlierWeeksWithVoiceOver() throws {
         let chart = chartWithTwoWeeks()
         let latest = AccessibilityReader.read("week latest", chart)
-        assertReads(latest, ["Previous 7 days", "Next 7 days", "Last 7 days, 1 session, 25 min", "Saturday, May 9, 1 session"])
+        assertReads(latest, ["Previous 7 days", "Next 7 days", "Last 7 days, 1 session, 25 min", "Same as the 7 days before", "Saturday, May 9, 1 session"])
         let earlier = AccessibilityReader.read("week earlier", chart, after: [.press("Previous 7 days")])
         assertReads(earlier, ["Apr 26", "May 2, 2026", "1 session, 25 min", "Wednesday, Apr 29, 1 session"])
-        XCTAssertFalse(earlier.contains { $0.contains("May 9") })
+        XCTAssertFalse(earlier.contains { $0.contains("May 9") || $0.contains("days before") })
         let oldest = AccessibilityReader.read("week oldest", chart, after: [
             .press("Previous 7 days"), .press("Previous 7 days")
         ])
@@ -531,6 +531,20 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(back, latest)
         let korean = WeekChart(sessions: [], now: date).environment(\.strings, try korean().strings)
         assertReads(AccessibilityReader.read("week ko", korean), ["이전 7일", "다음 7일", "최근 7일", "집중 0회, 0분"])
+    }
+
+    func testChartSaysHowTheWeekDiffersFromTheOneBefore() throws {
+        func chart(minutes: Double) -> some View {
+            WeekChart(sessions: [
+                SessionRecord(phase: .focus, duration: 1500, endedAt: date - 10 * 24 * 3600),
+                SessionRecord(phase: .focus, duration: minutes * 60, endedAt: date)
+            ], now: date).frame(width: 268)
+        }
+        assertReads(read("week more en", chart(minutes: 100), in: english), ["1 h 15 min more than the 7 days before"])
+        assertReads(read("week more ko", chart(minutes: 100), in: try korean()), ["그 전 7일보다 1시간 15분 더 집중했어요"])
+        assertReads(read("week less en", chart(minutes: 5), in: english), ["20 min less than the 7 days before"])
+        assertReads(read("week less ko", chart(minutes: 5), in: try korean()), ["그 전 7일보다 20분 덜 집중했어요"])
+        assertShows(try ScreenReader.read("week more", chart(minutes: 100)), ["1 h 15 min more than the 7 days before"])
     }
 
     func testChartTurnsWithTheKeyboard() {
