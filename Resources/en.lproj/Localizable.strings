@@ -14,6 +14,8 @@
 "Shorten by %lld minutes" = "Shorten by %lld minutes";
 "Extend by %lld minutes" = "Extend by %lld minutes";
 "Add a task" = "Add a task";
+"Add this task and start focus" = "Add this task and start focus";
+"Add this task and start focus (⌘Return)" = "Add this task and start focus (⌘Return)";
 "Find a task" = "Find a task";
 "Show all tasks" = "Show all tasks";
 "No matching tasks" = "No matching tasks";
