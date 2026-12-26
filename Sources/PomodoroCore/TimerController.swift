@@ -77,6 +77,11 @@ public final class TimerController {
         }
     }
 
+    public func pauseFocus() {
+        refresh()
+        if timer.phase == .focus, timer.isRunning { toggle() }
+    }
+
     public func startFocus() {
         refresh()
         if timer.phase.isBreak { skip() }
