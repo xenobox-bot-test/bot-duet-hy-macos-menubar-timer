@@ -115,6 +115,9 @@
 "Remind me 5 minutes after a break" = "Remind me 5 minutes after a break";
 "Only if focus has not started" = "Only if focus has not started";
 "Your break ended %lld minutes ago" = "Your break ended %lld minutes ago";
+"Keep a small timer on screen" = "Keep a small timer on screen";
+"Stays on top of other windows. Drag it anywhere." = "Stays on top of other windows. Drag it anywhere.";
+"Hide the small timer" = "Hide the small timer";
 "Works from any app" = "Works from any app";
 "1 minute of focus left" = "1 minute of focus left";
 "Time to wrap up: %@" = "Time to wrap up: %@";

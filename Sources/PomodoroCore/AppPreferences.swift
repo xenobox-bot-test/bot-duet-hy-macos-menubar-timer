@@ -8,13 +8,16 @@ public final class AppPreferences {
     static let playsAlertSoundKey = "playsAlertSound"
     static let warnsBeforeEndKey = "warnsBeforeEnd"
     static let remindsAfterBreakKey = "remindsAfterBreak"
+    static let showsFloatingTimerKey = "showsFloatingTimer"
     static let usesGlobalShortcutKey = "usesGlobalShortcut"
 
     public private(set) var menuBarContent: MenuBarContent
     public private(set) var playsAlertSound: Bool
     public private(set) var warnsBeforeEnd: Bool
     public private(set) var remindsAfterBreak: Bool
+    public private(set) var showsFloatingTimer: Bool
     public private(set) var usesGlobalShortcut: Bool
+    @ObservationIgnored public var onFloatingTimerChange: ((Bool) -> Void)?
     @ObservationIgnored public var onGlobalShortcutChange: ((Bool) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -25,6 +28,7 @@ public final class AppPreferences {
         playsAlertSound = defaults.object(forKey: Self.playsAlertSoundKey) as? Bool ?? true
         warnsBeforeEnd = defaults.bool(forKey: Self.warnsBeforeEndKey)
         remindsAfterBreak = defaults.bool(forKey: Self.remindsAfterBreakKey)
+        showsFloatingTimer = defaults.bool(forKey: Self.showsFloatingTimerKey)
         usesGlobalShortcut = defaults.object(forKey: Self.usesGlobalShortcutKey) as? Bool ?? true
     }
 
@@ -46,6 +50,13 @@ public final class AppPreferences {
     public func setRemindsAfterBreak(_ reminds: Bool) {
         remindsAfterBreak = reminds
         defaults.set(reminds, forKey: Self.remindsAfterBreakKey)
+    }
+
+    public func setShowsFloatingTimer(_ shows: Bool) {
+        guard shows != showsFloatingTimer else { return }
+        showsFloatingTimer = shows
+        defaults.set(shows, forKey: Self.showsFloatingTimerKey)
+        onFloatingTimerChange?(shows)
     }
 
     public func setUsesGlobalShortcut(_ uses: Bool) {

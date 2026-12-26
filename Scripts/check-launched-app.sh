@@ -23,7 +23,9 @@ cleanup() {
     quit
     rm -rf "$files"
     rm -f "$records" "$(dirname "$records")"/before-restore-*.json
-    defaults delete "$bundle_id" menuBarContent 2>/dev/null || true
+    for key in menuBarContent showsFloatingTimer "NSWindow Frame FloatingTimer"; do
+        defaults delete "$bundle_id" "$key" 2>/dev/null || true
+    done
 }
 trap cleanup EXIT
 
@@ -72,5 +74,6 @@ capture settings-window
 check_windows close-settings
 check_windows shortcut
 check_windows chart
+check_windows small-timer
 check_windows files "$files"
 quit

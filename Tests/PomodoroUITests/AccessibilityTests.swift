@@ -179,7 +179,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Start and pause with ⌃⌥⌘P, 1"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Start and pause with ⌃⌥⌘P, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
@@ -661,6 +661,20 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("week less en", chart(minutes: 5), in: english), ["20 min less than the 7 days before"])
         assertReads(read("week less ko", chart(minutes: 5), in: try korean()), ["그 전 7일보다 20분 덜 집중했어요"])
         assertShows(try ScreenReader.read("week more", chart(minutes: 100)), ["1 h 15 min more than the 7 days before"])
+    }
+
+    func testSmallTimerStartsPausesAndHides() throws {
+        preferences.setShowsFloatingTimer(true)
+        let view = FloatingTimerView(controller: controller, preferences: preferences)
+        assertReads(read("small timer ko", view, in: try korean()), ["집중, 25분", "시작", "작은 타이머 숨기기"])
+        assertShows(try ScreenReader.read("small timer", view), ["25:00"])
+        assertReads(read("small timer en", view, in: english, after: [.press("Start")]), [
+            "Focus, 25 minutes", "Pause", "Hide the small timer"
+        ])
+        XCTAssertTrue(controller.timer.isRunning)
+        _ = read("small timer hidden", view, in: english, after: [.press("Hide the small timer")])
+        XCTAssertFalse(preferences.showsFloatingTimer)
+        XCTAssertTrue(controller.timer.isRunning)
     }
 
     func testChartTurnsWithTheKeyboard() {

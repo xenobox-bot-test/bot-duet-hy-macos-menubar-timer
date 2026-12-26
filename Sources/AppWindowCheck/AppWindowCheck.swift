@@ -33,9 +33,10 @@ struct AppWindowCheck {
         case "close-settings": try check.closeAndReopen()
         case "shortcut": try check.useShortcut()
         case "chart": try check.openDayFromChart()
+        case "small-timer": try check.useSmallTimer()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|files <folder>")
         }
     }
 
@@ -82,11 +83,52 @@ struct AppWindowCheck {
     }
 
     private func setShortcut(isOn: Bool) throws {
+        try set("Start and pause with ⌃⌥⌘P", isOn: isOn)
+    }
+
+    private func useSmallTimer() throws {
+        try set("Keep a small timer on screen", isOn: true)
+        let first = try require("small timer") { smallTimerFrame }
+        try bringFinderForward()
+        drag(from: CGPoint(x: first.minX + 60, y: first.midY), by: CGVector(dx: -200, dy: -150))
+        try require("small timer that was dragged") {
+            smallTimerFrame.map { abs($0.minX - first.minX + 200) < 3 && abs($0.minY - first.minY + 150) < 3 } == true ? true : nil
+        }
+        Self.report("small timer moved from \(first) to \(smallTimerFrame ?? .zero)")
+        let paused = menuBarText
+        try click(try button("Start"))
+        try require("timer started from the small timer") { menuBarText != paused ? true : nil }
+        try click(try button("Pause"))
+        pause(0.5)
+        try expect("small timer with \(frontApp) in front", frontApp == "Finder" && isStill)
+        try click(try button("Hide the small timer"))
+        try require("hidden small timer") { smallTimerFrame == nil ? true : nil }
+        Self.report("small timer is hidden again")
+    }
+
+    private func drag(from start: CGPoint, by distance: CGVector) {
+        let steps = 20
+        let points = (0...steps).map { step -> CGPoint in
+            let part = CGFloat(step) / CGFloat(steps)
+            return CGPoint(x: start.x + distance.dx * part, y: start.y + distance.dy * part)
+        }
+        var events: [(CGEventType, CGPoint)] = [(.mouseMoved, start), (.leftMouseDown, start)]
+        for point in points { events.append((.leftMouseDragged, point)) }
+        events.append((.leftMouseUp, points[steps]))
+        for (type, point) in events {
+            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
+            event?.flags = []
+            event?.post(tap: .cghidEventTap)
+            pause(0.03)
+        }
+    }
+
+    private func set(_ setting: String, isOn: Bool) throws {
         try openPopover()
         press(43, [.maskCommand])
-        try expectSettingsWindow("before the shortcut setting")
-        let box = try require("shortcut setting") {
-            find(in: root) { role($0) == kAXCheckBoxRole && names($0).contains("Start and pause with ⌃⌥⌘P") }
+        try expectSettingsWindow("before the setting")
+        let box = try require("setting") {
+            find(in: root) { role($0) == kAXCheckBoxRole && names($0).contains(setting) }
         }
         try click(box)
         try require("changed setting") { attribute(kAXValueAttribute, of: box) == (isOn ? 1 : 0) ? true : nil }
@@ -277,11 +319,15 @@ struct AppWindowCheck {
         return top?[kCGWindowOwnerPID as String] as? pid_t
     }
 
-    private var popoverFrame: CGRect? {
+    private var popoverFrame: CGRect? { windowFrame(onLayer: 101) }
+
+    private var smallTimerFrame: CGRect? { windowFrame(onLayer: 3) }
+
+    private func windowFrame(onLayer layer: Int) -> CGRect? {
         windowList
             .first { window in
                 window[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier
-                    && window[kCGWindowLayer as String] as? Int == 101
+                    && window[kCGWindowLayer as String] as? Int == layer
             }
             .flatMap { $0[kCGWindowBounds as String] as? NSDictionary }
             .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
