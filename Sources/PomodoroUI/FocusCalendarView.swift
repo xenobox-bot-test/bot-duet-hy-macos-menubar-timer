@@ -17,6 +17,12 @@ struct FocusCalendarView: View {
                 Text(DailyStatistics.summary(of: Array(weeks.joined()), in: strings))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let first = weeks.first?.first?.day,
+                   let hours = FocusHours(sessions: sessions, from: first, to: now) {
+                    Text(hours.text(locale: locale, in: strings))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .accessibilityElement(children: .combine)
             HStack(alignment: .top, spacing: 3) {

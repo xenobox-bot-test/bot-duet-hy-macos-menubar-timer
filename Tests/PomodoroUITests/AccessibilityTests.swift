@@ -621,6 +621,18 @@ final class AccessibilityTests: XCTestCase {
         )
     }
 
+    func testTwelveWeeksSayWhenFocusIsMostCommon() throws {
+        let sessions = [3, 2, 1].map {
+            SessionRecord(phase: .focus, duration: 780, endedAt: date - Double($0) * 24 * 3600, timeZoneIdentifier: "UTC")
+        }
+        let view = FocusCalendarView(sessions: sessions, now: date).frame(width: 268)
+        assertReads(read("hours en", view, in: english), ["Most focus between 6", "and 8"])
+        assertReads(read("hours ko", view, in: try korean()), ["오전 6시~오전 8시에 가장 많이 집중했어요"])
+        assertShows(try ScreenReader.read("hours", view), ["Most focus between"])
+        let few = FocusCalendarView(sessions: Array(sessions.dropFirst()), now: date).frame(width: 268)
+        XCTAssertFalse(read("hours few", few, in: english).contains { $0.contains("Most focus") })
+    }
+
     func testChartSaysHowTheWeekDiffersFromTheOneBefore() throws {
         func chart(minutes: Double) -> some View {
             WeekChart(sessions: [
