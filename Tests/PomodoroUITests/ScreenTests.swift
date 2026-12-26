@@ -64,18 +64,30 @@ final class ScreenTests: XCTestCase {
     }
 
     func testSettingsWindowShowsEverySetting() throws {
-        let settings = SettingsView(
+        let view = settings(maxHeight: 2000)
+        print("[height] settings \(NSHostingView(rootView: view).fittingSize.height)")
+        assertShows(try ScreenReader.read("settings", view), [
+            "Timer settings", "Focus: 25 min", "Start breaks automatically", "Start focus automatically",
+            "Menu bar", "Keep a small timer on screen", "Play a sound with alerts", "Alert 1 minute before focus ends", "Remind me 5 minutes after a break", "Pause focus when the screen locks", "Keep the screen on during focus", "Keep the streak over weekends", "Open at login", "Back up", "Restore from a backup"
+        ])
+    }
+
+    private func settings(maxHeight: CGFloat) -> SettingsView {
+        SettingsView(
             controller: controller,
             configurationStore: ConfigurationStore(defaults: defaults),
             preferences: preferences,
             loginItem: loginItem(.off),
-            backup: backup(Tracker(store: store))
+            backup: backup(Tracker(store: store)),
+            maxHeight: maxHeight
         )
-        print("[height] settings \(NSHostingView(rootView: settings).fittingSize.height)")
-        assertShows(try ScreenReader.read("settings", settings), [
-            "Timer settings", "Focus: 25 min", "Start breaks automatically", "Start focus automatically",
-            "Menu bar", "Keep a small timer on screen", "Play a sound with alerts", "Alert 1 minute before focus ends", "Remind me 5 minutes after a break", "Pause focus when the screen locks", "Keep the screen on during focus", "Keep the streak over weekends", "Open at login", "Back up", "Restore from a backup"
-        ])
+    }
+
+    func testSettingsWindowStaysWithinTheScreenHeight() {
+        let full = NSHostingView(rootView: settings(maxHeight: 2000)).fittingSize
+        XCTAssertGreaterThan(full.height, 500)
+        XCTAssertLessThan(full.height, 700)
+        XCTAssertEqual(NSHostingView(rootView: settings(maxHeight: 400)).fittingSize, CGSize(width: full.width, height: 400))
     }
 
     func testPopoverStaysWithinTheScreenHeight() {
