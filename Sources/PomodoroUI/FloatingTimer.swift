@@ -42,7 +42,6 @@ public final class FloatingTimer {
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         panel.hidesOnDeactivate = false
-        panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
         if !panel.setFrameUsingName(frameName) { moveToCorner(panel) }
         panel.setContentSize(size)
@@ -53,6 +52,20 @@ public final class FloatingTimer {
     private func moveToCorner(_ panel: NSPanel) {
         guard let area = NSScreen.main?.visibleFrame else { return }
         panel.setFrameOrigin(NSPoint(x: area.maxX - panel.frame.width - Self.margin, y: area.minY + Self.margin))
+    }
+}
+
+struct WindowDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { DragView() }
+
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class DragView: NSView {
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            window?.performDrag(with: event)
+        }
     }
 }
 

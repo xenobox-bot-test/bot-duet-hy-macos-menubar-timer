@@ -23,7 +23,8 @@ public struct FloatingTimerView: View {
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
                     .monospacedDigit()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .overlay { WindowDragArea() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(phase.title(in: strings))
             .accessibilityValue(controller.spokenRemaining(locale: locale))

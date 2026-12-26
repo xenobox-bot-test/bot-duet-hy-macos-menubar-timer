@@ -39,7 +39,7 @@ final class FloatingTimerTests: XCTestCase {
 
     func testComesBackWhereItWasLeft() throws {
         let area = try XCTUnwrap(NSScreen.main).visibleFrame
-        let place = NSPoint(x: area.minX + 120, y: area.midY)
+        let place = NSPoint(x: area.minX + 120, y: area.midY.rounded())
         let timer = makeTimer()
         timer.setVisible(true)
         let panel = try XCTUnwrap(timer.panel)
