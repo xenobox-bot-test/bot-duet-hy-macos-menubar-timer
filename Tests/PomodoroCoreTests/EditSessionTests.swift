@@ -70,6 +70,21 @@ final class EditSessionTests: XCTestCase {
         XCTAssertEqual(tracker.data.sessions[0].note, "Outline and first draft")
     }
 
+    func testOnlyTheFocusThatJustEndedAsksForANote() throws {
+        record(.focus, 60, minutes: 25)
+        XCTAssertNil(tracker.focusWithoutNote(endedAt: time(61)))
+        let focus = try XCTUnwrap(tracker.focusWithoutNote(endedAt: time(60)))
+        XCTAssertEqual(focus, saved(0))
+        record(.shortBreak, 65, minutes: 5)
+        XCTAssertNil(tracker.focusWithoutNote(endedAt: time(60)))
+        XCTAssertNil(tracker.focusWithoutNote(endedAt: time(65)))
+        record(.focus, 90, minutes: 25)
+        var entry = SessionEntry(of: tracker.data.sessions[2])
+        entry.note = "First draft"
+        XCTAssertTrue(tracker.updateSession(saved(2), to: entry, at: now))
+        XCTAssertNil(tracker.focusWithoutNote(endedAt: time(90)))
+    }
+
     func testMissedSessionKeepsItsNote() {
         let missed = SessionEntry(taskID: nil, endedAt: time(300), minutes: 25, note: "Read chapter 2")
         XCTAssertTrue(tracker.addMissedSession(missed, at: now))

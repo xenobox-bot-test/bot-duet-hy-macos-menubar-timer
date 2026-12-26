@@ -87,6 +87,11 @@ public struct TimerPopover: View {
                 }
             }
 
+            if phase.isBreak, let end = controller.lastCompletion?.endedAt, let focus = tracker.focusWithoutNote(endedAt: end) {
+                FocusNoteField(tracker: tracker, now: controller.now, focus: focus)
+                    .id(focus)
+            }
+
             Divider()
             TaskListView(tracker: tracker, controller: controller)
             FocusForecastView(controller: controller, tracker: tracker)
@@ -185,6 +190,40 @@ struct UnfinishedFocusNotice: View {
             Button(strings("Add to log"), action: log)
                 .buttonStyle(.link)
         }
+    }
+}
+
+struct FocusNoteField: View {
+    @Environment(\.strings) private var strings
+    let tracker: Tracker
+    let now: Date
+    let focus: SavedSession
+    @State private var note: String
+
+    init(tracker: Tracker, now: Date, focus: SavedSession, note: String = "") {
+        self.tracker = tracker
+        self.now = now
+        self.focus = focus
+        _note = State(initialValue: note)
+    }
+
+    var body: some View {
+        HStack {
+            TextField(strings("Note"), text: $note, prompt: Text(strings("What did you just do?")))
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel(strings("Note"))
+                .onSubmit(save)
+            if note.contains(where: { !$0.isWhitespace }) {
+                Button(strings("Add note"), action: save)
+                    .buttonStyle(.link)
+            }
+        }
+    }
+
+    private func save() {
+        var entry = SessionEntry(of: focus.session)
+        entry.note = note
+        tracker.updateSession(focus, to: entry, at: now)
     }
 }
 
