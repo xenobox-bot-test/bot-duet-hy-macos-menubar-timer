@@ -59,6 +59,13 @@ public struct RemovedSession: Equatable, Sendable {
     let index: Int
 }
 
+public struct RemovedTask: Equatable, Sendable {
+    public internal(set) var task: TaskItem
+    let index: Int
+    let wasActive: Bool
+    let wasInFocus: Bool
+}
+
 public struct TrackerData: Codable, Equatable, Sendable {
     public var tasks: [TaskItem]
     public var activeTaskID: UUID?
