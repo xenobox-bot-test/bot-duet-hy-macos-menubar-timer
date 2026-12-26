@@ -191,12 +191,13 @@ final class ScreenTests: XCTestCase {
         let foldedScreen = try ScreenReader.read("tasks folded", folded)
         assertShows(foldedScreen, ["Write report", "Completed tasks: 12"])
         XCTAssertFalse(foldedScreen.contains("Finished"))
-        assertShows(try ScreenReader.read("tasks opened", opened), ["Write report", "Completed tasks: 12", "Finished 1", "Delete all completed"])
+        XCTAssertFalse(foldedScreen.contains("Find a task"))
+        assertShows(try ScreenReader.read("tasks opened", opened), ["Find a task", "Write report", "Completed tasks: 12", "Finished 1", "Delete all completed"])
         let foldedHeight = NSHostingView(rootView: folded).fittingSize.height
         let openedHeight = NSHostingView(rootView: opened).fittingSize.height
         print("[height] tasks folded \(foldedHeight), opened \(openedHeight)")
         XCTAssertLessThan(foldedHeight, 100)
-        XCTAssertLessThan(openedHeight, foldedHeight + 185)
+        XCTAssertLessThan(openedHeight, foldedHeight + 217)
         for task in tracker.doneTasks.dropFirst() { tracker.removeTask(task.id) }
         tracker.forgetTaskChange()
         XCTAssertEqual(NSHostingView(rootView: folded).fittingSize.height, foldedHeight)

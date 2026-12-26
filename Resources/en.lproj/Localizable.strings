@@ -14,6 +14,9 @@
 "Shorten by %lld minutes" = "Shorten by %lld minutes";
 "Extend by %lld minutes" = "Extend by %lld minutes";
 "Add a task" = "Add a task";
+"Find a task" = "Find a task";
+"Show all tasks" = "Show all tasks";
+"No matching tasks" = "No matching tasks";
 "Task name" = "Task name";
 "Today" = "Today";
 "%lld session, %@" = "%lld session, %@";
