@@ -50,6 +50,32 @@ final class EditSessionTests: XCTestCase {
         return DailyStatistics(sessions: tracker.data.sessions, day: day, calendar: calendar)
     }
 
+    func testNoteIsKeptOnOneLineAndRemovedWhenEmptied() {
+        record(.focus, 60, minutes: 25)
+        XCTAssertNil(tracker.data.sessions[0].note)
+        let before = tracker.data
+        var entry = SessionEntry(of: before.sessions[0])
+        entry.note = "  Outline\nand  first draft "
+        XCTAssertTrue(tracker.updateSession(saved(0), to: entry, at: now))
+        XCTAssertEqual(tracker.data.sessions[0].note, "Outline and first draft")
+        XCTAssertEqual(tracker.data.sessions[0].duration, 1500)
+        XCTAssertEqual(Tracker(store: store).data, tracker.data)
+        XCTAssertTrue(edit(0, minutes: 30))
+        XCTAssertEqual(tracker.data.sessions[0].note, "Outline and first draft")
+        entry = SessionEntry(of: tracker.data.sessions[0])
+        entry.note = " "
+        XCTAssertTrue(tracker.updateSession(saved(0), to: entry, at: now))
+        XCTAssertNil(tracker.data.sessions[0].note)
+        tracker.undoEditedSession()
+        XCTAssertEqual(tracker.data.sessions[0].note, "Outline and first draft")
+    }
+
+    func testMissedSessionKeepsItsNote() {
+        let missed = SessionEntry(taskID: nil, endedAt: time(300), minutes: 25, note: "Read chapter 2")
+        XCTAssertTrue(tracker.addMissedSession(missed, at: now))
+        XCTAssertEqual(tracker.data.sessions.map(\.note), ["Read chapter 2"])
+    }
+
     func testEditMovesTheFocusToAnotherTaskAndUndoBringsItBack() throws {
         let first = try XCTUnwrap(tracker.addTask(titled: "First"))
         let second = try XCTUnwrap(tracker.addTask(titled: "Second"))
@@ -144,10 +170,10 @@ final class EditSessionTests: XCTestCase {
         XCTAssertTrue(edit(0, endedAt: -1, minutes: 50))
         XCTAssertEqual(goal.progress(on: focuses(on: now))?.isReached, false)
         XCTAssertEqual(focuses(on: time(-60)).focusTime, 3000)
-        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-24T23:59:00+09:00,Asia/Seoul,Focus,50,\r\n"))
+        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-24T23:59:00+09:00,Asia/Seoul,Focus,50,,\r\n"))
         tracker.undoEditedSession()
         XCTAssertEqual(goal.progress(on: focuses(on: now))?.isReached, true)
-        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-25T00:10:00+09:00,Asia/Seoul,Focus,25,\r\n"))
+        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-25T00:10:00+09:00,Asia/Seoul,Focus,25,,\r\n"))
     }
 
     func testEditedSessionIsInTheBackupAndRestoringEndsTheUndo() throws {

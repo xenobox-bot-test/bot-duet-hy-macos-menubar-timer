@@ -270,7 +270,7 @@ struct AppWindowCheck {
         try click(try named("Export CSV"))
         try choose(folder.path, in: "Save")
         let csv = try String(contentsOf: try savedFile("csv", in: folder), encoding: .utf8)
-        try expect("CSV file", csv.contains("2026-09-02T09:00:00+09:00,Asia/Seoul,Focus,25,Write report\r\n"))
+        try expect("CSV file", csv.contains("2026-09-02T09:00:00+09:00,Asia/Seoul,Focus,25,Write report,\r\n"))
 
         try openPopover()
         press(43, [.maskCommand])

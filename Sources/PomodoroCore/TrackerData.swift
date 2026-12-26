@@ -38,19 +38,22 @@ public struct SessionRecord: Codable, Hashable, Sendable {
     public let endedAt: Date
     public let taskID: UUID?
     public let timeZoneIdentifier: String?
+    public let note: String?
 
     public init(
         phase: SessionPhase,
         duration: TimeInterval,
         endedAt: Date,
         taskID: UUID? = nil,
-        timeZoneIdentifier: String? = nil
+        timeZoneIdentifier: String? = nil,
+        note: String? = nil
     ) {
         self.phase = phase
         self.duration = duration
         self.endedAt = endedAt
         self.taskID = taskID
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.note = note
     }
 }
 

@@ -11,6 +11,7 @@ struct SessionForm: View {
     @State private var taskID: UUID?
     @State private var endedAt: Date
     @State private var minutes: String
+    @State private var note: String
 
     init(tracker: Tracker, now: Date, session: SessionEntry, onClose: @escaping () -> Void) {
         self.init(tracker: tracker, now: now, saved: nil, session: session, onClose: onClose)
@@ -34,11 +35,12 @@ struct SessionForm: View {
         _taskID = State(initialValue: session.taskID)
         _endedAt = State(initialValue: session.endedAt)
         _minutes = State(initialValue: String(session.minutes))
+        _note = State(initialValue: session.note)
     }
 
     private var session: SessionEntry {
         let entered = Int(minutes.trimmingCharacters(in: .whitespaces)) ?? 0
-        return SessionEntry(taskID: taskID, endedAt: endedAt, minutes: entered)
+        return SessionEntry(taskID: taskID, endedAt: endedAt, minutes: entered, note: note)
     }
 
     private var problem: SessionEntry.Problem? { session.problem(at: now) }
@@ -119,6 +121,12 @@ struct SessionForm: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 56)
                     .accessibilityLabel(strings("Length in minutes"))
+            }
+            row(strings("Note")) {
+                TextField(strings("Note"), text: $note, prompt: Text(strings("What you did")))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 190)
+                    .accessibilityLabel(strings("Note"))
             }
             if let message {
                 Text(message)
