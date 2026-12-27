@@ -230,15 +230,18 @@ struct TaskChangeNotice: View {
     var body: some View {
         let removed = tracker.removedTasks
         if !tracker.addedTasks.isEmpty {
-            notice(strings("Added \(tracker.addedTasks.count) tasks"), undo: tracker.takeBackAddedTasks)
+            notice(strings("Added \(tracker.addedTasks.count) tasks"), undo: tracker.takeBackAddedTasks, dismiss: tracker.forgetTaskChange)
         } else if removed.count == 1 {
-            notice(strings("Deleted \(removed[0].task.title)"), undo: tracker.restoreRemovedTasks)
+            notice(strings("Deleted \(removed[0].task.title)"), undo: tracker.restoreRemovedTasks, dismiss: tracker.forgetTaskChange)
         } else if !removed.isEmpty {
-            notice(strings("Deleted \(removed.count) tasks"), undo: tracker.restoreRemovedTasks)
+            notice(strings("Deleted \(removed.count) tasks"), undo: tracker.restoreRemovedTasks, dismiss: tracker.forgetTaskChange)
+        }
+        if let finished = tracker.finishedTask {
+            notice(strings("Finished \(finished.title)"), undo: tracker.undoFinish, dismiss: tracker.forgetFinish)
         }
     }
 
-    private func notice(_ text: String, undo: @escaping () -> Void) -> some View {
+    private func notice(_ text: String, undo: @escaping () -> Void, dismiss: @escaping () -> Void) -> some View {
         HStack {
             Text(text)
                 .foregroundStyle(.secondary)
@@ -247,7 +250,7 @@ struct TaskChangeNotice: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(strings("Undo"), action: undo)
                 .buttonStyle(.link)
-            Button(action: tracker.forgetTaskChange) {
+            Button(action: dismiss) {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.plain)

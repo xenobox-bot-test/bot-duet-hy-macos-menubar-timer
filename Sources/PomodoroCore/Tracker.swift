@@ -14,6 +14,14 @@ public final class Tracker {
     public private(set) var editedSession: EditedSession?
     public private(set) var unfinishedFocus: SessionEntry?
 
+    private struct Finish {
+        let taskID: UUID
+        let wasActive: Bool
+        let nextActiveID: UUID?
+    }
+
+    private var lastFinish: Finish?
+
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private let store: TrackerStore
@@ -151,7 +159,33 @@ public final class Tracker {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
         data.tasks[index].isDone.toggle()
         data.tasks[index].doneAt = data.tasks[index].isDone ? now : nil
-        if data.tasks[index].isDone, data.activeTaskID == id { data.activeTaskID = openTask(after: index)?.id }
+        forgetFinish()
+        if data.tasks[index].isDone {
+            let wasActive = data.activeTaskID == id
+            if wasActive { data.activeTaskID = openTask(after: index)?.id }
+            lastFinish = Finish(taskID: id, wasActive: wasActive, nextActiveID: data.activeTaskID)
+        }
+        save()
+    }
+
+    public var finishedTask: TaskItem? {
+        guard let lastFinish else { return nil }
+        return data.tasks.first { $0.id == lastFinish.taskID && $0.isDone }
+    }
+
+    public func forgetFinish() {
+        lastFinish = nil
+    }
+
+    public func undoFinish() {
+        guard
+            let finish = lastFinish,
+            let index = data.tasks.firstIndex(where: { $0.id == finish.taskID && $0.isDone })
+        else { return }
+        data.tasks[index].isDone = false
+        data.tasks[index].doneAt = nil
+        if finish.wasActive, data.activeTaskID == finish.nextActiveID { data.activeTaskID = finish.taskID }
+        forgetFinish()
         save()
     }
 
@@ -237,6 +271,7 @@ public final class Tracker {
     public func forgetTaskChange() {
         addedTasks = []
         removedTasks = []
+        forgetFinish()
     }
 
     public func beginFocus() {
