@@ -365,6 +365,20 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Call bank")
     }
 
+    func testTheTaskListIsCopiedWithAShortcut() throws {
+        var copied: [String] = []
+        let list = TaskListView(tracker: tracker) { copied.append($0) }
+            .frame(width: 268, height: 300, alignment: .top)
+        XCTAssertFalse(read("copy nothing", list, in: english, after: [.key(8, 0x63, [.command, .option])])
+            .contains { $0.contains("Tasks copied") })
+        XCTAssertEqual(copied, [])
+        for title in ["Write report /2", "Read book"] { tracker.addTask(titled: title) }
+        let keys = [AccessibilityReader.Step.key(8, 0x63, [.command, .option])]
+        assertReads(read("copy en", list, in: english, after: keys), ["Tasks copied: 2"])
+        assertReads(read("copy ko", list, in: try korean(), after: keys), ["작업 2개를 복사했어요"])
+        XCTAssertEqual(copied, Array(repeating: "- [ ] Write report (0/2)\n- [ ] Read book", count: 2))
+    }
+
     func testTheEstimateIsTypedWithTheTask() throws {
         let plain = TaskListView(tracker: tracker, controller: controller, newTitle: "Read book").frame(width: 268)
         XCTAssertFalse(read("typed plain", plain, in: english).contains { $0.contains("Estimated") })

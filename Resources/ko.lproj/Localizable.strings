@@ -211,6 +211,8 @@
 "Overdue tasks: %lld" = "마감일이 지난 작업 %lld개";
 "Move to today" = "오늘로 옮기기";
 "Moved to today: %lld" = "작업 %lld개를 오늘로 옮겼어요";
+"Copy the task list" = "작업 목록 복사";
+"Tasks copied: %lld" = "작업 %lld개를 복사했어요";
 "Finished: %@" = "완료: %@";
 "Yesterday" = "어제";
 "Paused at %@" = "%@에 멈췄어요";
