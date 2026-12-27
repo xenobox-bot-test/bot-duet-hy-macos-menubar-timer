@@ -12,6 +12,9 @@
 "Break ended %lld min ago" = "휴식이 끝난 지 %lld분 됐어요";
 "Ends at %@" = "%@에 끝나요";
 "Next: %@, %lld min" = "다음은 %@ %lld분이에요";
+"Focus until…" = "끝낼 시각 고르기";
+"Starts focus that ends at the time you pick" = "고른 시각에 끝나는 집중을 시작해요";
+"%@, %lld min" = "%@, %lld분";
 "Take a long break instead (%lld min)" = "긴 휴식으로 바꾸기(%lld분)";
 "Take a short break instead (%lld min)" = "짧은 휴식으로 바꾸기(%lld분)";
 "-%lld min" = "-%lld분";

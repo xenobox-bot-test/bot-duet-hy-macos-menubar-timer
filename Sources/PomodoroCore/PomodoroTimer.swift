@@ -74,6 +74,15 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
     }
 
     @discardableResult
+    public mutating func startFocus(until end: Date, at now: Date) -> Bool {
+        let duration = end.timeIntervalSince(now)
+        guard phase == .focus, status == .idle, (60...Self.longestPhase).contains(duration) else { return false }
+        startedDuration = duration
+        status = .running(endsAt: end)
+        return true
+    }
+
+    @discardableResult
     public mutating func pause(at now: Date) -> Completion? {
         if let completion = finishPhase(at: now) { return completion }
         guard isRunning else { return nil }

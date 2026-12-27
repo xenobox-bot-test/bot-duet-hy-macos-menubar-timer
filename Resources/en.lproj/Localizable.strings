@@ -12,6 +12,9 @@
 "Break ended %lld min ago" = "Break ended %lld min ago";
 "Ends at %@" = "Ends at %@";
 "Next: %@, %lld min" = "Next: %@, %lld min";
+"Focus until…" = "Focus until…";
+"Starts focus that ends at the time you pick" = "Starts focus that ends at the time you pick";
+"%@, %lld min" = "%@, %lld min";
 "Take a long break instead (%lld min)" = "Take a long break instead (%lld min)";
 "Take a short break instead (%lld min)" = "Take a short break instead (%lld min)";
 "-%lld min" = "-%lld min";
