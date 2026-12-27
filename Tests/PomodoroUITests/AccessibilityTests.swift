@@ -452,6 +452,23 @@ final class AccessibilityTests: XCTestCase {
         assertReads(all, ["Task 1, ", "Show only these"])
     }
 
+    func testOverdueTasksMoveToTodayWithOneButton() throws {
+        let today = DueDay(year: 2026, month: 12, day: 30)
+        let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        tracker.setDueDay(today, for: id)
+        let list = TaskListView(tracker: tracker, today: today).frame(width: 268)
+        XCTAssertFalse(read("overdue none", list, in: english).contains { $0.contains("Overdue") })
+        tracker.setDueDay(today.adding(days: -1), for: id)
+        assertReads(read("overdue en", list, in: english), ["Overdue tasks: 1", "Move to today"])
+        assertReads(read("overdue ko", list, in: try korean()), ["마감일이 지난 작업 1개", "오늘로 옮기기"])
+        let moved = read("overdue moved", list, in: english, after: [.press("Move to today")])
+        assertReads(moved, ["Moved to today: 1", "Undo", "Write report, 0 focus sessions, Due today"])
+        XCTAssertFalse(moved.contains { $0.contains("Overdue") })
+        assertReads(read("overdue moved ko", list, in: try korean()), ["작업 1개를 오늘로 옮겼어요", "되돌리기"])
+        assertReads(read("overdue undone", list, in: english, after: [.press("Undo")]), ["Overdue tasks: 1", "Was due"])
+        XCTAssertEqual(tracker.data.tasks[0].dueDay, today.adding(days: -1))
+    }
+
     func testThePopoverCountsDueDatesFromItsOwnClock() throws {
         let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
         let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id

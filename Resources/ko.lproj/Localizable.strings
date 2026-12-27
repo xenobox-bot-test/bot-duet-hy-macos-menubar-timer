@@ -203,6 +203,9 @@
 "No due date" = "마감일 없음";
 "Due today or overdue: %lld" = "오늘까지이거나 지난 작업 %lld개";
 "Show only these" = "이 작업만 보기";
+"Overdue tasks: %lld" = "마감일이 지난 작업 %lld개";
+"Move to today" = "오늘로 옮기기";
+"Moved to today: %lld" = "작업 %lld개를 오늘로 옮겼어요";
 "Yesterday" = "어제";
 "Paused at %@" = "%@에 멈췄어요";
 "Paused" = "멈춤";

@@ -22,6 +22,13 @@ public final class Tracker {
 
     private var lastFinish: Finish?
 
+    private struct DueMove {
+        let day: DueDay
+        let previousDays: [UUID: DueDay]
+    }
+
+    private var lastDueMove: DueMove?
+
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private let store: TrackerStore
@@ -133,6 +140,39 @@ public final class Tracker {
             guard let dueDay = task.dueDay else { return false }
             return dueDay == day || dueDay.isBefore(day)
         }
+    }
+
+    public func overdueTasks(on day: DueDay) -> [TaskItem] {
+        openTasks.filter { $0.dueDay?.isBefore(day) ?? false }
+    }
+
+    public func moveOverdueTasks(to day: DueDay) {
+        let overdue = overdueTasks(on: day)
+        guard !overdue.isEmpty else { return }
+        let previousDays = overdue.reduce(into: [UUID: DueDay]()) { $0[$1.id] = $1.dueDay }
+        for index in data.tasks.indices where previousDays[data.tasks[index].id] != nil {
+            data.tasks[index].dueDay = day
+        }
+        lastDueMove = DueMove(day: day, previousDays: previousDays)
+        save()
+    }
+
+    public var movedDueTasks: [TaskItem] {
+        guard let lastDueMove else { return [] }
+        return data.tasks.filter { lastDueMove.previousDays[$0.id] != nil && $0.dueDay == lastDueMove.day }
+    }
+
+    public func undoDueMove() {
+        guard let move = lastDueMove else { return }
+        for index in data.tasks.indices where data.tasks[index].dueDay == move.day {
+            if let previous = move.previousDays[data.tasks[index].id] { data.tasks[index].dueDay = previous }
+        }
+        forgetDueMove()
+        save()
+    }
+
+    public func forgetDueMove() {
+        lastDueMove = nil
     }
 
     public func selectTask(_ id: UUID) {
@@ -272,6 +312,7 @@ public final class Tracker {
         addedTasks = []
         removedTasks = []
         forgetFinish()
+        forgetDueMove()
     }
 
     public func beginFocus() {
