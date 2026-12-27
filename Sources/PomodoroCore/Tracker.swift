@@ -92,6 +92,13 @@ public final class Tracker {
     public func setRepeatsDaily(_ repeats: Bool, for id: UUID) {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
         data.tasks[index].repeatsDaily = repeats ? true : nil
+        if repeats { data.tasks[index].dueDay = nil }
+        save()
+    }
+
+    public func setDueDay(_ day: DueDay?, for id: UUID) {
+        guard let index = data.tasks.firstIndex(where: { $0.id == id }), !data.tasks[index].isDaily else { return }
+        data.tasks[index].dueDay = day
         save()
     }
 

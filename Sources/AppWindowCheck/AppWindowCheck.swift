@@ -199,10 +199,25 @@ struct AppWindowCheck {
             try require("task that was picked before") { (try? store.load())?.activeTaskID == active ? true : nil }
         }
         Self.report("tasks are still picked by a click")
+        try pickDueDate(for: "Stay here", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func pickDueDate(for title: String, in store: TrackerStore) throws {
+        try click(try named("Edit \(title)"))
+        try click(try named("Due date"))
+        try click(try require("Tomorrow in the menu") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Tomorrow") }
+        })
+        let tomorrow = DueDay(.now).adding(days: 1)
+        try require("saved due date") {
+            (try? store.load())?.tasks.last { $0.title == title }?.dueDay == tomorrow ? true : nil
+        }
+        try click(try named("Finish editing"))
+        Self.report("due date picked from the menu")
     }
 
     private func drag(from start: CGPoint, by distance: CGVector) {

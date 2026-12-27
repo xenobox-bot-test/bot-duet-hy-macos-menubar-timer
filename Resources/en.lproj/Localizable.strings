@@ -194,3 +194,11 @@
 "Repeat every day" = "Repeat every day";
 "Repeats every day" = "Repeats every day";
 "on" = "on";
+"Overdue" = "Overdue";
+"Tomorrow" = "Tomorrow";
+"Due today" = "Due today";
+"Due tomorrow" = "Due tomorrow";
+"Due %@" = "Due %@";
+"Was due %@" = "Was due %@";
+"Due date" = "Due date";
+"No due date" = "No due date";

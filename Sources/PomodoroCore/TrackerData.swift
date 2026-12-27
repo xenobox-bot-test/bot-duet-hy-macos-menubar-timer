@@ -8,6 +8,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public var estimatedFocuses: Int?
     public var doneAt: Date?
     public var repeatsDaily: Bool?
+    public var dueDay: DueDay?
 
     public static let estimateRange = 0...24
 
@@ -18,7 +19,8 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         completedFocuses: Int = 0,
         estimatedFocuses: Int? = nil,
         doneAt: Date? = nil,
-        repeatsDaily: Bool? = nil
+        repeatsDaily: Bool? = nil,
+        dueDay: DueDay? = nil
     ) {
         self.id = id
         self.title = title
@@ -27,6 +29,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         self.estimatedFocuses = estimatedFocuses
         self.doneAt = doneAt
         self.repeatsDaily = repeatsDaily
+        self.dueDay = dueDay
     }
 
     public var isDaily: Bool { repeatsDaily == true }
