@@ -4,6 +4,7 @@ import SwiftUI
 public struct MenuBarLabel: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
     let controller: TimerController
     let tracker: Tracker
     let preferences: AppPreferences
@@ -31,10 +32,20 @@ public struct MenuBarLabel: View {
         return strings("\(minutes) min")
     }
 
+    private var endTime: String? {
+        controller.timer.endsAt.map { end in
+            let time = end.formatted(
+                Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
+            )
+            return strings("Until \(time)")
+        }
+    }
+
     private var text: String? {
         preferences.menuBarContent.text(
             timeLeft: controller.remainingText,
             minutesLeft: minutesLeft,
+            endTime: endTime,
             taskTitle: taskTitle
         )
     }

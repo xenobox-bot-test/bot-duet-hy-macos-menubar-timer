@@ -340,6 +340,23 @@ final class ScreenTests: XCTestCase {
         assertShows(try ScreenReader.read("menu bar same minute", menuBarLabel(tracker)), ["24 min"])
     }
 
+    func testMenuBarLabelCanShowWhenThePhaseEnds() throws {
+        let tracker = Tracker(store: store)
+        preferences.setMenuBarContent(.endTime)
+        func label(_ zone: String) -> some View {
+            menuBarLabel(tracker)
+                .environment(\.locale, Locale(identifier: "en_US"))
+                .environment(\.timeZone, TimeZone(identifier: zone)!)
+        }
+        assertShows(try ScreenReader.read("menu bar end idle", label("UTC")), ["25:00"])
+        controller.toggle()
+        assertShows(try ScreenReader.read("menu bar end", label("UTC")), ["Until 6:38"])
+        assertShows(try ScreenReader.read("menu bar end in Seoul", label("Asia/Seoul")), ["Until 3:38"])
+        pass(60)
+        controller.toggle()
+        assertShows(try ScreenReader.read("menu bar end paused", label("UTC")), ["24:00"])
+    }
+
     func testMenuBarLabelFollowsTimer() throws {
         let tracker = Tracker(store: store)
         tracker.addTask(titled: "Write report")

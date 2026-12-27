@@ -4,15 +4,17 @@ public enum MenuBarContent: String, CaseIterable, Codable, Sendable {
     case icon
     case minutesLeft
     case timeLeft
+    case endTime
     case task
 
     static let longestTitle = 20
 
-    public func text(timeLeft: String, minutesLeft: String, taskTitle: String?) -> String? {
+    public func text(timeLeft: String, minutesLeft: String, endTime: String? = nil, taskTitle: String?) -> String? {
         switch self {
         case .icon: return nil
         case .minutesLeft: return minutesLeft
         case .timeLeft: return timeLeft
+        case .endTime: return endTime ?? timeLeft
         case .task: return [timeLeft, taskTitle.map(Self.shortened)].compactMap { $0 }.joined(separator: " ")
         }
     }
