@@ -1274,6 +1274,17 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("hours few", few, in: english).contains { $0.contains("Most focus") })
     }
 
+    func testTwelveWeeksSayWhichWeekdayHasTheMostFocus() throws {
+        let sessions = [17.0, 16, 10, 3].map {
+            SessionRecord(phase: .focus, duration: 3000, endedAt: date - $0 * 24 * 3600)
+        }
+        let view = FocusCalendarView(sessions: sessions, now: date).frame(width: 268)
+        assertReads(read("weekday en", view, in: english), ["Most focus on Wednesday, 50 min on average"])
+        assertReads(read("weekday ko", view, in: try korean()), ["수요일에 가장 많이 집중했어요(평균 50분)"])
+        let few = FocusCalendarView(sessions: Array(sessions.dropFirst(2)), now: date).frame(width: 268)
+        XCTAssertFalse(read("weekday few", few, in: english).contains { $0.contains("on average") })
+    }
+
     func testChartSaysHowTheWeekDiffersFromTheOneBefore() throws {
         func chart(minutes: Double) -> some View {
             WeekChart(sessions: [
