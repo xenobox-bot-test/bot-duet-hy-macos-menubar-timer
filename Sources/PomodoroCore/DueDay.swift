@@ -33,6 +33,8 @@ public struct DueDay: Codable, Hashable, Sendable {
         Self.calendar.date(from: DateComponents(year: year, month: month, day: day)) ?? .distantPast
     }
 
+    var weekday: Int { Self.calendar.component(.weekday, from: date) }
+
     public func adding(days: Int) -> DueDay {
         DueDay(date.addingTimeInterval(TimeInterval(days) * 86_400), timeZone: .gmt)
     }

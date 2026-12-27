@@ -59,16 +59,17 @@ public final class Tracker {
     }
 
     @discardableResult
-    public func addTask(titled title: String) -> TaskItem? {
-        guard let task = TypedTask(title)?.item else { return nil }
+    public func addTask(titled title: String, today: DueDay? = nil) -> TaskItem? {
+        guard let task = TypedTask(title, today: today ?? currentDay)?.item else { return nil }
         data.tasks.append(task)
         if data.activeTaskID == nil { setActiveTask(task.id) }
         save()
         return task
     }
 
-    public func addTasks(titled titles: [String]) {
-        let tasks = titles.compactMap { TypedTask($0)?.item }
+    public func addTasks(titled titles: [String], today: DueDay? = nil) {
+        let today = today ?? currentDay
+        let tasks = titles.compactMap { TypedTask($0, today: today)?.item }
         guard let first = tasks.first else { return }
         data.tasks += tasks
         if data.activeTaskID == nil { setActiveTask(first.id) }
@@ -526,6 +527,8 @@ public final class Tracker {
         data.activeTaskID = id
         data.focusTaskID = id
     }
+
+    private var currentDay: DueDay { DueDay(Date(), timeZone: timeZone()) }
 
     private static func cleaned(_ title: String) -> String? {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
