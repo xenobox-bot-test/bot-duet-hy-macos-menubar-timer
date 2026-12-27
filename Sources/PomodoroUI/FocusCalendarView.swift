@@ -30,6 +30,11 @@ struct FocusCalendarView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let weekday = FocusWeekday(weeks: weeks) {
+                    Text(weekday.text(locale: locale, in: strings))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if longestStreak > 1 {
                     Text(strings("Longest streak: \(longestStreak) days"))
                         .font(.caption)
