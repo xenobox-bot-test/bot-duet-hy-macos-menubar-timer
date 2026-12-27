@@ -328,6 +328,7 @@ struct TaskRow: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
+    @Environment(\.openURL) private var openURL
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
@@ -383,6 +384,14 @@ struct TaskRow: View {
                 .accessibilityLabel(strings("Finish editing"))
             } else {
                 title
+                if let link = TaskLink.url(in: task.title) {
+                    Button { openURL(link) } label: {
+                        Image(systemName: "link")
+                    }
+                    .foregroundStyle(.tint)
+                    .help(link.absoluteString)
+                    .accessibilityLabel(strings("Open the link of \(task.title)"))
+                }
                 if isActive { Image(systemName: "target").foregroundStyle(.red).accessibilityHidden(true) }
                 if let repetitionText {
                     Image(systemName: "repeat")
