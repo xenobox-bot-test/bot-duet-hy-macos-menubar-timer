@@ -112,6 +112,13 @@ public final class TimerController {
         if !timer.isRunning { toggle() }
     }
 
+    public func startFocus(until end: Date) {
+        synchronize()
+        guard timer.startFocus(until: end, at: now) else { return }
+        stoppedFocus = nil
+        onPhaseStart?(.focus)
+    }
+
     public func skip() {
         synchronize()
         let unfinished = unfinishedFocus

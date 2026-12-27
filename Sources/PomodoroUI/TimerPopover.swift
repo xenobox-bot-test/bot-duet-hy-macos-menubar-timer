@@ -87,7 +87,12 @@ public struct TimerPopover: View {
 
             VStack(spacing: 4) {
                 CycleRow(controller: controller)
-                NextPhaseText(timer: controller.timer)
+                HStack {
+                    NextPhaseText(timer: controller.timer)
+                    if phase == .focus, controller.timer.status == .idle {
+                        FocusEndMenu(now: controller.now) { controller.startFocus(until: $0) }
+                    }
+                }
                 if phase.isBreak { SwitchBreakButton(controller: controller) }
             }
 
@@ -343,6 +348,40 @@ struct NextPhaseText: View {
             .font(.caption)
             .monospacedDigit()
             .foregroundStyle(.secondary)
+    }
+}
+
+struct FocusEndMenu: View {
+    @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
+    let now: Date
+    let start: (Date) -> Void
+
+    var body: some View {
+        Menu(strings("Focus until…")) {
+            ForEach(choices) { choice in
+                Button(title(of: choice)) { start(choice.time) }
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .font(.caption)
+        .controlSize(.small)
+        .fixedSize()
+        .help(strings("Starts focus that ends at the time you pick"))
+    }
+
+    var choices: [FocusEnd] {
+        var calendar = Calendar.autoupdatingCurrent
+        calendar.timeZone = timeZone
+        return FocusEnd.choices(after: now, calendar: calendar)
+    }
+
+    private func title(of choice: FocusEnd) -> String {
+        let time = choice.time.formatted(
+            Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
+        )
+        return strings("\(time), \(choice.minutes) min")
     }
 }
 

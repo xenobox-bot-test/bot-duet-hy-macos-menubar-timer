@@ -119,6 +119,19 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("next long ko", popover(), in: try korean()), ["다음은 긴 휴식 15분이에요"])
     }
 
+    func testAnEndTimeIsOfferedOnlyBeforeFocusStarts() throws {
+        assertReads(read("focus until en", popover(), in: english), ["MenuButton: Focus until…"])
+        assertReads(read("focus until ko", popover(), in: try korean()), ["MenuButton: 끝낼 시각 고르기"])
+        controller.startFocus(until: date + 40 * 60)
+        let running = read("focus until running", popover(), in: english)
+        assertReads(running, ["Time left, 40 minutes"])
+        XCTAssertFalse(running.contains { $0.contains("Focus until") })
+        pass(2400)
+        XCTAssertEqual(controller.timer.phase, .shortBreak)
+        XCTAssertFalse(read("focus until break", popover(), in: english).contains { $0.contains("Focus until") })
+        XCTAssertEqual(controller.lastCompletion?.duration, 2400)
+    }
+
     func testAShortBreakBecomesALongOneWithOneButton() throws {
         XCTAssertFalse(read("switch in focus", popover(), in: english).contains { $0.contains("instead") })
         controller.toggle()
