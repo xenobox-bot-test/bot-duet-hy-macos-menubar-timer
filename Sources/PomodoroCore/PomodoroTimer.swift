@@ -128,6 +128,25 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         }
     }
 
+    public func switchedBreak(at now: Date) -> PomodoroTimer? {
+        guard phase.isBreak else { return nil }
+        var timer = self
+        timer.phase = phase == .shortBreak ? .longBreak : .shortBreak
+        let duration = configuration.duration(of: timer.phase)
+        let left = duration - (phaseDuration - remaining(at: now))
+        switch status {
+        case .idle:
+            timer.startedDuration = nil
+            return timer
+        case .running:
+            timer.status = .running(endsAt: now.addingTimeInterval(left))
+        case .paused:
+            timer.status = .paused(remaining: left)
+        }
+        timer.startedDuration = duration
+        return left > 0 && remaining(at: now) > 0 ? timer : nil
+    }
+
     public mutating func shiftEnd(by offset: TimeInterval) {
         guard case .running(let endsAt) = status else { return }
         status = .running(endsAt: endsAt.addingTimeInterval(offset))

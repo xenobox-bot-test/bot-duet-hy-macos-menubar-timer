@@ -147,6 +147,19 @@ public final class TimerController {
         }
     }
 
+    public var canSwitchBreak: Bool {
+        timer.switchedBreak(at: now) != nil
+    }
+
+    public func switchBreak() {
+        synchronize()
+        if let completion = timer.tick(at: now) {
+            record(completion)
+        } else if let switched = timer.switchedBreak(at: now) {
+            timer = switched
+        }
+    }
+
     func moveLastEnd(to end: Date) {
         guard let last = lastCompletion else { return }
         lastCompletion = PomodoroTimer.Completion(
