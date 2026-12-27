@@ -191,9 +191,7 @@
 "Show all sessions" = "Show all sessions";
 "No matching sessions" = "No matching sessions";
 "Goal reached around %@" = "Goal reached around %@";
-"Repeat every day" = "Repeat every day";
 "Repeats every day" = "Repeats every day";
-"on" = "on";
 "Overdue" = "Overdue";
 "Tomorrow" = "Tomorrow";
 "Due today" = "Due today";
@@ -207,3 +205,8 @@
 "Yesterday" = "Yesterday";
 "Paused at %@" = "Paused at %@";
 "Paused" = "Paused";
+"Repeat" = "Repeat";
+"Does not repeat" = "Does not repeat";
+"Every day" = "Every day";
+"Weekdays" = "Weekdays";
+"Repeats on weekdays" = "Repeats on weekdays";

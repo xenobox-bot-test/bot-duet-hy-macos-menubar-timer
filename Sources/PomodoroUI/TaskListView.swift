@@ -300,7 +300,7 @@ struct TaskRow: View {
                     .onExitCommand { draft = nil }
                     .onAppear { isEditing = true }
                 if !task.isDaily { dueMenu }
-                repeatButton
+                repetitionMenu
                 estimate
                 Button(action: finishRenaming) {
                     Image(systemName: "checkmark")
@@ -309,11 +309,11 @@ struct TaskRow: View {
             } else {
                 title
                 if isActive { Image(systemName: "target").foregroundStyle(.red).accessibilityHidden(true) }
-                if task.isDaily {
+                if let repetitionText {
                     Image(systemName: "repeat")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .help(strings("Repeats every day"))
+                        .help(repetitionText)
                         .accessibilityHidden(true)
                 }
                 if let dueDay {
@@ -354,7 +354,7 @@ struct TaskRow: View {
         .background(isDropTarget ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 4))
         .contextMenu {
             moveButtons
-            Toggle(strings("Repeat every day"), isOn: repeatsDaily)
+            repetitionPicker
             if !task.isDaily { duePicker }
         }
         .draggable(task.id.uuidString) { Text(task.title).padding(4) }
@@ -403,7 +403,7 @@ struct TaskRow: View {
 
     private var status: String {
         let due = dueDay?.fullText(today: today, locale: locale, in: strings)
-        return [progress, task.isDaily ? strings("Repeats every day") : nil, due]
+        return [progress, repetitionText, due]
             .compactMap { $0 }
             .joined(separator: ", ")
     }
@@ -442,18 +442,38 @@ struct TaskRow: View {
         .accessibilityValue(task.dueDay?.menuText(today: today, locale: locale, in: strings) ?? strings("not set"))
     }
 
-    private var repeatsDaily: Binding<Bool> {
-        Binding(get: { task.isDaily }, set: { tracker.setRepeatsDaily($0, for: task.id) })
+    private var repetitionPicker: some View {
+        Picker(
+            strings("Repeat"),
+            selection: Binding(get: { task.repetition }, set: { tracker.setRepetition($0, for: task.id) })
+        ) {
+            Text(strings("Does not repeat")).tag(TaskRepetition?.none)
+            Text(strings("Every day")).tag(TaskRepetition?.some(.everyDay))
+            Text(strings("Weekdays")).tag(TaskRepetition?.some(.weekdays))
+        }
     }
 
-    private var repeatButton: some View {
-        Button { repeatsDaily.wrappedValue.toggle() } label: {
+    private var repetitionMenu: some View {
+        Menu {
+            repetitionPicker.pickerStyle(.inline).labelsHidden()
+        } label: {
             Image(systemName: "repeat")
                 .foregroundStyle(task.isDaily ? Color.accentColor : Color.secondary)
         }
-        .help(strings("Repeat every day"))
-        .accessibilityLabel(strings("Repeat every day"))
-        .accessibilityValue(task.isDaily ? strings("on") : strings("off"))
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(strings("Repeat"))
+        .accessibilityLabel(strings("Repeat"))
+        .accessibilityValue(repetitionText ?? strings("Does not repeat"))
+    }
+
+    private var repetitionText: String? {
+        switch task.repetition {
+        case .everyDay: return strings("Repeats every day")
+        case .weekdays: return strings("Repeats on weekdays")
+        case nil: return nil
+        }
     }
 
     private var estimate: some View {

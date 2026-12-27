@@ -191,9 +191,7 @@
 "Show all sessions" = "모든 세션 보기";
 "No matching sessions" = "찾는 세션이 없어요";
 "Goal reached around %@" = "%@쯤 목표를 채워요";
-"Repeat every day" = "매일 반복하기";
 "Repeats every day" = "매일 반복";
-"on" = "켜짐";
 "Overdue" = "지남";
 "Tomorrow" = "내일";
 "Due today" = "오늘까지";
@@ -207,3 +205,8 @@
 "Yesterday" = "어제";
 "Paused at %@" = "%@에 멈췄어요";
 "Paused" = "멈춤";
+"Repeat" = "반복";
+"Does not repeat" = "반복 안 함";
+"Every day" = "매일";
+"Weekdays" = "평일";
+"Repeats on weekdays" = "평일마다 반복";

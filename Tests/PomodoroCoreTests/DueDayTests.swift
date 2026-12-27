@@ -81,7 +81,7 @@ final class DueDayTests: XCTestCase {
     func testADailyTaskHasNoDueDay() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Read mail")).id
         tracker.setDueDay(today, for: id)
-        tracker.setRepeatsDaily(true, for: id)
+        tracker.setRepetition(.everyDay, for: id)
         XCTAssertNil(tracker.data.tasks[0].dueDay)
         tracker.setDueDay(today, for: id)
         XCTAssertNil(tracker.data.tasks[0].dueDay)
