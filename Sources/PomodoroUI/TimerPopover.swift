@@ -85,7 +85,10 @@ public struct TimerPopover: View {
                 .tint(phase.tint)
                 .accessibilityHidden(true)
 
-            CycleRow(controller: controller)
+            VStack(spacing: 4) {
+                CycleRow(controller: controller)
+                NextPhaseText(timer: controller.timer)
+            }
 
             TimerControls(controller: controller)
 
@@ -324,6 +327,21 @@ struct SessionActions: View {
                 .keyboardShortcut("q")
         }
         .buttonStyle(.link)
+    }
+}
+
+struct NextPhaseText: View {
+    @Environment(\.strings) private var strings
+    let timer: PomodoroTimer
+
+    var body: some View {
+        let next = timer.phaseAfterCompletion
+        let name = next.shortTitle(in: strings)
+        let minutes = Int((timer.configuration.duration(of: next) / 60).rounded())
+        Text(strings("Next: \(name), \(minutes) min"))
+            .font(.caption)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
     }
 }
 

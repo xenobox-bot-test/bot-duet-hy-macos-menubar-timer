@@ -25,6 +25,16 @@ final class PomodoroTimerTests: XCTestCase {
         return end
     }
 
+    func testThePhaseAfterThisOneIsKnownBeforeItEnds() {
+        var timer = makeTimer()
+        var end: TimeInterval = 0
+        for expected in [SessionPhase.shortBreak, .focus, .longBreak, .focus, .shortBreak] {
+            XCTAssertEqual(timer.phaseAfterCompletion, expected)
+            end = finishPhase(&timer, from: end)
+            XCTAssertEqual(timer.phase, expected)
+        }
+    }
+
     func testStandardConfiguration() {
         let timer = PomodoroTimer()
         XCTAssertEqual(timer.phase, .focus)

@@ -169,6 +169,7 @@ final class KoreanTests: XCTestCase {
                     let paused = width(of: header, strings)
                     print("[width] \(language) paused \(phase): \(paused)")
                     XCTAssertLessThanOrEqual(paused, 268)
+                    XCTAssertLessThanOrEqual(width(of: NextPhaseText(timer: timer), strings), 268)
                 }
                 let cycle = width(of: CycleRow(controller: controller), strings)
                 print("[width] \(language) running \(isRunning): cycle \(cycle)")
