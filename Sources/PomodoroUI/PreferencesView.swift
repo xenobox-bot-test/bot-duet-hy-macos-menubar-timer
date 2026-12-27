@@ -65,6 +65,7 @@ struct PreferencesView: View {
     private func name(of content: MenuBarContent) -> String {
         switch content {
         case .icon: return strings("Icon only")
+        case .minutesLeft: return strings("Icon and minutes left")
         case .timeLeft: return strings("Icon and time left")
         case .task: return strings("Icon, time left, and task")
         }

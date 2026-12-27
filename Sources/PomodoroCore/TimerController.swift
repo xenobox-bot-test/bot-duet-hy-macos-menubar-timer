@@ -44,6 +44,10 @@ public final class TimerController {
         RemainingTimeFormatter.string(from: timer.remaining(at: now))
     }
 
+    public var minutesLeft: Int {
+        RemainingTimeFormatter.minutes(from: timer.remaining(at: now))
+    }
+
     public func spokenRemaining(locale: Locale) -> String {
         RemainingTimeFormatter.spokenString(from: timer.remaining(at: now), locale: locale)
     }

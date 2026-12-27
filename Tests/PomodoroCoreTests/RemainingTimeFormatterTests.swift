@@ -2,6 +2,12 @@ import XCTest
 @testable import PomodoroCore
 
 final class RemainingTimeFormatterTests: XCTestCase {
+    func testMinutesAreRoundedUp() {
+        for (remaining, minutes) in [(1500.0, 25), (1499, 25), (1440, 24), (60, 1), (0.2, 1), (0, 0), (-3, 0)] {
+            XCTAssertEqual(RemainingTimeFormatter.minutes(from: remaining), minutes)
+        }
+    }
+
     func testFormatsMinutesAndSeconds() {
         XCTAssertEqual(RemainingTimeFormatter.string(from: 1500), "25:00")
         XCTAssertEqual(RemainingTimeFormatter.string(from: 65), "01:05")
