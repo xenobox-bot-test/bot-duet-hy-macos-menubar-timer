@@ -26,6 +26,16 @@ cleanup() {
     for key in menuBarContent showsFloatingTimer pausesWhenLocked keepsScreenOn "NSWindow Frame FloatingTimer"; do
         defaults delete "$bundle_id" "$key" 2>/dev/null || true
     done
+    shrink_screens
+}
+
+shrink_screens() {
+    local image
+    for image in build/*.png; do
+        [ -s "$image" ] || continue
+        sips -s format jpeg -s formatOptions 70 "$image" --out "${image%.png}.jpg" >/dev/null \
+            || echo "could not shrink $image"
+    done
 }
 trap cleanup EXIT
 

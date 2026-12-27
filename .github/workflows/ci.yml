@@ -40,5 +40,5 @@ jobs:
         if: always()
         with:
           name: PomodoroBar-screen
-          path: build/*.png
+          path: build/*.jpg
           if-no-files-found: warn
