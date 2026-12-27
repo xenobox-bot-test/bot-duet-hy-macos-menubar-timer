@@ -336,6 +336,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Call bank")
     }
 
+    func testTheEstimateIsTypedWithTheTask() throws {
+        let plain = TaskListView(tracker: tracker, controller: controller, newTitle: "Read book").frame(width: 268)
+        XCTAssertFalse(read("typed plain", plain, in: english).contains { $0.contains("Estimated") })
+        let typed = TaskListView(tracker: tracker, controller: controller, newTitle: "Read book /3")
+            .frame(width: 268, height: 300, alignment: .top)
+        assertReads(read("typed estimate en", typed, in: english), ["Estimated focus sessions: 3"])
+        assertReads(read("typed estimate ko", typed, in: try korean()), ["예상 집중 횟수 3회"])
+        let added = read("typed added", typed, in: english, after: [.press("Add this task and start focus")])
+        assertReads(added, ["Read book, 0 of 3 focus sessions done"])
+        XCTAssertFalse(added.contains { $0.contains("Estimated") })
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Read book"])
+    }
+
     func testTasksDoneTodayAreShownUnderToday() throws {
         for title in ["Write report", "Read book", "Call bank"] { tracker.addTask(titled: title) }
         tracker.toggleDone(tracker.data.tasks[0].id, at: date - 48 * 3600)

@@ -38,6 +38,7 @@ struct TaskListView: View {
                     .focused($isAdding)
                     .onSubmit { addTask() }
                     .onChange(of: newTitle) { _, text in addPastedLines(text) }
+                    .help(strings("End with /3 to plan 3 focus sessions"))
                 if let controller, newTitle.contains(where: { !$0.isWhitespace }) {
                     Button {
                         if let task = addTask() { tracker.startFocus(on: task.id, with: controller) }
@@ -49,6 +50,11 @@ struct TaskListView: View {
                     .help(strings("Add this task and start focus (⌘Return)"))
                     .accessibilityLabel(strings("Add this task and start focus"))
                 }
+            }
+            if let estimate = TypedTask(newTitle)?.estimate {
+                Text(strings("Estimated focus sessions: \(estimate)"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             TaskChangeNotice(tracker: tracker)
             if isLong || !query.isEmpty { searchField }
