@@ -215,3 +215,8 @@
 "Add %lld min" = "%lld분 더하기";
 "Makes the last focus session longer" = "방금 끝난 집중 시간이 길어져요";
 "Goal reached on %lld of %lld days" = "%2$lld일 중 %1$lld일 목표 달성";
+"Estimate reached" = "예상 횟수를 채웠어요";
+"1 more" = "1회 더";
+"Finish task" = "작업 끝내기";
+"Plan 1 more session for %@" = "%@ 작업을 1회 더 하기";
+"Finish %@" = "%@ 작업 끝내기";

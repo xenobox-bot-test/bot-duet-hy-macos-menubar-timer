@@ -104,6 +104,11 @@ public struct TimerPopover: View {
                     .id(focus.session.startedAt)
             }
 
+            if phase.isBreak, let end = controller.lastCompletion?.endedAt,
+               let task = tracker.taskAtItsEstimate(afterFocusEndedAt: end) {
+                EstimateReachedNotice(task: task, tracker: tracker)
+            }
+
             Divider()
             TaskListView(tracker: tracker, controller: controller, today: DueDay(controller.now, timeZone: timeZone))
             FocusForecastView(controller: controller, tracker: tracker)
@@ -224,6 +229,28 @@ struct FocusOvertimeNotice: View {
                 .monospacedDigit()
                 .help(strings("Makes the last focus session longer"))
         }
+    }
+}
+
+struct EstimateReachedNotice: View {
+    @Environment(\.strings) private var strings
+    let task: TaskItem
+    let tracker: Tracker
+
+    var body: some View {
+        HStack {
+            Text(strings("Estimate reached"))
+                .foregroundStyle(.secondary)
+                .help(task.title)
+            Spacer()
+            if task.completedFocuses < TaskItem.estimateRange.upperBound {
+                Button(strings("1 more")) { tracker.setEstimate(task.completedFocuses + 1, for: task.id) }
+                    .accessibilityLabel(strings("Plan 1 more session for \(task.title)"))
+            }
+            Button(strings("Finish task")) { tracker.toggleDone(task.id) }
+                .accessibilityLabel(strings("Finish \(task.title)"))
+        }
+        .buttonStyle(.link)
     }
 }
 

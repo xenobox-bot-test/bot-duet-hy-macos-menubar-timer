@@ -215,3 +215,8 @@
 "Add %lld min" = "Add %lld min";
 "Makes the last focus session longer" = "Makes the last focus session longer";
 "Goal reached on %lld of %lld days" = "Goal reached on %lld of %lld days";
+"Estimate reached" = "Estimate reached";
+"1 more" = "1 more";
+"Finish task" = "Finish task";
+"Plan 1 more session for %@" = "Plan 1 more session for %@";
+"Finish %@" = "Finish %@";
