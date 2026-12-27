@@ -25,6 +25,19 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
         DailyStatistics.summary(count: focusCount, time: focusTime, in: strings)
     }
 
+    public static func percentages(of items: [TaskFocus]) -> [Int] {
+        let total = items.reduce(0) { $0 + $1.focusTime }
+        guard total > 0 else { return items.map { _ in 0 } }
+        let exact = items.map { $0.focusTime / total * 100 }
+        var percentages = exact.map { Int($0) }
+        let missing = 100 - percentages.reduce(0, +)
+        let order = exact.indices.sorted {
+            (exact[$1] - Double(percentages[$1]), $0) < (exact[$0] - Double(percentages[$0]), $1)
+        }
+        for index in order.prefix(max(0, missing)) { percentages[index] += 1 }
+        return percentages
+    }
+
     public static func text(of items: [TaskFocus], dates: String, in strings: Strings = .main) -> String {
         let total = DailyStatistics.summary(
             count: items.reduce(0) { $0 + $1.focusCount },

@@ -781,6 +781,21 @@ final class AccessibilityTests: XCTestCase {
         let list = TaskFocusList(items: TaskFocus.breakdown(of: data, days: 1, endingAt: date)).frame(width: 268)
         assertReads(read("focus by task en", list, in: english), ["No task, 1 session, 25 min"])
         assertReads(read("focus by task ko", list, in: try korean()), ["작업 없음, 집중 1회, 25분"])
+        XCTAssertFalse(read("focus by one task", list, in: english).contains { $0.contains("%") })
+    }
+
+    func testFocusByTaskShowsHowTheTimeIsShared() throws {
+        let task = TaskItem(title: "Write report")
+        let data = TrackerData(tasks: [task], sessions: [
+            SessionRecord(phase: .focus, duration: 4500, endedAt: date, taskID: task.id),
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date)
+        ])
+        let list = TaskFocusList(items: TaskFocus.breakdown(of: data, days: 1, endingAt: date)).frame(width: 268)
+        assertReads(read("focus shares en", list, in: english), [
+            "Write report, 1 session, 1 h 15 min, 75%", "No task, 1 session, 25 min, 25%"
+        ])
+        assertReads(read("focus shares ko", list, in: try korean()), ["집중 1회, 1시간 15분, 75%"])
+        assertShows(try ScreenReader.read("focus shares", list), ["Write report", "No task"])
     }
 
     func testDailyGoalIsReadAndAdjusted() throws {
