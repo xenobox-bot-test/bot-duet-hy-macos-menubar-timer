@@ -73,7 +73,7 @@ struct DailyStatisticsView: View {
                     onOpen: onOpen
                 )
             } else {
-                WeekChart(sessions: sessions, now: now, onOpen: onOpen)
+                WeekChart(sessions: sessions, now: now, focusesPerDay: goal.target, onOpen: onOpen)
             }
         }
     }
