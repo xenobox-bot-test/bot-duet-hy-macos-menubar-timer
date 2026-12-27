@@ -60,8 +60,7 @@ public final class Tracker {
 
     @discardableResult
     public func addTask(titled title: String) -> TaskItem? {
-        guard let title = Self.cleaned(title) else { return nil }
-        let task = TaskItem(title: title)
+        guard let task = TypedTask(title)?.item else { return nil }
         data.tasks.append(task)
         if data.activeTaskID == nil { setActiveTask(task.id) }
         save()
@@ -69,7 +68,7 @@ public final class Tracker {
     }
 
     public func addTasks(titled titles: [String]) {
-        let tasks = titles.compactMap(Self.cleaned).map { TaskItem(title: $0) }
+        let tasks = titles.compactMap { TypedTask($0)?.item }
         guard let first = tasks.first else { return }
         data.tasks += tasks
         if data.activeTaskID == nil { setActiveTask(first.id) }

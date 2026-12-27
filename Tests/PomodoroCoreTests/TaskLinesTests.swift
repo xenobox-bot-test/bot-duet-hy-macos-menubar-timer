@@ -26,6 +26,22 @@ final class TaskLinesTests: XCTestCase {
         XCTAssertEqual(TaskLines.titles(in: "\n \n"), [])
     }
 
+    func testANumberAfterASlashAtTheEndIsTheEstimate() throws {
+        let typed = ["Write report /3", " 메일 쓰기  / 12 ", "Part 1/3", "Read a/b /2 again", "/3", "Plan /0", "Plan /25", "Plan / 3 /4"]
+            .map { TypedTask($0) }
+        XCTAssertEqual(typed.map { $0?.title }, [
+            "Write report", "메일 쓰기", "Part 1/3", "Read a/b /2 again", "/3", "Plan /0", "Plan /25", "Plan / 3"
+        ])
+        XCTAssertEqual(typed.map { $0?.estimate }, [3, 12, nil, nil, nil, nil, nil, 4])
+        XCTAssertNil(TypedTask(" \n "))
+        let added = try XCTUnwrap(tracker.addTask(titled: "Write report /3"))
+        XCTAssertEqual([added.title, added.progressText], ["Write report", "0/3"])
+        tracker.addTasks(titled: ["Read book /1", "Call bank"])
+        tracker.renameTask(added.id, to: "Draft /2")
+        XCTAssertEqual(try store.load().tasks.map(\.title), ["Draft /2", "Read book", "Call bank"])
+        XCTAssertEqual(try store.load().tasks.map(\.estimatedFocuses), [3, 1, nil])
+    }
+
     func testAddedTasksCanBeTakenBackTogether() throws {
         tracker.addTasks(titled: ["Write report", " ", "Read book"])
         XCTAssertEqual(tracker.activeTask?.title, "Write report")
