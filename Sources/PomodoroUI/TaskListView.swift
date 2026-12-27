@@ -5,9 +5,13 @@ struct TaskListView: View {
     private static let visibleRows = 5
 
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
     let tracker: Tracker
     let controller: TimerController?
     let today: DueDay
+    let copy: (String) -> Void
+    @State private var copiedCount: Int?
     @State private var newTitle: String
     @State private var showsDone: Bool
     @State private var query: String
@@ -20,8 +24,10 @@ struct TaskListView: View {
         today: DueDay = DueDay(.now),
         showsDone: Bool = false,
         query: String = "",
-        newTitle: String = ""
+        newTitle: String = "",
+        copy: @escaping (String) -> Void = { Clipboard.copy($0) }
     ) {
+        self.copy = copy
         self.tracker = tracker
         self.controller = controller
         self.today = today
@@ -57,6 +63,10 @@ struct TaskListView: View {
                     .foregroundStyle(.secondary)
             }
             TaskChangeNotice(tracker: tracker)
+            if let copiedCount {
+                Text(strings("Tasks copied: \(copiedCount)"))
+                    .foregroundStyle(.secondary)
+            }
             if isLong || !query.isEmpty { searchField }
             if TaskSearch.words(in: query).isEmpty {
                 overdueNotice
@@ -69,8 +79,15 @@ struct TaskListView: View {
         .onChange(of: canFilter) { _, canFilter in
             if !canFilter { showsDueOnly = false }
         }
+        .task(id: copiedCount) {
+            guard copiedCount != nil else { return }
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { copiedCount = nil }
+        }
         .background {
             Group {
+                Button(strings("Copy the task list"), action: copyList)
+                    .keyboardShortcut("c", modifiers: [.command, .option])
                 Button(strings("Add a task")) { isAdding = true }
                     .keyboardShortcut("n")
                 Button(strings("Finish task"), action: finishTask)
@@ -154,6 +171,20 @@ struct TaskListView: View {
         tracker.selectTask(tasks[number - 1].id)
     }
 
+    private func copyList() {
+        let checklist = TaskChecklist(
+            open: tracker.openTasks,
+            done: tracker.doneTasks,
+            today: today,
+            timeZone: timeZone,
+            locale: locale,
+            in: strings
+        )
+        guard let checklist else { return }
+        copy(checklist.text)
+        copiedCount = checklist.count
+    }
+
     private func finishTask() {
         guard let task = tracker.activeTask, !task.isDone else { return }
         tracker.toggleDone(task.id)
@@ -221,7 +252,8 @@ struct TaskListView: View {
                         tracker: tracker,
                         today: today,
                         number: numbers[task.id],
-                        startFocus: startAction(for: task)
+                        startFocus: startAction(for: task),
+                        copyList: copyList
                     )
                 }
             }
@@ -302,6 +334,7 @@ struct TaskRow: View {
     let today: DueDay
     let number: Int?
     let startFocus: (() -> Void)?
+    let copyList: (() -> Void)?
     @State private var draft: String?
     @State private var isDropTarget = false
     @FocusState private var isEditing: Bool
@@ -313,6 +346,7 @@ struct TaskRow: View {
         today: DueDay = DueDay(.now),
         number: Int? = nil,
         startFocus: (() -> Void)? = nil,
+        copyList: (() -> Void)? = nil,
         draft: String? = nil
     ) {
         self.task = task
@@ -321,6 +355,7 @@ struct TaskRow: View {
         self.today = today
         self.number = number
         self.startFocus = startFocus
+        self.copyList = copyList
         _draft = State(initialValue: draft)
     }
 
@@ -404,6 +439,7 @@ struct TaskRow: View {
             moveButtons
             repetitionPicker
             if !task.isDaily { duePicker }
+            if let copyList { Button(strings("Copy the task list"), action: copyList) }
         }
         .draggable(task.id.uuidString) { Text(task.title).padding(4) }
         .dropDestination(for: String.self) { items, _ in

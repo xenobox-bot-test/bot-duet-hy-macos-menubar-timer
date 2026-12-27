@@ -211,6 +211,8 @@
 "Overdue tasks: %lld" = "Overdue tasks: %lld";
 "Move to today" = "Move to today";
 "Moved to today: %lld" = "Moved to today: %lld";
+"Copy the task list" = "Copy the task list";
+"Tasks copied: %lld" = "Tasks copied: %lld";
 "Finished: %@" = "Finished: %@";
 "Yesterday" = "Yesterday";
 "Paused at %@" = "Paused at %@";
