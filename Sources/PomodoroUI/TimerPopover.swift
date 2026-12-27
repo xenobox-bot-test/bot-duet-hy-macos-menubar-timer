@@ -105,6 +105,7 @@ public struct TimerPopover: View {
                 now: controller.now,
                 skipsWeekends: preferences?.keepsStreakOverWeekends ?? false,
                 tasksDone: tracker.tasksDone(on: controller.now),
+                timer: controller.timer,
                 onOpen: { log.open($0) }
             )
             TaskFocusView(data: tracker.data, now: controller.now) { log.open($0) }

@@ -190,3 +190,4 @@
 "Find by task or note" = "작업이나 메모로 찾기";
 "Show all sessions" = "모든 세션 보기";
 "No matching sessions" = "찾는 세션이 없어요";
+"Goal reached around %@" = "%@쯤 목표를 채워요";

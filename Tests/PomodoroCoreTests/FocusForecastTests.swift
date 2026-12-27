@@ -67,4 +67,30 @@ final class FocusForecastTests: XCTestCase {
         let night = FocusForecast(data: TrackerData(tasks: [task(2)]), timer: PomodoroTimer(), now: late)
         XCTAssertEqual(night?.text(at: late, locale: locale, timeZone: zone), "2 sessions left, about 55 min")
     }
+
+    private func goalTime(_ completed: Int, of target: Int, _ timer: PomodoroTimer = PomodoroTimer()) throws -> TimeInterval? {
+        let progress = try XCTUnwrap(GoalProgress(completed: completed, target: target))
+        let zone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        return FocusForecast.goalTime(for: progress, after: timer, now: now, timeZone: zone)?.timeIntervalSince(now)
+    }
+
+    func testGoalTimeAddsTheFocusesLeftAndTheirBreaks() throws {
+        XCTAssertEqual(try goalTime(1, of: 3), 1500 + 300 + 1500)
+        XCTAssertEqual(try goalTime(0, of: 5), 5 * 1500 + 3 * 300 + 900)
+        var timer = PomodoroTimer()
+        timer.start(at: now - 600)
+        XCTAssertEqual(try goalTime(1, of: 2, timer), 900)
+    }
+
+    func testNoGoalTimeWhenReachedOrAfterMidnight() throws {
+        XCTAssertNil(try goalTime(2, of: 2))
+        XCTAssertNil(try goalTime(3, of: 2))
+        XCTAssertNotNil(try goalTime(0, of: 20))
+        XCTAssertNil(try goalTime(0, of: 24, PomodoroTimer(configuration: TimerConfiguration(
+            focusDuration: 3600,
+            shortBreakDuration: 300,
+            longBreakDuration: 900,
+            focusesPerLongBreak: 4
+        ))))
+    }
 }

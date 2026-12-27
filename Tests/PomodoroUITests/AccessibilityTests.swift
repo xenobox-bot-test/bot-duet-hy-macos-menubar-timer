@@ -633,6 +633,28 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("goal reached ko", view, in: try korean()), ["하루 목표, 1회 중 1회, 목표 달성"])
     }
 
+    func testGoalSaysWhenItWillBeReached() throws {
+        let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+        let today = DailyStatistics(
+            sessions: [SessionRecord(phase: .focus, duration: 1500, endedAt: date)],
+            day: date
+        )
+        func view() -> some View {
+            DailyGoalView(goal: goal, today: today, timer: controller.timer, now: date)
+                .frame(width: 268)
+                .environment(\.timeZone, seoul)
+        }
+        XCTAssertFalse(read("goal time off", view(), in: english).contains { $0.contains("around") })
+        goal.setTarget(3)
+        assertReads(read("goal time en", view(), in: english), ["Goal reached around 4:08"])
+        assertReads(read("goal time ko", view(), in: try korean()), ["오후 4:08쯤 목표를 채워요"])
+        assertShows(try ScreenReader.read("goal time", view()), ["Daily goal: 1 of 3 sessions", "Goal reached around 4:08"])
+        goal.setTarget(1)
+        XCTAssertFalse(read("goal time reached", view(), in: english).contains { $0.contains("around") })
+        goal.setTarget(3)
+        assertReads(read("goal time popover", popover().environment(\.timeZone, seoul), in: english), ["Goal reached around"])
+    }
+
     func testTimerLengthsAreReadAndAdjusted() throws {
         var changed: TimerConfiguration?
         let form = TimerLengthsForm(configuration: .standard) { changed = $0 }.frame(width: 268)

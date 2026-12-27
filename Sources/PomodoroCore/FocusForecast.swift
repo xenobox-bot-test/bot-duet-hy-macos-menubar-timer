@@ -16,6 +16,19 @@ public struct FocusForecast: Equatable, Sendable {
         timeLeft = Self.time(for: focusesLeft + (currentCounts ? 0 : 1), after: timer, now: now)
     }
 
+    public static func goalTime(
+        for progress: GoalProgress,
+        after timer: PomodoroTimer,
+        now: Date,
+        timeZone: TimeZone = .autoupdatingCurrent
+    ) -> Date? {
+        guard !progress.isReached else { return nil }
+        var calendar = Calendar.autoupdatingCurrent
+        calendar.timeZone = timeZone
+        let end = now + time(for: progress.target - progress.completed, after: timer, now: now)
+        return calendar.isDate(end, inSameDayAs: now) ? end : nil
+    }
+
     private static func time(for focuses: Int, after timer: PomodoroTimer, now: Date) -> TimeInterval {
         var phase = timer.phase
         var inCycle = timer.completedFocusesInCycle
