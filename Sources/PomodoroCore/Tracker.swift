@@ -270,6 +270,10 @@ public final class Tracker {
         unfinishedFocus = entry.problem(at: unfinished.endedAt) == nil ? entry : nil
     }
 
+    public func forgetUnfinishedFocus() {
+        unfinishedFocus = nil
+    }
+
     public func logUnfinishedFocus(at now: Date) {
         guard var entry = unfinishedFocus else { return }
         entry.endedAt = min(entry.endedAt, now)

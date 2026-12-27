@@ -16,6 +16,7 @@ public final class TimerController {
     }
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
+    public private(set) var stoppedFocus: PomodoroTimer?
 
     @ObservationIgnored public var onTimerChange: ((PomodoroTimer) -> Void)?
     @ObservationIgnored public var onPhaseStart: ((SessionPhase) -> Void)?
@@ -94,6 +95,7 @@ public final class TimerController {
             pausedAt = now
         } else {
             let isNewPhase = timer.status == .idle
+            if isNewPhase, timer.phase == .focus { stoppedFocus = nil }
             timer.start(at: now)
             if isNewPhase { onPhaseStart?(timer.phase) }
         }
@@ -113,11 +115,23 @@ public final class TimerController {
     public func skip() {
         synchronize()
         let unfinished = unfinishedFocus
+        let before = timer
         if let completion = timer.skip(at: now) {
             record(completion)
         } else {
-            report(unfinished)
+            report(unfinished, of: before)
         }
+    }
+
+    @discardableResult
+    public func resumeStoppedFocus() -> Bool {
+        refresh()
+        guard var focus = stoppedFocus else { return false }
+        stoppedFocus = nil
+        focus.updateConfiguration(timer.configuration)
+        focus.start(at: now)
+        timer = focus
+        return true
     }
 
     public func canChangeLength(byMinutes minutes: Int) -> Bool {
@@ -149,15 +163,17 @@ public final class TimerController {
     public func resetPhase() {
         synchronize()
         let unfinished = unfinishedFocus
+        let before = timer
         timer.resetPhase()
-        report(unfinished)
+        report(unfinished, of: before)
     }
 
     public func resetCycle() {
         synchronize()
         let unfinished = unfinishedFocus
+        let before = timer
         timer.resetCycle()
-        report(unfinished)
+        report(unfinished, of: before)
     }
 
     private var unfinishedFocus: PomodoroTimer.Completion? {
@@ -167,8 +183,12 @@ public final class TimerController {
         return PomodoroTimer.Completion(phase: .focus, duration: duration, endedAt: end)
     }
 
-    private func report(_ unfinished: PomodoroTimer.Completion?) {
-        if let unfinished { onUnfinishedFocus?(unfinished) }
+    private func report(_ unfinished: PomodoroTimer.Completion?, of before: PomodoroTimer) {
+        guard let unfinished else { return }
+        var focus = before
+        let hasEnded = focus.pause(at: now) != nil
+        stoppedFocus = hasEnded ? nil : focus
+        onUnfinishedFocus?(unfinished)
     }
 
     private func synchronize() {
@@ -183,6 +203,7 @@ public final class TimerController {
     private func record(_ completion: PomodoroTimer.Completion?) {
         guard let completion else { return }
         lastCompletion = completion
+        stoppedFocus = nil
         onCompletion?(completion)
         if timer.isRunning { onPhaseStart?(timer.phase) }
     }

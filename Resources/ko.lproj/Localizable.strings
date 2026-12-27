@@ -233,3 +233,5 @@
 "Open the settings" = "설정 열기";
 "Except for ⌃⌥⌘P, they work while the timer is open" = "⌃⌥⌘P 말고는 타이머를 열었을 때만 들어요";
 "They work while the timer is open" = "타이머를 열었을 때만 들어요";
+"Continue" = "이어서 하기";
+"Goes on from where focus stopped" = "집중을 그만둔 데서부터 다시 시작해요";
