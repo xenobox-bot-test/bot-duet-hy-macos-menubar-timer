@@ -45,6 +45,18 @@ final class TaskFocusTests: XCTestCase {
         XCTAssertEqual(items.map { $0.summary() }, ["2 sessions, 1 h 15 min", "1 session, 25 min"])
     }
 
+    func testPercentagesAddUpToOneHundred() {
+        let thirds = breakdown([focus(report.id, date(25, 9)), focus(review.id, date(25, 10)), focus(nil, date(25, 11))])
+        XCTAssertEqual(TaskFocus.percentages(of: thirds), [34, 33, 33])
+        let uneven = breakdown([
+            focus(report.id, date(25, 9), minutes: 200),
+            focus(review.id, date(25, 11), minutes: 0.5)
+        ])
+        XCTAssertEqual(TaskFocus.percentages(of: uneven), [100, 0])
+        XCTAssertEqual(TaskFocus.percentages(of: []), [])
+        XCTAssertEqual(TaskFocus.percentages(of: breakdown([focus(nil, date(25, 9), minutes: 0)])), [0])
+    }
+
     func testTextListsTheTotalAndEachTask() {
         let items = breakdown([
             focus(report.id, date(25, 9)),
