@@ -26,6 +26,19 @@ public struct MenuBarLabel: View {
         preferences.menuBarContent == .icon && controller.timer.status != .idle
     }
 
+    private var minutesLeft: String {
+        let minutes = controller.minutesLeft
+        return strings("\(minutes) min")
+    }
+
+    private var text: String? {
+        preferences.menuBarContent.text(
+            timeLeft: controller.remainingText,
+            minutesLeft: minutesLeft,
+            taskTitle: taskTitle
+        )
+    }
+
     private var icon: Image {
         guard showsProgress else { return Image(systemName: symbolName) }
         return Image(nsImage: ProgressRing.image(
@@ -37,7 +50,7 @@ public struct MenuBarLabel: View {
     public var body: some View {
         HStack {
             icon
-            if let text = preferences.menuBarContent.text(timeLeft: controller.remainingText, taskTitle: taskTitle) {
+            if let text {
                 Text(text).monospacedDigit()
             }
         }

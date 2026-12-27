@@ -24,22 +24,23 @@ final class MenuBarContentTests: XCTestCase {
     }
 
     func testTextForEachChoice() {
-        XCTAssertNil(MenuBarContent.icon.text(timeLeft: "25:00", taskTitle: "Write report"))
-        XCTAssertEqual(MenuBarContent.timeLeft.text(timeLeft: "25:00", taskTitle: "Write report"), "25:00")
-        XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", taskTitle: "Write report"), "25:00 Write report")
-        XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", taskTitle: nil), "25:00")
+        XCTAssertNil(MenuBarContent.icon.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: "Write report"))
+        XCTAssertEqual(MenuBarContent.minutesLeft.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: "Write report"), "25 min")
+        XCTAssertEqual(MenuBarContent.timeLeft.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: "Write report"), "25:00")
+        XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: "Write report"), "25:00 Write report")
+        XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: nil), "25:00")
     }
 
     func testLongTitlesAreShortened() {
         let limit = MenuBarContent.longestTitle
         let fitting = String(repeating: "가", count: limit)
-        XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", taskTitle: fitting), "25:00 \(fitting)")
+        XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: fitting), "25:00 \(fitting)")
         XCTAssertEqual(
-            MenuBarContent.task.text(timeLeft: "25:00", taskTitle: fitting + "나"),
+            MenuBarContent.task.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: fitting + "나"),
             "25:00 " + String(repeating: "가", count: limit - 1) + "…"
         )
         XCTAssertEqual(
-            MenuBarContent.task.text(timeLeft: "25:00", taskTitle: "Write the quarterly report"),
+            MenuBarContent.task.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: "Write the quarterly report"),
             "25:00 Write the quarterly…"
         )
     }

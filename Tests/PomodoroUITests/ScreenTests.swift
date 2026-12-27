@@ -325,6 +325,20 @@ final class ScreenTests: XCTestCase {
         XCTAssertFalse(try ScreenReader.read("menu bar icon", menuBarLabel(tracker)).contains("05:00"))
     }
 
+    func testMenuBarLabelCanLeaveOutTheSeconds() throws {
+        let tracker = Tracker(store: store)
+        preferences.setMenuBarContent(.minutesLeft)
+        controller.toggle()
+        pass(61)
+        let running = try ScreenReader.read("menu bar minutes", menuBarLabel(tracker))
+        assertShows(running, ["24 min"])
+        XCTAssertFalse(running.contains(":"))
+        let width = NSHostingView(rootView: menuBarLabel(tracker)).fittingSize.width
+        pass(30)
+        XCTAssertEqual(NSHostingView(rootView: menuBarLabel(tracker)).fittingSize.width, width)
+        assertShows(try ScreenReader.read("menu bar same minute", menuBarLabel(tracker)), ["24 min"])
+    }
+
     func testMenuBarLabelFollowsTimer() throws {
         let tracker = Tracker(store: store)
         tracker.addTask(titled: "Write report")
