@@ -67,6 +67,8 @@
 "Copy as text" = "Copy as text";
 "Copied" = "Copied";
 "No task" = "No task";
+"No tag" = "No tag";
+"By tag" = "By tag";
 "Deleted tasks" = "Deleted tasks";
 "Session log" = "Session log";
 "Latest sessions" = "Latest sessions";

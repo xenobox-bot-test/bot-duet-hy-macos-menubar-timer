@@ -1019,6 +1019,32 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(pasteboard.string(forType: .string), copied[0])
     }
 
+    func testFocusIsAddedUpAndCopiedByTag() throws {
+        for title in ["Budget #work", "Mail #work", "Walk"] {
+            let task = try XCTUnwrap(tracker.addTask(titled: title))
+            tracker.addMissedSession(SessionEntry(taskID: task.id, endedAt: date, minutes: 25), at: date)
+        }
+        var copied: [String] = []
+        var opened: [TaskFocus.ID] = []
+        let view = TaskFocusDetails(
+            data: tracker.data,
+            now: date,
+            copy: { copied.append($0) },
+            onOpen: { opened.append($0) }
+        )
+        .frame(width: 268)
+        assertReads(read("tags off", view, in: english), ["By tag, 0", "Budget #work, 1 session, 25 min, 34%"])
+        let byTag = read("tags on", view, in: english, after: [.press("By tag"), .press("Copy as text")])
+        assertReads(byTag, ["By tag, 1", "#work, 2 sessions, 50 min, 67%", "No tag, 1 session, 25 min, 33%"])
+        XCTAssertFalse(byTag.contains { $0.contains("Budget") })
+        XCTAssertEqual(copied, [
+            "Sat, May 9, 2026: 3 sessions, 1 h 15 min\n- #work: 2 sessions, 50 min\n- No tag: 1 session, 25 min"
+        ])
+        _ = read("tag opened", view, in: english, after: [.press("By tag"), .press("#work")])
+        XCTAssertEqual(opened, [.tag("work")])
+        assertReads(read("tags ko", view, in: try korean(), after: [.press("태그별로")]), ["태그 없음, 집중 1회, 25분"])
+    }
+
     func testTheLastDayWithFocusIsCopiedForTheMorningReport() throws {
         tracker.addTask(titled: "Write report")
         for daysAgo in [4.0, 2, 0] {

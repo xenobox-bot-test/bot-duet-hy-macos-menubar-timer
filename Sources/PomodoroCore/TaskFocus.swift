@@ -5,6 +5,8 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
         case task(UUID)
         case noTask
         case deletedTasks
+        case tag(String)
+        case noTag
     }
 
     public let id: ID
@@ -18,6 +20,8 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
         case .task: return title ?? strings("Deleted task")
         case .noTask: return strings("No task")
         case .deletedTasks: return strings("Deleted tasks")
+        case .tag(let key): return "#\(title ?? key)"
+        case .noTag: return strings("No tag")
         }
     }
 
@@ -59,20 +63,30 @@ public struct TaskFocus: Equatable, Identifiable, Sendable {
         of data: TrackerData,
         days count: Int,
         endingAt day: Date,
+        byTag: Bool = false,
         calendar: Calendar = .autoupdatingCurrent
     ) -> [TaskFocus] {
         let days = SessionDays(count, endingAt: day, calendar: calendar)
         let titles = Dictionary(data.tasks.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        let tags = byTag ? titles.compactMapValues(TaskTag.init(in:)) : [:]
+        let tagNames = Dictionary(
+            data.tasks.compactMap { tags[$0.id] }.map { ($0.key, $0.name) },
+            uniquingKeysWith: { first, _ in first }
+        )
         let groups = Dictionary(grouping: data.sessions.filter { $0.phase == .focus && days.contains($0) }) {
             session -> ID in
+            if byTag { return session.taskID.flatMap { tags[$0] }.map { ID.tag($0.key) } ?? .noTag }
             guard let taskID = session.taskID else { return .noTask }
             return titles[taskID] == nil ? .deletedTasks : .task(taskID)
         }
-        let order = data.tasks.map { ID.task($0.id) } + [.noTask, .deletedTasks]
+        let order = byTag
+            ? tagNames.keys.sorted().map(ID.tag) + [.noTag]
+            : data.tasks.map { ID.task($0.id) } + [.noTask, .deletedTasks]
         return order.compactMap { id -> TaskFocus? in
             guard let sessions = groups[id] else { return nil }
             var title: String?
             if case .task(let taskID) = id { title = titles[taskID] }
+            if case .tag(let key) = id { title = tagNames[key] }
             return TaskFocus(
                 id: id,
                 title: title,
