@@ -55,6 +55,8 @@ struct AppWindowCheck {
     private func openFromPopover() throws {
         NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.finder" }?.activate()
         _ = wait { frontApp == "Finder" }
+        Self.report("finished launching: \(app.isFinishedLaunching), launched \(secondsSinceLaunch) s ago")
+        try require("app that finished launching") { app.isFinishedLaunching && secondsSinceLaunch > 1.5 ? true : nil }
         Self.report("front app before: \(frontApp)")
         try openPopover()
         let button = try require("Settings button") { find(in: root) { names($0).contains("Settings") } }
@@ -434,6 +436,8 @@ struct AppWindowCheck {
         }
         Self.report("\(moment): front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
     }
+
+    private var secondsSinceLaunch: TimeInterval { app.launchDate.map { -$0.timeIntervalSinceNow } ?? .infinity }
 
     private var frontApp: String { NSWorkspace.shared.frontmostApplication?.localizedName ?? "none" }
 
