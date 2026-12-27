@@ -206,6 +206,7 @@
 "Overdue tasks: %lld" = "Overdue tasks: %lld";
 "Move to today" = "Move to today";
 "Moved to today: %lld" = "Moved to today: %lld";
+"Finished: %@" = "Finished: %@";
 "Yesterday" = "Yesterday";
 "Paused at %@" = "Paused at %@";
 "Paused" = "Paused";
