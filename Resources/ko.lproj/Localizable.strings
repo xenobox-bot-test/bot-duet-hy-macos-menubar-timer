@@ -202,3 +202,5 @@
 "Was due %@" = "%@까지였어요";
 "Due date" = "마감일";
 "No due date" = "마감일 없음";
+"Due today or overdue: %lld" = "오늘까지이거나 지난 작업 %lld개";
+"Show only these" = "이 작업만 보기";

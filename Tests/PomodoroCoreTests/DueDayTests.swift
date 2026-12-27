@@ -67,6 +67,17 @@ final class DueDayTests: XCTestCase {
         XCTAssertNil(launch().data.tasks[0].dueDay)
     }
 
+    func testOnlyOpenTasksDueByTheDayAreListed() throws {
+        let days: [DueDay?] = [today.adding(days: 1), today, nil, today.adding(days: -2), today]
+        let ids = try days.enumerated().map { index, day in
+            let id = try XCTUnwrap(tracker.addTask(titled: "Task \(index)")).id
+            tracker.setDueDay(day, for: id)
+            return id
+        }
+        tracker.toggleDone(ids[4])
+        XCTAssertEqual(tracker.tasksDue(by: today).map(\.id), [ids[1], ids[3]])
+    }
+
     func testADailyTaskHasNoDueDay() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Read mail")).id
         tracker.setDueDay(today, for: id)

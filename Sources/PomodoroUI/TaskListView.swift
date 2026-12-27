@@ -2,6 +2,8 @@ import PomodoroCore
 import SwiftUI
 
 struct TaskListView: View {
+    private static let visibleRows = 5
+
     @Environment(\.strings) private var strings
     let tracker: Tracker
     let controller: TimerController?
@@ -9,6 +11,7 @@ struct TaskListView: View {
     @State private var newTitle: String
     @State private var showsDone: Bool
     @State private var query: String
+    @State private var showsDueOnly = false
 
     init(
         tracker: Tracker,
@@ -48,10 +51,14 @@ struct TaskListView: View {
             TaskChangeNotice(tracker: tracker)
             if isLong || !query.isEmpty { searchField }
             if TaskSearch.words(in: query).isEmpty {
-                allTasks
+                if canFilter { dueFilter }
+                if isFiltered { rows(dueTasks) } else { allTasks }
             } else {
                 foundTasks
             }
+        }
+        .onChange(of: canFilter) { _, canFilter in
+            if !canFilter { showsDueOnly = false }
         }
         .background {
             Group {
@@ -88,8 +95,30 @@ struct TaskListView: View {
         }
     }
 
+    private var dueTasks: [TaskItem] { tracker.tasksDue(by: today) }
+
+    private var canFilter: Bool { tracker.openTasks.count > Self.visibleRows && !dueTasks.isEmpty }
+
+    private var isFiltered: Bool {
+        showsDueOnly && canFilter && TaskSearch.words(in: query).isEmpty
+    }
+
+    private var dueFilter: some View {
+        HStack {
+            Text(strings("Due today or overdue: \(dueTasks.count)"))
+                .font(.caption)
+                .foregroundStyle(.orange)
+            Spacer()
+            Button(showsDueOnly ? strings("Show all tasks") : strings("Show only these")) {
+                showsDueOnly.toggle()
+            }
+            .buttonStyle(.link)
+            .font(.caption)
+        }
+    }
+
     private var numberedTasks: [TaskItem] {
-        Array(TaskSearch.tasks(tracker.openTasks, matching: query).prefix(9))
+        Array((isFiltered ? dueTasks : TaskSearch.tasks(tracker.openTasks, matching: query)).prefix(9))
     }
 
     private func pickTask(_ number: Int) {
@@ -130,7 +159,10 @@ struct TaskListView: View {
     @discardableResult
     private func addTask() -> TaskItem? {
         let task = tracker.addTask(titled: newTitle)
-        if task != nil { newTitle = "" }
+        if task != nil {
+            newTitle = ""
+            showsDueOnly = false
+        }
         return task
     }
 
@@ -139,6 +171,7 @@ struct TaskListView: View {
         let titles = TaskLines.titles(in: text)
         if titles.count > 1 {
             tracker.addTasks(titled: titles)
+            showsDueOnly = false
             newTitle = ""
         } else {
             newTitle = titles.first ?? ""

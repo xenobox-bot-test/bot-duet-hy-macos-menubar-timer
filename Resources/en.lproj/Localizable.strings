@@ -202,3 +202,5 @@
 "Was due %@" = "Was due %@";
 "Due date" = "Due date";
 "No due date" = "No due date";
+"Due today or overdue: %lld" = "Due today or overdue: %lld";
+"Show only these" = "Show only these";

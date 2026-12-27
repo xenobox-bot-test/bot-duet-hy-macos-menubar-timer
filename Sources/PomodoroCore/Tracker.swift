@@ -117,6 +117,13 @@ public final class Tracker {
         save()
     }
 
+    public func tasksDue(by day: DueDay) -> [TaskItem] {
+        openTasks.filter { task in
+            guard let dueDay = task.dueDay else { return false }
+            return dueDay == day || dueDay.isBefore(day)
+        }
+    }
+
     public func selectTask(_ id: UUID) {
         guard let task = data.tasks.first(where: { $0.id == id }), !task.isDone else { return }
         setActiveTask(data.activeTaskID == id ? nil : id)
