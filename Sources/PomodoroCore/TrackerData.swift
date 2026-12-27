@@ -67,6 +67,7 @@ public struct SessionRecord: Codable, Hashable, Sendable {
     public let taskID: UUID?
     public let timeZoneIdentifier: String?
     public let note: String?
+    public let interruptions: Int?
 
     public init(
         phase: SessionPhase,
@@ -74,7 +75,8 @@ public struct SessionRecord: Codable, Hashable, Sendable {
         endedAt: Date,
         taskID: UUID? = nil,
         timeZoneIdentifier: String? = nil,
-        note: String? = nil
+        note: String? = nil,
+        interruptions: Int? = nil
     ) {
         self.phase = phase
         self.duration = duration
@@ -82,6 +84,7 @@ public struct SessionRecord: Codable, Hashable, Sendable {
         self.taskID = taskID
         self.timeZoneIdentifier = timeZoneIdentifier
         self.note = note
+        self.interruptions = interruptions
     }
 
     public var startedAt: Date { endedAt.addingTimeInterval(-duration) }
@@ -104,6 +107,7 @@ public struct TrackerData: Codable, Equatable, Sendable {
     public var activeTaskID: UUID?
     public var focusTaskID: UUID?
     public var sessions: [SessionRecord]
+    public var interruptions: Int?
 
     public init(tasks: [TaskItem] = [], activeTaskID: UUID? = nil, sessions: [SessionRecord] = []) {
         self.tasks = tasks

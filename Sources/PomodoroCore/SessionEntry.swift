@@ -12,6 +12,7 @@ public struct SessionEntry: Equatable, Sendable {
     public var endedAt: Date
     public var minutes: Int
     public var note: String
+    var interruptions: Int?
 
     public init(taskID: UUID?, endedAt: Date, minutes: Int, note: String = "") {
         self.taskID = taskID

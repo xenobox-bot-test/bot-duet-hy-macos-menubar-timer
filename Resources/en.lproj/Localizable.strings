@@ -12,6 +12,11 @@
 "Break ended %lld min ago" = "Break ended %lld min ago";
 "Ends at %@" = "Ends at %@";
 "Next: %@, %lld min" = "Next: %@, %lld min";
+"Interrupted" = "Interrupted";
+"Interrupted: %lld" = "Interrupted: %lld";
+"Counts an interruption in this focus" = "Counts an interruption in this focus";
+"Take back 1 interruption" = "Take back 1 interruption";
+"Count an interruption" = "Count an interruption";
 "Focus until…" = "Focus until…";
 "Starts focus that ends at the time you pick" = "Starts focus that ends at the time you pick";
 "%@, %lld min" = "%@, %lld min";

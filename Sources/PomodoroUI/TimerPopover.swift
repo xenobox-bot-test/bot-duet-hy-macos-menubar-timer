@@ -91,6 +91,8 @@ public struct TimerPopover: View {
                     NextPhaseText(timer: controller.timer)
                     if phase == .focus, controller.timer.status == .idle {
                         FocusEndMenu(now: controller.now) { controller.startFocus(until: $0) }
+                    } else if phase == .focus {
+                        InterruptionCounter(tracker: tracker)
                     }
                 }
                 if phase.isBreak { SwitchBreakButton(controller: controller) }
@@ -348,6 +350,31 @@ struct NextPhaseText: View {
             .font(.caption)
             .monospacedDigit()
             .foregroundStyle(.secondary)
+    }
+}
+
+struct InterruptionCounter: View {
+    @Environment(\.strings) private var strings
+    let tracker: Tracker
+
+    var body: some View {
+        HStack {
+            Button(title, action: tracker.countInterruption)
+                .keyboardShortcut("i")
+                .help(strings("Counts an interruption in this focus"))
+            if tracker.data.interruptions != nil {
+                Button(strings("Undo"), action: tracker.takeBackInterruption)
+                    .accessibilityLabel(strings("Take back 1 interruption"))
+            }
+        }
+        .buttonStyle(.link)
+        .font(.caption)
+        .monospacedDigit()
+        .fixedSize()
+    }
+
+    private var title: String {
+        tracker.data.interruptions.map { strings("Interrupted: \($0)") } ?? strings("Interrupted")
     }
 }
 

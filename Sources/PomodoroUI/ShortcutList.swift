@@ -22,6 +22,7 @@ struct ShortcutList: View {
             Shortcut(keys: "⌘K", name: strings("Skip to the next phase")),
             Shortcut(keys: "⌘R", name: strings("Start this phase over")),
             Shortcut(keys: "⌘=  ⌘-", name: strings("5 minutes longer or shorter")),
+            Shortcut(keys: "⌘I", name: strings("Count an interruption")),
             Shortcut(keys: "⌘N", name: strings("Write a new task")),
             Shortcut(keys: "⌘1 – ⌘9", name: strings("Pick a task")),
             Shortcut(keys: "⌥⌘↑  ⌥⌘↓", name: strings("Move the picked task")),
