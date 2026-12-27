@@ -327,7 +327,7 @@ final class AccessibilityTests: XCTestCase {
             TaskRow(task: tracker.data.tasks[0], isActive: true, tracker: tracker, today: today, draft: draft)
                 .frame(width: 268)
         }
-        assertReads(read("due unset en", row(draft: "Write report"), in: english), ["Due date, not set"])
+        assertReads(read("due unset en", row(draft: "Write report"), in: english), ["MenuButton: not set"])
         XCTAssertFalse(read("due none en", row(), in: english).contains { $0.contains("Due") })
         let days = [(-1, "Was due Tue, Dec 29", "12월 29일"), (0, "Due today", "오늘까지"), (1, "Due tomorrow", "내일까지"), (2, "Due Fri, Jan 1", "1월 1일")]
         for (offset, text, koreanText) in days {
@@ -335,9 +335,11 @@ final class AccessibilityTests: XCTestCase {
             assertReads(read("due \(offset) en", row(), in: english), ["Write report, 0 focus sessions, \(text)"])
             assertReads(read("due \(offset) ko", row(), in: try korean()), [koreanText])
         }
-        assertReads(read("due set en", row(draft: "Write report"), in: english), ["Due date, Fri, Jan 1"])
-        assertReads(read("due set ko", row(draft: "Write report"), in: try korean()), ["마감일, 1월 1일"])
-        assertShows(try ScreenReader.read("due row", row()), ["Write report", "Jan 1"])
+        assertReads(read("due set en", row(draft: "Write report"), in: english), ["MenuButton: Fri, Jan 1"])
+        assertReads(read("due set ko", row(draft: "Write report"), in: try korean()), ["MenuButton: 1월 1일"])
+        tracker.setDueDay(today.adding(days: 1), for: id)
+        let large = row().scaleEffect(2).frame(width: 536, height: 60)
+        assertShows(try ScreenReader.read("due row", large), ["Write report", "Tomorrow"])
         assertShows(try ScreenReader.read("due row renaming", row(draft: "Send report")), ["Send report"])
         tracker.toggleDone(id)
         XCTAssertFalse(read("due done en", row(), in: english).contains { $0.contains("Due") })
