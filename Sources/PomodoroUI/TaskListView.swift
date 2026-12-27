@@ -12,6 +12,7 @@ struct TaskListView: View {
     @State private var showsDone: Bool
     @State private var query: String
     @State private var showsDueOnly = false
+    @FocusState private var isAdding: Bool
 
     init(
         tracker: Tracker,
@@ -34,6 +35,7 @@ struct TaskListView: View {
             HStack {
                 TextField(strings("Add a task"), text: $newTitle)
                     .textFieldStyle(.roundedBorder)
+                    .focused($isAdding)
                     .onSubmit { addTask() }
                     .onChange(of: newTitle) { _, text in addPastedLines(text) }
                 if let controller, newTitle.contains(where: { !$0.isWhitespace }) {
@@ -62,6 +64,10 @@ struct TaskListView: View {
         }
         .background {
             Group {
+                Button(strings("Add a task")) { isAdding = true }
+                    .keyboardShortcut("n")
+                Button(strings("Finish task"), action: finishTask)
+                    .keyboardShortcut("d")
                 moveButton(strings("Move up"), by: -1, key: .upArrow)
                 moveButton(strings("Move down"), by: 1, key: .downArrow)
                 ForEach(1...9, id: \.self) { number in
@@ -125,6 +131,11 @@ struct TaskListView: View {
         let tasks = numberedTasks
         guard number <= tasks.count, tasks[number - 1].id != tracker.data.activeTaskID else { return }
         tracker.selectTask(tasks[number - 1].id)
+    }
+
+    private func finishTask() {
+        guard let task = tracker.activeTask, !task.isDone else { return }
+        tracker.toggleDone(task.id)
     }
 
     @ViewBuilder private var foundTasks: some View {

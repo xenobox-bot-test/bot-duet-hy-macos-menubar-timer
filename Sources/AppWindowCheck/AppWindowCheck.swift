@@ -161,7 +161,7 @@ struct AppWindowCheck {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString("- Buy milk\n- Call bank\n", forType: .string)
         try openPopover()
-        try click(try named("Add a task"))
+        press(45, [.maskCommand])
         press(9, [.maskCommand])
         _ = try named("Added 2 tasks")
         let pasted = try store.load().tasks.map(\.title)

@@ -1115,6 +1115,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("small timer break", view, in: english).contains { $0.contains("Write report") })
     }
 
+    func testThePickedTaskIsFinishedWithTheKeyboard() throws {
+        let first = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        let second = try XCTUnwrap(tracker.addTask(titled: "Read mail")).id
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let finish = AccessibilityReader.Step.key(2, 0x64, .command)
+        _ = AccessibilityReader.read("task finished by key", list, after: [finish])
+        XCTAssertEqual(tracker.doneTasks.map(\.id), [first])
+        XCTAssertEqual(tracker.data.activeTaskID, second)
+        _ = AccessibilityReader.read("tasks finished by key", list, after: [finish, finish])
+        XCTAssertEqual(tracker.doneTasks.count, 2)
+        XCTAssertNil(tracker.data.activeTaskID)
+    }
+
     func testChartTurnsWithTheKeyboard() {
         let chart = chartWithTwoWeeks()
         let back = AccessibilityReader.Step.key(33, 0x5B, .command)
