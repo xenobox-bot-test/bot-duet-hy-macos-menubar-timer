@@ -1115,6 +1115,20 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("small timer break", view, in: english).contains { $0.contains("Write report") })
     }
 
+    func testFinishedTaskCanBeBroughtBackInTheList() throws {
+        let first = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        tracker.addTask(titled: "Read mail")
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let finished = read("task finished", list, in: english, after: [.press("Mark Write report as done")])
+        assertReads(finished, ["Finished Write report", "Undo", "Dismiss", "Completed tasks: 1"])
+        assertReads(read("task finished ko", list, in: try korean()), ["Write report 작업을 끝냈어요", "되돌리기"])
+        assertShows(try ScreenReader.read("task finished", list), ["Finished Write report", "Undo"])
+        let undone = read("task brought back", list, in: english, after: [.press("Undo")])
+        XCTAssertFalse(undone.contains { $0.contains("Undo") || $0.contains("Completed tasks") })
+        XCTAssertEqual(tracker.data.activeTaskID, first)
+        XCTAssertNil(tracker.activeTask?.doneAt)
+    }
+
     func testThePickedTaskIsFinishedWithTheKeyboard() throws {
         let first = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
         let second = try XCTUnwrap(tracker.addTask(titled: "Read mail")).id
@@ -1158,6 +1172,7 @@ final class AccessibilityTests: XCTestCase {
     func testFoldedDoneTasksAreCountedAndReadWhenOpened() throws {
         let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
         tracker.toggleDone(task.id)
+        tracker.forgetFinish()
         let folded = TaskListView(tracker: tracker).frame(width: 268)
         let opened = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
         let foldedLines = read("done folded en", folded, in: english)

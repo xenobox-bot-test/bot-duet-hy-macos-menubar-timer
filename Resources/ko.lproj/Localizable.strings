@@ -237,3 +237,4 @@
 "Goes on from where focus stopped" = "집중을 그만둔 데서부터 다시 시작해요";
 "Write a new task" = "새 작업 적기";
 "Finish the picked task" = "고른 작업 끝내기";
+"Finished %@" = "%@ 작업을 끝냈어요";

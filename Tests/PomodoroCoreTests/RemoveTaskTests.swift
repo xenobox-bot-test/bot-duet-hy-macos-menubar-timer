@@ -25,6 +25,34 @@ final class RemoveTaskTests: XCTestCase {
         try titles.map { try XCTUnwrap(tracker.addTask(titled: $0)).id }
     }
 
+    func testAFinishedTaskIsBroughtBackUntilTheNextFocus() throws {
+        let ids = try add("Write report", "Read book", "Call bank")
+        let before = tracker.data
+        tracker.removeTask(ids[2])
+        tracker.toggleDone(ids[0], at: start)
+        XCTAssertEqual(tracker.finishedTask?.id, ids[0])
+        XCTAssertEqual(tracker.data.activeTaskID, ids[1])
+        XCTAssertEqual(tracker.removedTasks.map(\.task.id), [ids[2]])
+        tracker.undoFinish()
+        tracker.undoFinish()
+        tracker.restoreRemovedTasks()
+        XCTAssertEqual(tracker.data, before)
+        XCTAssertEqual(try store.load(), before)
+
+        tracker.toggleDone(ids[0], at: start)
+        tracker.selectTask(ids[2])
+        tracker.undoFinish()
+        XCTAssertEqual(tracker.data.activeTaskID, ids[2])
+        tracker.toggleDone(ids[0], at: start)
+        tracker.toggleDone(ids[0], at: start)
+        XCTAssertNil(tracker.finishedTask)
+        tracker.toggleDone(ids[0], at: start)
+        tracker.beginFocus()
+        tracker.undoFinish()
+        XCTAssertNil(tracker.finishedTask)
+        XCTAssertEqual(tracker.doneTasks.map(\.id), [ids[0]])
+    }
+
     func testUndoBringsBackTheSameTaskInItsPlaceAndIsSaved() throws {
         let ids = try add("Write report", "Read book", "Call bank")
         tracker.selectTask(ids[1])

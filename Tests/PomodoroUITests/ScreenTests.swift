@@ -198,6 +198,7 @@ final class ScreenTests: XCTestCase {
             let task = try XCTUnwrap(tracker.addTask(titled: "Finished \(index)"))
             tracker.toggleDone(task.id)
         }
+        tracker.forgetFinish()
         let folded = TaskListView(tracker: tracker).frame(width: 268)
         let opened = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
         let foldedScreen = try ScreenReader.read("tasks folded", folded)
