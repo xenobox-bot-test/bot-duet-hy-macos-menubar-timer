@@ -774,12 +774,12 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("focus copy ko", view, in: try korean()), ["글로 복사하기"])
         tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 29 * 24 * 3600))
         tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 30 * 24 * 3600))
-        let month = TaskFocusDetails(data: tracker.data, now: date, days: 30) { copied.append($0) }.frame(width: 268)
+        let month = TaskFocusDetails(data: tracker.data, now: date, period: .month) { copied.append($0) }.frame(width: 268)
         assertReads(read("focus month en", month, in: english, after: [.press("Copy as text")]), ["2 sessions, 50 min"])
         XCTAssertEqual(copied.last?.hasSuffix("2026: 2 sessions, 50 min\n- Write report: 2 sessions, 50 min"), true)
         XCTAssertEqual(copied.last?.hasPrefix("Apr 10"), true)
-        assertReads(read("focus month ko", month, in: try korean()), ["최근 30일"])
-        assertShows(try ScreenReader.read("focus month", month), ["Today", "Last 7 days", "Last 30 days"])
+        assertReads(read("focus month ko", month, in: try korean()), ["기간", "최근 30일"])
+        assertShows(try ScreenReader.read("focus month", month), ["Write report", "Copy as text"])
         let empty = read("focus copy empty", TaskFocusDetails(data: TrackerData(), now: date), in: english)
         XCTAssertFalse(empty.contains { $0.contains("Copy as text") })
 
@@ -787,6 +787,19 @@ final class AccessibilityTests: XCTestCase {
         defer { pasteboard.releaseGlobally() }
         Clipboard.copy(copied[0], to: pasteboard)
         XCTAssertEqual(pasteboard.string(forType: .string), copied[0])
+    }
+
+    func testTheLastDayWithFocusIsCopiedForTheMorningReport() throws {
+        tracker.addTask(titled: "Write report")
+        for daysAgo in [4.0, 2, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
+        }
+        var copied: [String] = []
+        let view = TaskFocusDetails(data: tracker.data, now: date, period: .lastDay) { copied.append($0) }.frame(width: 268)
+        assertReads(read("last day en", view, in: english, after: [.press("Copy as text")]), ["Thursday", "1 session, 25 min"])
+        XCTAssertEqual(copied, ["Thu, May 7, 2026: 1 session, 25 min\n- Write report: 1 session, 25 min"])
+        assertReads(read("last day ko", view, in: try korean()), ["목요일"])
+        assertShows(try ScreenReader.read("last day", view), ["Write report", "Copy as text"])
     }
 
     private func settings(_ configuration: TimerConfiguration) -> SettingsView {

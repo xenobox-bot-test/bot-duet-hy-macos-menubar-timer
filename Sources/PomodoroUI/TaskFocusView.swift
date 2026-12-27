@@ -21,23 +21,26 @@ struct TaskFocusDetails: View {
     @Environment(\.locale) private var locale
     let data: TrackerData
     let now: Date
-    @State var days = 1
+    @State var period = TaskFocusPeriod.today
     var copy: (String) -> Void = { Clipboard.copy($0) }
     var onOpen: (TaskFocus.ID) -> Void = { _ in }
     @State private var copiedText: String?
 
     var body: some View {
-        let items = TaskFocus.breakdown(of: data, days: days, endingAt: now)
+        let end = period.end(in: data, now: now)
+        let items = TaskFocus.breakdown(of: data, days: period.days, endingAt: end)
         VStack(spacing: 8) {
-            Picker(strings("Period"), selection: $days) {
-                Text(strings("Today")).tag(1)
-                Text(strings("Last 7 days")).tag(7)
-                Text(strings("Last 30 days")).tag(30)
+            Picker(strings("Period"), selection: $period) {
+                ForEach(TaskFocusPeriod.allCases, id: \.self) { period in
+                    Text(period.name(in: data, now: now, locale: locale, strings: strings)).tag(period)
+                }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             .labelsHidden()
+            .fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
             TaskFocusList(items: items, onOpen: onOpen)
-            if !items.isEmpty { copyButton(TaskFocus.text(of: items, dates: dates, in: strings)) }
+            if !items.isEmpty { copyButton(TaskFocus.text(of: items, dates: dates(endingAt: end), in: strings)) }
         }
     }
 
@@ -50,12 +53,12 @@ struct TaskFocusDetails: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    private var dates: String {
-        let first = Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1 - days, to: now) ?? now
-        guard first < now else {
-            return now.formatted(.dateTime.weekday().month().day().year().locale(locale))
+    private func dates(endingAt end: Date) -> String {
+        let first = Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1 - period.days, to: end) ?? end
+        guard first < end else {
+            return end.formatted(.dateTime.weekday().month().day().year().locale(locale))
         }
-        return (first..<now).formatted(.interval.month(.abbreviated).day().year().locale(locale))
+        return (first..<end).formatted(.interval.month(.abbreviated).day().year().locale(locale))
     }
 }
 
