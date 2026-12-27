@@ -48,6 +48,28 @@ final class TimerControllerTests: XCTestCase {
         XCTAssertTrue(controller.timer.isRunning)
     }
 
+    func testPauseTimeIsKnownUntilTheTimerGoesOn() {
+        let clock = TestClock()
+        let controller = makeController(clock)
+        controller.toggle()
+        clock.date += 40
+        XCTAssertNil(controller.pausedSince)
+        controller.toggle()
+        let pause = clock.date
+        clock.date += 12 * 3600
+        controller.refresh()
+        XCTAssertEqual(controller.pausedSince, pause)
+        clock.date += 1
+        controller.refresh()
+        XCTAssertNil(controller.pausedSince)
+        controller.toggle()
+        XCTAssertNil(controller.pausedSince)
+        controller.toggle()
+        XCTAssertEqual(controller.pausedSince, clock.date)
+        controller.skip()
+        XCTAssertNil(controller.pausedSince)
+    }
+
     func testRefreshPastEndRecordsCompletionOnce() {
         let clock = TestClock()
         let controller = makeController(clock)

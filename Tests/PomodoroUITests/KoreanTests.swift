@@ -158,6 +158,11 @@ final class KoreanTests: XCTestCase {
                     let waiting = width(of: PhaseHeader(timer: timer, minutesWaiting: 60), strings)
                     print("[width] \(language) waiting \(phase): \(waiting)")
                     XCTAssertLessThanOrEqual(waiting, 268)
+                    let header = PhaseHeader(timer: timer, pausedSince: Date(timeIntervalSinceReferenceDate: 800_020_000))
+                        .environment(\.locale, Locale(identifier: language))
+                    let paused = width(of: header, strings)
+                    print("[width] \(language) paused \(phase): \(paused)")
+                    XCTAssertLessThanOrEqual(paused, 268)
                 }
                 let cycle = width(of: CycleRow(controller: controller), strings)
                 print("[width] \(language) running \(isRunning): cycle \(cycle)")

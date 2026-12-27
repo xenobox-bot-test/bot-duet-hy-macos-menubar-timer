@@ -205,3 +205,4 @@
 "Due today or overdue: %lld" = "Due today or overdue: %lld";
 "Show only these" = "Show only these";
 "Yesterday" = "Yesterday";
+"Paused at %@" = "Paused at %@";
