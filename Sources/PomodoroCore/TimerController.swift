@@ -6,6 +6,7 @@ import Observation
 public final class TimerController {
     static let warningTime: TimeInterval = 60
     static let longestWait = 60
+    static let longestPauseShown: TimeInterval = 12 * 3600
 
     public private(set) var timer: PomodoroTimer {
         didSet {
@@ -59,6 +60,12 @@ public final class TimerController {
         else { return nil }
         let minutes = Int(now.timeIntervalSince(lastCompletion.endedAt) / 60)
         return (1...Self.longestWait).contains(minutes) ? minutes : nil
+    }
+
+    public var pausedSince: Date? {
+        guard case .paused = timer.status, let pausedAt else { return nil }
+        let length = now.timeIntervalSince(pausedAt)
+        return (0...Self.longestPauseShown).contains(length) ? pausedAt : nil
     }
 
     var isFocusEndingSoon: Bool {

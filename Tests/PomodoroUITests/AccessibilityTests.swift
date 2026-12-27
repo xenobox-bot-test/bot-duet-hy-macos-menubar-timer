@@ -118,6 +118,12 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("break end en", view, in: english), ["Short Break", "Ends at 3:18"])
         controller.toggle()
         XCTAssertFalse(read("paused end en", view, in: english).contains { $0.contains("Ends at") })
+        pass(40 * 60)
+        assertReads(read("paused en", view, in: english), ["Paused at 3:13"])
+        assertReads(read("paused ko", view, in: try korean()), ["오후 3:13에 멈췄어요"])
+        assertShows(try ScreenReader.read("paused", view), ["Paused at"])
+        controller.toggle()
+        XCTAssertFalse(read("resumed en", view, in: english).contains { $0.contains("Paused at") })
     }
 
     func testWaitingTimeIsReadUntilTheNextPhaseStarts() throws {
