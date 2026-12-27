@@ -88,6 +88,8 @@ struct TaskListView: View {
             Group {
                 Button(strings("Copy the task list"), action: copyList)
                     .keyboardShortcut("c", modifiers: [.command, .option])
+                Button(strings("Sort by due date"), action: tracker.sortByDueDay)
+                    .keyboardShortcut("s", modifiers: [.command, .option])
                 Button(strings("Add a task")) { isAdding = true }
                     .keyboardShortcut("n")
                 Button(strings("Finish task"), action: finishTask)
@@ -305,6 +307,9 @@ struct TaskChangeNotice: View {
         if !moved.isEmpty {
             notice(strings("Moved to today: \(moved.count)"), undo: tracker.undoDueMove, dismiss: tracker.forgetDueMove)
         }
+        if tracker.isSortedByDueDay {
+            notice(strings("Sorted by due date"), undo: tracker.undoSorting, dismiss: tracker.forgetSorting)
+        }
     }
 
     private func notice(_ text: String, undo: @escaping () -> Void, dismiss: @escaping () -> Void) -> some View {
@@ -457,6 +462,7 @@ struct TaskRow: View {
             moveButtons
             repetitionPicker
             if !task.isDaily { duePicker }
+            if !task.isDone { Button(strings("Sort by due date"), action: tracker.sortByDueDay) }
             if let copyList { Button(strings("Copy the task list"), action: copyList) }
         }
         .draggable(task.id.uuidString) { Text(task.title).padding(4) }

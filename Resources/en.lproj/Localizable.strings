@@ -211,6 +211,8 @@
 "Overdue tasks: %lld" = "Overdue tasks: %lld";
 "Move to today" = "Move to today";
 "Moved to today: %lld" = "Moved to today: %lld";
+"Sort by due date" = "Sort by due date";
+"Sorted by due date" = "Sorted by due date";
 "Copy the task list" = "Copy the task list";
 "Open the link of %@" = "Open the link of %@";
 "Tasks copied: %lld" = "Tasks copied: %lld";

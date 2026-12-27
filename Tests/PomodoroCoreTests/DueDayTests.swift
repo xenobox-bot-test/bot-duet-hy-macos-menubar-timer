@@ -97,6 +97,34 @@ final class DueDayTests: XCTestCase {
         XCTAssertEqual(tracker.movedDueTasks, [])
     }
 
+    func testOpenTasksAreSortedByDueDayAndBack() throws {
+        let days: [DueDay?] = [nil, today.adding(days: 3), today, nil, today, today.adding(days: -1)]
+        let ids = try days.enumerated().map { index, day in
+            let id = try XCTUnwrap(tracker.addTask(titled: "Task \(index)")).id
+            tracker.setDueDay(day, for: id)
+            return id
+        }
+        tracker.toggleDone(ids[2])
+        tracker.sortByDueDay()
+        XCTAssertEqual(launch().data.tasks.map(\.id), [5, 4, 2, 1, 0, 3].map { ids[$0] })
+        XCTAssertTrue(tracker.isSortedByDueDay)
+        tracker.undoSorting()
+        XCTAssertEqual(launch().data.tasks.map(\.id), ids)
+        XCTAssertFalse(tracker.isSortedByDueDay)
+        tracker.sortByDueDay()
+        tracker.moveTask(ids[3], by: -1)
+        XCTAssertFalse(tracker.isSortedByDueDay)
+        let moved = tracker.data.tasks
+        tracker.undoSorting()
+        XCTAssertEqual(tracker.data.tasks, moved)
+    }
+
+    func testSortingSortedTasksOffersNoUndo() throws {
+        for title in ["Write report", "Read book"] { tracker.addTask(titled: title) }
+        tracker.sortByDueDay()
+        XCTAssertFalse(tracker.isSortedByDueDay)
+    }
+
     func testADailyTaskHasNoDueDay() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Read mail")).id
         tracker.setDueDay(today, for: id)
