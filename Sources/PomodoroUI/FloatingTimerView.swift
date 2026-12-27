@@ -53,6 +53,12 @@ public struct FloatingTimerView: View {
         .padding(.horizontal, 12)
         .frame(width: 176, height: 44)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(alignment: .bottom) {
+            ElapsedLine(progress: controller.progress, tint: phase.tint)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private func button(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
@@ -64,5 +70,19 @@ public struct FloatingTimerView: View {
         .buttonStyle(.plain)
         .help(title)
         .accessibilityLabel(title)
+    }
+}
+
+struct ElapsedLine: View {
+    let progress: Double
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { geometry in
+            Rectangle()
+                .fill(tint)
+                .frame(width: geometry.size.width * min(1, max(0, progress)))
+        }
+        .frame(height: 3)
     }
 }
