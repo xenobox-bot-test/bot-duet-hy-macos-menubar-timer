@@ -35,6 +35,59 @@ final class UnfinishedFocusTests: XCTestCase {
         model.controller.refresh()
     }
 
+    func testSkippedFocusGoesOnFromWhereItStopped() throws {
+        let model = launch()
+        let task = try XCTUnwrap(model.tracker.addTask(titled: "Write report"))
+        model.controller.toggle()
+        pass(750, model)
+        model.controller.changeLength(byMinutes: 5)
+        model.controller.skip()
+        model.controller.toggle()
+        pass(60, model)
+        XCTAssertTrue(model.controller.resumeStoppedFocus())
+        XCTAssertFalse(model.controller.resumeStoppedFocus())
+        XCTAssertEqual(model.controller.timer.phase, .focus)
+        XCTAssertEqual(model.controller.timer.status, .running(endsAt: date + 1050))
+        pass(1050, model)
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1800])
+        XCTAssertEqual(model.tracker.data.sessions.map(\.taskID), [task.id])
+        XCTAssertEqual(model.controller.timer.completedFocusesInCycle, 1)
+    }
+
+    func testResumedFocusCountsForTheTaskPickedMeanwhile() throws {
+        let model = launch()
+        model.tracker.addTask(titled: "Write report")
+        model.controller.toggle()
+        pass(600, model)
+        model.controller.skip()
+        let picked = try XCTUnwrap(model.tracker.addTask(titled: "Read mail"))
+        model.tracker.selectTask(picked.id)
+        XCTAssertTrue(model.controller.resumeStoppedFocus())
+        pass(900, model)
+        XCTAssertEqual(model.tracker.data.sessions.map(\.taskID), [picked.id])
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1500])
+    }
+
+    func testStoppedFocusIsKeptOnlyUntilTheNextPhaseEndsOrFocusStarts() {
+        let model = launch()
+        model.controller.toggle()
+        pass(600, model)
+        model.controller.toggle()
+        pass(600, model)
+        model.controller.resetPhase()
+        XCTAssertEqual(model.controller.stoppedFocus?.status, .paused(remaining: 900))
+        model.controller.toggle()
+        XCTAssertNil(model.controller.stoppedFocus)
+        pass(600, model)
+        model.controller.skip()
+        XCTAssertNotNil(model.controller.stoppedFocus)
+        model.controller.toggle()
+        pass(300, model)
+        XCTAssertNil(model.controller.stoppedFocus)
+        XCTAssertFalse(model.controller.resumeStoppedFocus())
+        XCTAssertEqual(model.tracker.unfinishedFocus?.minutes, 10)
+    }
+
     func testSkippedFocusIsOfferedAndLoggedOnce() {
         let model = launch()
         let task = model.tracker.addTask(titled: "Write report")

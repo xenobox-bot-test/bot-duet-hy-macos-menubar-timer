@@ -90,9 +90,13 @@ public struct TimerPopover: View {
             TimerControls(controller: controller)
 
             if let unfinished = tracker.unfinishedFocus {
-                UnfinishedFocusNotice(minutes: unfinished.minutes) {
-                    tracker.logUnfinishedFocus(at: controller.now)
-                }
+                UnfinishedFocusNotice(
+                    minutes: unfinished.minutes,
+                    resume: controller.stoppedFocus == nil ? nil : {
+                        if controller.resumeStoppedFocus() { tracker.forgetUnfinishedFocus() }
+                    },
+                    log: { tracker.logUnfinishedFocus(at: controller.now) }
+                )
             }
 
             if let overtime = FocusOvertime(controller: controller, tracker: tracker) {
@@ -201,6 +205,7 @@ struct TimerControls: View {
 struct UnfinishedFocusNotice: View {
     @Environment(\.strings) private var strings
     let minutes: Int
+    let resume: (() -> Void)?
     let log: () -> Void
 
     var body: some View {
@@ -208,9 +213,13 @@ struct UnfinishedFocusNotice: View {
             Text(strings("Focused for \(minutes) min"))
                 .foregroundStyle(.secondary)
             Spacer()
+            if let resume {
+                Button(strings("Continue"), action: resume)
+                    .help(strings("Goes on from where focus stopped"))
+            }
             Button(strings("Add to log"), action: log)
-                .buttonStyle(.link)
         }
+        .buttonStyle(.link)
     }
 }
 
