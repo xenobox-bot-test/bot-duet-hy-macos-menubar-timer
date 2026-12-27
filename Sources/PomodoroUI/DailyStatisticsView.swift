@@ -8,6 +8,7 @@ struct DailyStatisticsView: View {
     let now: Date
     var skipsWeekends = false
     var tasksDone = 0
+    var timer: PomodoroTimer?
     var onOpen: (Date) -> Void = { _ in }
     @State private var showsWeeks = false
 
@@ -62,7 +63,7 @@ struct DailyStatisticsView: View {
                 }
                 .font(.subheadline)
             }
-            DailyGoalView(goal: goal, today: today)
+            DailyGoalView(goal: goal, today: today, timer: timer, now: now)
             if showsWeeks {
                 FocusCalendarView(
                     sessions: sessions,
