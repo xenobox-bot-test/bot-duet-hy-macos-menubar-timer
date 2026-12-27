@@ -369,6 +369,13 @@ public final class Tracker {
         lastFocus(endedAt: end).flatMap { $0.session.note == nil ? $0 : nil }
     }
 
+    public func taskAtItsEstimate(afterFocusEndedAt end: Date) -> TaskItem? {
+        guard let taskID = lastFocus(endedAt: end)?.session.taskID else { return nil }
+        return openTasks.first { task in
+            task.id == taskID && task.estimatedFocuses.map { task.completedFocuses >= $0 } ?? false
+        }
+    }
+
     func lastFocus(endedAt end: Date) -> SavedSession? {
         guard let session = data.sessions.last, session.phase == .focus, session.endedAt == end else { return nil }
         return SavedSession(session: session, index: data.sessions.count - 1)

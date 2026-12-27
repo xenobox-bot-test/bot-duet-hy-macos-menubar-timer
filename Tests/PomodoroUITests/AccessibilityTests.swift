@@ -155,6 +155,30 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(added.contains { $0.contains("Kept focusing?") || $0.contains("ago") })
     }
 
+    func testBreakAsksWhatToDoWithATaskAtItsEstimate() throws {
+        controller.onPhaseStart = { [tracker] in if $0 == .focus { tracker.beginFocus() } }
+        controller.onCompletion = tracker.record
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        tracker.setEstimate(2, for: task.id)
+        controller.toggle()
+        pass(1500)
+        XCTAssertFalse(read("estimate open", popover(), in: english).contains { $0.contains("Estimate reached") })
+        controller.skip()
+        controller.toggle()
+        pass(1500)
+        assertReads(read("estimate used ko", popover(), in: try korean()), [
+            "예상 횟수를 채웠어요", "Write report 작업을 1회 더 하기", "Write report 작업 끝내기"
+        ])
+        assertShows(try ScreenReader.read("estimate used", popover()), ["Estimate reached", "1 more", "Finish task"])
+        let more = read("estimate more", popover(), in: english, after: [.press("Plan 1 more session for Write report")])
+        XCTAssertEqual(tracker.activeTask?.estimatedFocuses, 3)
+        XCTAssertFalse(more.contains { $0.contains("Estimate reached") })
+        tracker.setEstimate(1, for: task.id)
+        let finished = read("estimate finished", popover(), in: english, after: [.press("Finish Write report")])
+        XCTAssertTrue(tracker.data.tasks[0].isDone)
+        XCTAssertFalse(finished.contains { $0.contains("Estimate reached") })
+    }
+
     func testUnfinishedFocusIsReadAndLoggedByItsButton() throws {
         controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
         controller.toggle()
