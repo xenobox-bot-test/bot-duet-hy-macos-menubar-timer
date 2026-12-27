@@ -89,6 +89,27 @@ public final class Tracker {
         save()
     }
 
+    public func setRepeatsDaily(_ repeats: Bool, for id: UUID) {
+        guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
+        data.tasks[index].repeatsDaily = repeats ? true : nil
+        save()
+    }
+
+    public func reopenDailyTasks(at now: Date, calendar: Calendar = .autoupdatingCurrent) {
+        let today = calendar.startOfDay(for: now)
+        let due = data.tasks.indices.filter { index in
+            let task = data.tasks[index]
+            return task.isDone && task.isDaily && task.doneAt.map { $0 < today } ?? true
+        }
+        guard !due.isEmpty else { return }
+        for index in due {
+            data.tasks[index].isDone = false
+            data.tasks[index].doneAt = nil
+            data.tasks[index].completedFocuses = 0
+        }
+        save()
+    }
+
     public func selectTask(_ id: UUID) {
         guard let task = data.tasks.first(where: { $0.id == id }), !task.isDone else { return }
         setActiveTask(data.activeTaskID == id ? nil : id)
@@ -164,7 +185,7 @@ public final class Tracker {
     }
 
     public func removeDoneTasks() {
-        removeTasks(where: \.isDone)
+        removeTasks { $0.isDone && !$0.isDaily }
     }
 
     private func removeTasks(where isRemoved: (TaskItem) -> Bool) {

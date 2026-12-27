@@ -7,6 +7,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public var completedFocuses: Int
     public var estimatedFocuses: Int?
     public var doneAt: Date?
+    public var repeatsDaily: Bool?
 
     public static let estimateRange = 0...24
 
@@ -16,7 +17,8 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         isDone: Bool = false,
         completedFocuses: Int = 0,
         estimatedFocuses: Int? = nil,
-        doneAt: Date? = nil
+        doneAt: Date? = nil,
+        repeatsDaily: Bool? = nil
     ) {
         self.id = id
         self.title = title
@@ -24,7 +26,10 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         self.completedFocuses = completedFocuses
         self.estimatedFocuses = estimatedFocuses
         self.doneAt = doneAt
+        self.repeatsDaily = repeatsDaily
     }
+
+    public var isDaily: Bool { repeatsDaily == true }
 
     public var isPastEstimate: Bool {
         estimatedFocuses.map { completedFocuses > $0 } ?? false

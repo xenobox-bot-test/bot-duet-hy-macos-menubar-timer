@@ -106,7 +106,7 @@ struct TaskListView: View {
                 DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
                     VStack(alignment: .trailing, spacing: 6) {
                         rows(tracker.doneTasks)
-                        if tracker.doneTasks.count > 1 {
+                        if tracker.doneTasks.filter({ !$0.isDaily }).count > 1 {
                             Button(strings("Delete all completed"), action: tracker.removeDoneTasks)
                                 .buttonStyle(.link)
                                 .help(strings("Their focus sessions stay in the log"))
@@ -252,6 +252,7 @@ struct TaskRow: View {
                     .onSubmit(finishRenaming)
                     .onExitCommand { draft = nil }
                     .onAppear { isEditing = true }
+                repeatButton
                 estimate
                 Button(action: finishRenaming) {
                     Image(systemName: "checkmark")
@@ -260,6 +261,13 @@ struct TaskRow: View {
             } else {
                 title
                 if isActive { Image(systemName: "target").foregroundStyle(.red).accessibilityHidden(true) }
+                if task.isDaily {
+                    Image(systemName: "repeat")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .help(strings("Repeats every day"))
+                        .accessibilityHidden(true)
+                }
                 Text(task.progressText)
                     .monospacedDigit()
                     .foregroundStyle(task.isPastEstimate ? Color.orange : Color.secondary)
@@ -288,7 +296,10 @@ struct TaskRow: View {
         }
         .buttonStyle(.plain)
         .background(isDropTarget ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 4))
-        .contextMenu { moveButtons }
+        .contextMenu {
+            moveButtons
+            Toggle(strings("Repeat every day"), isOn: repeatsDaily)
+        }
         .draggable(task.id.uuidString) { Text(task.title).padding(4) }
         .dropDestination(for: String.self) { items, _ in
             guard let id = items.first.flatMap(UUID.init(uuidString:)) else { return false }
@@ -321,7 +332,7 @@ struct TaskRow: View {
             }
         }
         .help(number.map { "\(task.title) (⌘\($0))" } ?? task.title)
-        .accessibilityValue(progress)
+        .accessibilityValue(task.isDaily ? "\(progress), \(strings("Repeats every day"))" : progress)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityActions {
             if tracker.canMoveTask(task.id, by: -1) {
@@ -331,6 +342,20 @@ struct TaskRow: View {
                 Button(strings("Move down")) { tracker.moveTask(task.id, by: 1) }
             }
         }
+    }
+
+    private var repeatsDaily: Binding<Bool> {
+        Binding(get: { task.isDaily }, set: { tracker.setRepeatsDaily($0, for: task.id) })
+    }
+
+    private var repeatButton: some View {
+        Button { repeatsDaily.wrappedValue.toggle() } label: {
+            Image(systemName: "repeat")
+                .foregroundStyle(task.isDaily ? Color.accentColor : Color.secondary)
+        }
+        .help(strings("Repeat every day"))
+        .accessibilityLabel(strings("Repeat every day"))
+        .accessibilityValue(task.isDaily ? strings("on") : strings("off"))
     }
 
     private var estimate: some View {

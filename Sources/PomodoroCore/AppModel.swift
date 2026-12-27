@@ -62,6 +62,7 @@ public final class AppModel {
         }
         if controller.timer.isRunning { setKeepAwake(true) }
         controller.refresh()
+        tracker.reopenDailyTasks(at: controller.now)
     }
 
     public func accept(_ offer: StartOffer) {
@@ -82,6 +83,7 @@ public final class AppModel {
 
     public func tick() {
         controller.refresh()
+        tracker.reopenDailyTasks(at: controller.now)
         remindOfMissedStart()
         updateScreen()
         tracker.retryFailedSave(at: controller.now)
