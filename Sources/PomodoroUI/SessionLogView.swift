@@ -111,13 +111,21 @@ struct SessionLogList: View {
                 Text(strings("No sessions yet"))
                     .foregroundStyle(.secondary)
             } else {
-                let indices = shownIndices
-                if let task = selection.task {
+                let search = selection.task == nil ? SessionSearch(selection.query, in: tracker.data) : nil
+                let indices = search.map { Array($0.indices.reversed()) } ?? shownIndices
+                if selection.task == nil,
+                   !selection.query.isEmpty || tracker.data.sessions.count >= SessionSearch.smallestLog {
+                    SessionSearchField(query: $selection.query)
+                }
+                if let search {
+                    Text(search.indices.isEmpty ? strings("No matching sessions") : search.summary(in: strings))
+                        .foregroundStyle(.secondary)
+                } else if let task = selection.task {
                     SessionLogTaskHeader(focus: TaskSessions(of: task, in: tracker.data).focus) { selection.task = nil }
                 } else {
                     SessionLogDayPicker(sessions: tracker.data.sessions, shown: indices, day: $selection.day)
                 }
-                if selection.day != nil,
+                if search == nil, selection.day != nil,
                    let timeline = DayTimeline(sessions: indices.map { tracker.data.sessions[$0] }) {
                     DayTimelineView(timeline: timeline)
                 }
@@ -137,6 +145,7 @@ struct SessionLogList: View {
                 .frame(height: min(160, indices.reduce(0) { $0 + SessionRow.height(of: tracker.data.sessions[$1]) }))
                 .id(selection.day)
                 .id(selection.task)
+                .id(selection.query)
             }
         }
     }
@@ -144,6 +153,28 @@ struct SessionLogList: View {
     private func taskName(of session: SessionRecord) -> String? {
         session.taskID.map { id in
             tracker.data.tasks.first { $0.id == id }?.title ?? strings("Deleted task")
+        }
+    }
+}
+
+private struct SessionSearchField: View {
+    @Environment(\.strings) private var strings
+    @Binding var query: String
+
+    var body: some View {
+        HStack {
+            TextField(strings("Find by task or note"), text: $query)
+                .textFieldStyle(.roundedBorder)
+                .onExitCommand { query = "" }
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help(strings("Show all sessions"))
+                .accessibilityLabel(strings("Show all sessions"))
+            }
         }
     }
 }

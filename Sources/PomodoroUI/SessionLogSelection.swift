@@ -7,6 +7,7 @@ import PomodoroCore
 final class SessionLogSelection {
     var day: Date?
     var task: TaskFocus.ID?
+    var query = ""
     var isOpen = false
     private(set) var timesOpened = 0
 
@@ -23,6 +24,7 @@ final class SessionLogSelection {
     }
 
     private func show() {
+        query = ""
         isOpen = true
         timesOpened += 1
     }
