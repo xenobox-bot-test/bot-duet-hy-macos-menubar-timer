@@ -289,6 +289,7 @@ struct DraggableButtonStyle: PrimitiveButtonStyle {
 struct TaskRow: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
@@ -355,6 +356,14 @@ struct TaskRow: View {
                         .foregroundStyle(dueColor(dueDay))
                         .fixedSize()
                         .help(dueDay.fullText(today: today, locale: locale, in: strings))
+                        .accessibilityHidden(true)
+                }
+                if let doneText {
+                    Text(doneText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .help(strings("Finished: \(doneText)"))
                         .accessibilityHidden(true)
                 }
                 Text(task.progressText)
@@ -436,12 +445,23 @@ struct TaskRow: View {
 
     private var status: String {
         let due = dueDay?.fullText(today: today, locale: locale, in: strings)
-        return [progress, repetitionText, due]
+        return [progress, repetitionText, due, doneText.map { text in strings("Finished: \(text)") }]
             .compactMap { $0 }
             .joined(separator: ", ")
     }
 
     private var dueDay: DueDay? { task.isDone ? nil : task.dueDay }
+
+    private var doneText: String? {
+        guard task.isDone, let doneAt = task.doneAt else { return nil }
+        let day = DueDay(doneAt, timeZone: timeZone)
+        if day == today {
+            return doneAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone))
+        }
+        return day == today.adding(days: -1)
+            ? strings("Yesterday")
+            : day.menuText(today: today, locale: locale, in: strings)
+    }
 
     private func dueColor(_ day: DueDay) -> Color {
         if day.isBefore(today) { return .red }

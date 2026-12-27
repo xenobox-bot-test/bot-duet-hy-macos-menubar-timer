@@ -469,6 +469,27 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data.tasks[0].dueDay, today.adding(days: -1))
     }
 
+    func testCompletedTasksShowWhenTheyWereFinished() throws {
+        for (title, days) in [("Write report", 0), ("Call bank", 1), ("Read book", 4)] {
+            let id = try XCTUnwrap(tracker.addTask(titled: title)).id
+            tracker.toggleDone(id, at: date - Double(days) * 86_400)
+        }
+        tracker.forgetFinish()
+        let list = TaskListView(tracker: tracker, today: DueDay(date, timeZone: .gmt), showsDone: true)
+            .environment(\.timeZone, .gmt)
+            .frame(width: 268)
+        let lines = read("done when en", list, in: english).map { $0.replacingOccurrences(of: "\u{202F}", with: " ") }
+        assertReads(lines, [
+            "Write report, 0 focus sessions, Finished: 6:13 AM",
+            "Call bank, 0 focus sessions, Finished: Yesterday",
+            "Read book, 0 focus sessions, Finished: Tue, May 5"
+        ])
+        assertReads(read("done when ko", list, in: try korean()), ["완료: 오전 6:13", "완료: 어제", "완료: 5월 5일"])
+        assertShows(try ScreenReader.read("done when", list), ["Write report", "Call bank", "Read book"])
+        tracker.toggleDone(tracker.data.tasks[0].id)
+        XCTAssertEqual(read("done when undone", list, in: english).filter { $0.contains("Finished:") }.count, 2)
+    }
+
     func testThePopoverCountsDueDatesFromItsOwnClock() throws {
         let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
         let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
