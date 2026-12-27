@@ -199,6 +199,24 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testMenuBarLabelTellsAPausedTimerFromARunningOne() throws {
+        for content in MenuBarContent.allCases {
+            preferences.setMenuBarContent(content)
+            let label = MenuBarLabel(controller: controller, tracker: tracker, preferences: preferences)
+            XCTAssertEqual(label.symbolName, SessionPhase.focus.symbolName)
+            controller.toggle()
+            pass(60)
+            XCTAssertEqual(label.symbolName, SessionPhase.focus.symbolName)
+            XCTAssertFalse(read("menu bar runs \(content)", label, in: english).contains { $0.contains("Paused") })
+            controller.toggle()
+            XCTAssertEqual(label.symbolName, "pause.circle")
+            XCTAssertNotNil(NSImage(systemSymbolName: label.symbolName, accessibilityDescription: nil))
+            assertReads(read("menu bar paused en \(content)", label, in: english), ["Focus, Paused, 24 minutes"])
+            assertReads(read("menu bar paused ko \(content)", label, in: try korean()), ["집중, 멈춤, 24분"])
+            controller.resetPhase()
+        }
+    }
+
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
         assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Pause focus when the screen locks, 0", "Keep the screen on during focus, 0", "Keep the streak over weekends, 0", "Start and pause with ⌃⌥⌘P, 1"])

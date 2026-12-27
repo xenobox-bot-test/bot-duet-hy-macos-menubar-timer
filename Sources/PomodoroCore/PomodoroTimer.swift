@@ -7,6 +7,11 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         case paused(remaining: TimeInterval)
     }
 
+    public var isPaused: Bool {
+        if case .paused = status { return true }
+        return false
+    }
+
     public struct Completion: Equatable, Sendable {
         public let phase: SessionPhase
         public let duration: TimeInterval
