@@ -31,6 +31,18 @@ final class MenuBarContentTests: XCTestCase {
         XCTAssertEqual(MenuBarContent.task.text(timeLeft: "25:00", minutesLeft: "25 min", taskTitle: nil), "25:00")
     }
 
+    func testTheEndTimeGivesWayToTheTimeLeftWhileNothingRuns() {
+        func text(_ endTime: String?) -> String? {
+            MenuBarContent.endTime.text(timeLeft: "25:00", minutesLeft: "25 min", endTime: endTime, taskTitle: "Write report")
+        }
+        XCTAssertEqual(text("Until 3:25 PM"), "Until 3:25 PM")
+        XCTAssertEqual(text(nil), "25:00")
+        XCTAssertEqual(
+            MenuBarContent.timeLeft.text(timeLeft: "25:00", minutesLeft: "25 min", endTime: "Until 3:25 PM", taskTitle: nil),
+            "25:00"
+        )
+    }
+
     func testLongTitlesAreShortened() {
         let limit = MenuBarContent.longestTitle
         let fitting = String(repeating: "가", count: limit)

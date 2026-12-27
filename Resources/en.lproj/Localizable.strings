@@ -130,6 +130,8 @@
 "Menu bar" = "Menu bar";
 "Icon only" = "Icon only";
 "Icon and minutes left" = "Icon and minutes left";
+"Icon and end time" = "Icon and end time";
+"Until %@" = "Until %@";
 "Icon and time left" = "Icon and time left";
 "Icon, time left, and task" = "Icon, time left, and task";
 "Play a sound with alerts" = "Play a sound with alerts";
