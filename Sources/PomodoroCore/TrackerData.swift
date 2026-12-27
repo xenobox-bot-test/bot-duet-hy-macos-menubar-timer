@@ -1,5 +1,10 @@
 import Foundation
 
+public enum TaskRepetition: CaseIterable, Hashable, Sendable {
+    case everyDay
+    case weekdays
+}
+
 public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
     public var title: String
@@ -7,7 +12,8 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public var completedFocuses: Int
     public var estimatedFocuses: Int?
     public var doneAt: Date?
-    public var repeatsDaily: Bool?
+    public private(set) var repeatsDaily: Bool?
+    public private(set) var skipsWeekends: Bool?
     public var dueDay: DueDay?
 
     public static let estimateRange = 0...24
@@ -19,7 +25,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         completedFocuses: Int = 0,
         estimatedFocuses: Int? = nil,
         doneAt: Date? = nil,
-        repeatsDaily: Bool? = nil,
+        repetition: TaskRepetition? = nil,
         dueDay: DueDay? = nil
     ) {
         self.id = id
@@ -28,11 +34,22 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         self.completedFocuses = completedFocuses
         self.estimatedFocuses = estimatedFocuses
         self.doneAt = doneAt
-        self.repeatsDaily = repeatsDaily
         self.dueDay = dueDay
+        self.repetition = repetition
     }
 
-    public var isDaily: Bool { repeatsDaily == true }
+    public var repetition: TaskRepetition? {
+        get {
+            guard repeatsDaily == true else { return nil }
+            return skipsWeekends == true ? .weekdays : .everyDay
+        }
+        set {
+            repeatsDaily = newValue == nil ? nil : true
+            skipsWeekends = newValue == .weekdays ? true : nil
+        }
+    }
+
+    public var isDaily: Bool { repetition != nil }
 
     public var isPastEstimate: Bool {
         estimatedFocuses.map { completedFocuses > $0 } ?? false

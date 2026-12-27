@@ -89,10 +89,10 @@ public final class Tracker {
         save()
     }
 
-    public func setRepeatsDaily(_ repeats: Bool, for id: UUID) {
+    public func setRepetition(_ repetition: TaskRepetition?, for id: UUID) {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
-        data.tasks[index].repeatsDaily = repeats ? true : nil
-        if repeats { data.tasks[index].dueDay = nil }
+        data.tasks[index].repetition = repetition
+        if repetition != nil { data.tasks[index].dueDay = nil }
         save()
     }
 
@@ -104,9 +104,12 @@ public final class Tracker {
 
     public func reopenDailyTasks(at now: Date, calendar: Calendar = .autoupdatingCurrent) {
         let today = calendar.startOfDay(for: now)
+        let isWeekend = calendar.isDateInWeekend(now)
         let due = data.tasks.indices.filter { index in
             let task = data.tasks[index]
-            return task.isDone && task.isDaily && task.doneAt.map { $0 < today } ?? true
+            guard task.isDone, let repetition = task.repetition else { return false }
+            if isWeekend, repetition == .weekdays { return false }
+            return task.doneAt.map { $0 < today } ?? true
         }
         guard !due.isEmpty else { return }
         for index in due {

@@ -322,16 +322,21 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
     }
 
-    func testATaskIsSetToRepeatEveryDay() throws {
+    func testRepeatingTasksSayHowTheyRepeat() throws {
         let task = try XCTUnwrap(tracker.addTask(titled: "Read mail"))
         func row(draft: String? = nil) -> some View {
             TaskRow(task: tracker.data.tasks[0], isActive: true, tracker: tracker, draft: draft).frame(width: 268)
         }
-        assertReads(read("repeat off en", row(draft: "Read mail"), in: english), ["Repeat every day, off"])
-        _ = read("repeat pressed", row(draft: "Read mail"), in: english, after: [.press("Repeat every day")])
-        XCTAssertTrue(tracker.data.tasks[0].isDaily)
-        assertReads(read("repeat on en", row(draft: "Read mail"), in: english), ["Repeat every day, on"])
-        assertReads(read("repeat on ko", row(draft: "Read mail"), in: try korean()), ["매일 반복하기, 켜짐"])
+        assertReads(read("repeat off en", row(draft: "Read mail"), in: english), ["MenuButton: Does not repeat", "MenuButton: not set"])
+        tracker.setRepetition(.weekdays, for: task.id)
+        assertReads(read("repeat weekdays en", row(draft: "Read mail"), in: english), ["MenuButton: Repeats on weekdays"])
+        assertReads(read("weekday row en", row(), in: english), ["Read mail, 0 focus sessions, Repeats on weekdays"])
+        assertReads(read("weekday row ko", row(), in: try korean()), ["Read mail, 집중 0회, 평일마다 반복"])
+        tracker.setRepetition(.everyDay, for: task.id)
+        let editing = read("repeat every day en", row(draft: "Read mail"), in: english)
+        assertReads(editing, ["MenuButton: Repeats every day"])
+        XCTAssertFalse(editing.contains { $0.contains("MenuButton: not set") })
+        assertReads(read("repeat every day ko", row(draft: "Read mail"), in: try korean()), ["MenuButton: 매일 반복"])
         assertReads(read("daily row en", row(), in: english), ["Read mail, 0 focus sessions, Repeats every day"])
         assertReads(read("daily row ko", row(), in: try korean()), ["Read mail, 집중 0회, 매일 반복"])
         for title in ["Write report", "Call bank"] {

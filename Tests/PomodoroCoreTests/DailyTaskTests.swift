@@ -28,7 +28,7 @@ final class DailyTaskTests: XCTestCase {
 
     private func dailyTask(_ title: String = "Read mail") throws -> UUID {
         let task = try XCTUnwrap(tracker.addTask(titled: title))
-        tracker.setRepeatsDaily(true, for: task.id)
+        tracker.setRepetition(.everyDay, for: task.id)
         return task.id
     }
 
@@ -51,10 +51,25 @@ final class DailyTaskTests: XCTestCase {
         let once = try XCTUnwrap(tracker.addTask(titled: "Write report"))
         let stopped = try dailyTask()
         for id in [once.id, stopped] { tracker.toggleDone(id, at: at(9)) }
-        tracker.setRepeatsDaily(false, for: stopped)
+        tracker.setRepetition(nil, for: stopped)
         tracker.reopenDailyTasks(at: at(9, daysLater: 3), calendar: calendar)
         XCTAssertEqual(tracker.doneTasks.count, 2)
-        XCTAssertNil(tracker.data.tasks[1].repeatsDaily)
+        XCTAssertNil(tracker.data.tasks[1].repetition)
+    }
+
+    func testAWeekdayTaskWaitsForMonday() throws {
+        let friday = try Date("2026-12-25T09:00:00+09:00", strategy: .iso8601)
+        let weekday = try XCTUnwrap(tracker.addTask(titled: "Stand-up")).id
+        tracker.setRepetition(.weekdays, for: weekday)
+        let everyDay = try dailyTask()
+        for id in [weekday, everyDay] { tracker.toggleDone(id, at: friday) }
+        XCTAssertEqual(launch().data.tasks.map(\.repetition), [.weekdays, .everyDay])
+        for daysLater in [1.0, 2] {
+            tracker.reopenDailyTasks(at: friday + daysLater * 24 * 3600, calendar: calendar)
+            XCTAssertEqual(tracker.openTasks.map(\.id), [everyDay])
+        }
+        tracker.reopenDailyTasks(at: friday + 3 * 24 * 3600, calendar: calendar)
+        XCTAssertEqual(tracker.openTasks.map(\.id), [weekday, everyDay])
     }
 
     func testAnUnfinishedDailyTaskKeepsItsCount() throws {
@@ -104,5 +119,7 @@ final class DailyTaskTests: XCTestCase {
         let json = #"{"id":"8B1C2E0A-5D0F-4C3E-9C55-0D2A7F1B6E11","title":"Old","isDone":false,"completedFocuses":1}"#
         let task = try JSONDecoder().decode(TaskItem.self, from: Data(json.utf8))
         XCTAssertFalse(task.isDaily)
+        let daily = json.replacingOccurrences(of: "}", with: #","repeatsDaily":true}"#)
+        XCTAssertEqual(try JSONDecoder().decode(TaskItem.self, from: Data(daily.utf8)).repetition, .everyDay)
     }
 }
