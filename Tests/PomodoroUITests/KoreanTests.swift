@@ -117,7 +117,8 @@ final class KoreanTests: XCTestCase {
             XCTAssertLessThanOrEqual(width(of: EstimateReachedNotice(task: planned, tracker: tracker), strings), 268)
             for daysAgo in 1...8 {
                 let session = SessionRecord(phase: .focus, duration: 1500, endedAt: Date() - Double(daysAgo) * 24 * 3600)
-                let periods = TaskFocusDetails(data: TrackerData(sessions: [session]), now: Date(), period: .lastDay)
+                let tagged = TrackerData(tasks: [TaskItem(title: "Mail #work")], sessions: [session])
+                let periods = TaskFocusDetails(data: tagged, now: Date(), period: .lastDay)
                     .environment(\.locale, Locale(identifier: language))
                 let focus = width(of: periods, strings)
                 print("[width] \(language) focus periods \(daysAgo) days ago: \(focus)")

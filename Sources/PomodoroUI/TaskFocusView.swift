@@ -24,21 +24,30 @@ struct TaskFocusDetails: View {
     @State var period = TaskFocusPeriod.today
     var copy: (String) -> Void = { Clipboard.copy($0) }
     var onOpen: (TaskFocus.ID) -> Void = { _ in }
+    @State private var isByTag = false
     @State private var copiedText: String?
 
     var body: some View {
         let end = period.end(in: data, now: now)
-        let items = TaskFocus.breakdown(of: data, days: period.days, endingAt: end)
+        let hasTags = TaskTag.isUsed(in: data.tasks)
+        let items = TaskFocus.breakdown(of: data, days: period.days, endingAt: end, byTag: hasTags && isByTag)
         VStack(spacing: 8) {
-            Picker(strings("Period"), selection: $period) {
-                ForEach(TaskFocusPeriod.allCases, id: \.self) { period in
-                    Text(period.name(in: data, now: now, locale: locale, strings: strings)).tag(period)
+            HStack {
+                Picker(strings("Period"), selection: $period) {
+                    ForEach(TaskFocusPeriod.allCases, id: \.self) { period in
+                        Text(period.name(in: data, now: now, locale: locale, strings: strings)).tag(period)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
+                Spacer(minLength: 0)
+                if hasTags {
+                    Toggle(strings("By tag"), isOn: $isByTag)
+                        .toggleStyle(.checkbox)
+                        .fixedSize()
                 }
             }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .leading)
             TaskFocusList(items: items, onOpen: onOpen)
             if !items.isEmpty { copyButton(TaskFocus.text(of: items, dates: dates(endingAt: end), in: strings)) }
         }
