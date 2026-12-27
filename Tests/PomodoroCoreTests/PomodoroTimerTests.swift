@@ -35,6 +35,28 @@ final class PomodoroTimerTests: XCTestCase {
         }
     }
 
+    func testABreakCanBecomeLongOrShortAndKeepsTheTimeAlreadyRested() throws {
+        var timer = makeTimer()
+        XCTAssertNil(timer.switchedBreak(at: origin))
+        let end = finishPhase(&timer, from: 0)
+        let waiting = try XCTUnwrap(timer.switchedBreak(at: at(end)))
+        XCTAssertEqual([waiting.phase, timer.phase], [.longBreak, .shortBreak])
+        XCTAssertEqual(waiting.remaining(at: at(end)), 60)
+        XCTAssertEqual(waiting.switchedBreak(at: at(end)), timer)
+        timer.start(at: at(end))
+        var long = try XCTUnwrap(timer.switchedBreak(at: at(end + 5)))
+        XCTAssertEqual(long.endsAt, at(end + 60))
+        XCTAssertEqual(long.switchedBreak(at: at(end + 5)), timer)
+        XCTAssertNil(long.switchedBreak(at: at(end + 20)))
+        XCTAssertNil(timer.switchedBreak(at: at(end + 20)))
+        long.pause(at: at(end + 10))
+        XCTAssertEqual(long.switchedBreak(at: at(end + 30))?.status, .paused(remaining: 10))
+        long.start(at: at(end + 30))
+        XCTAssertEqual(long.tick(at: at(end + 80))?.duration, 60)
+        XCTAssertEqual(long.phase, .focus)
+        XCTAssertEqual(long.completedFocusesInCycle, 0)
+    }
+
     func testStandardConfiguration() {
         let timer = PomodoroTimer()
         XCTAssertEqual(timer.phase, .focus)

@@ -174,6 +174,7 @@ final class KoreanTests: XCTestCase {
                 let cycle = width(of: CycleRow(controller: controller), strings)
                 print("[width] \(language) running \(isRunning): cycle \(cycle)")
                 XCTAssertLessThanOrEqual(cycle, 268)
+                XCTAssertLessThanOrEqual(width(of: SwitchBreakButton(controller: controller), strings), 268)
             }
         }
     }

@@ -119,6 +119,22 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("next long ko", popover(), in: try korean()), ["다음은 긴 휴식 15분이에요"])
     }
 
+    func testAShortBreakBecomesALongOneWithOneButton() throws {
+        XCTAssertFalse(read("switch in focus", popover(), in: english).contains { $0.contains("instead") })
+        controller.toggle()
+        pass(1500)
+        controller.toggle()
+        pass(120)
+        assertReads(read("switch ko", popover(), in: try korean()), ["긴 휴식으로 바꾸기(15분)"])
+        let long = read("switch pressed", popover(), in: english, after: [.press("Take a long break instead (15 min)")])
+        assertReads(long, ["Long Break", "Time left, 13 minutes", "Take a short break instead (5 min)"])
+        XCTAssertTrue(controller.timer.isRunning)
+        assertReads(read("switch back ko", popover(), in: try korean()), ["짧은 휴식으로 바꾸기(5분)"])
+        pass(240)
+        XCTAssertFalse(controller.canSwitchBreak)
+        XCTAssertEqual(controller.timer.phase, .longBreak)
+    }
+
     func testEndTimeIsReadOnlyWhileTheTimerRuns() throws {
         let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
         let view = popover().environment(\.timeZone, seoul)

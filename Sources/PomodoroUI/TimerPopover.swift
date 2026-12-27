@@ -88,6 +88,7 @@ public struct TimerPopover: View {
             VStack(spacing: 4) {
                 CycleRow(controller: controller)
                 NextPhaseText(timer: controller.timer)
+                if phase.isBreak { SwitchBreakButton(controller: controller) }
             }
 
             TimerControls(controller: controller)
@@ -342,6 +343,26 @@ struct NextPhaseText: View {
             .font(.caption)
             .monospacedDigit()
             .foregroundStyle(.secondary)
+    }
+}
+
+struct SwitchBreakButton: View {
+    @Environment(\.strings) private var strings
+    let controller: TimerController
+
+    var body: some View {
+        let isShort = controller.timer.phase == .shortBreak
+        let configuration = controller.timer.configuration
+        let minutes = Int((configuration.duration(of: isShort ? .longBreak : .shortBreak) / 60).rounded())
+        Button(
+            isShort
+                ? strings("Take a long break instead (\(minutes) min)")
+                : strings("Take a short break instead (\(minutes) min)"),
+            action: controller.switchBreak
+        )
+        .buttonStyle(.link)
+        .font(.caption)
+        .disabled(!controller.canSwitchBreak)
     }
 }
 
