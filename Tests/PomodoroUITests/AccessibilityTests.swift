@@ -379,6 +379,21 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(copied, Array(repeating: "- [ ] Write report (0/2)\n- [ ] Read book", count: 2))
     }
 
+    func testALinkInATaskOpensWithAButton() throws {
+        let title = "Review https://example.com/pull/12"
+        tracker.addTask(titled: title)
+        tracker.addTask(titled: "Read book")
+        var opened: [String] = []
+        let list = TaskListView(tracker: tracker)
+            .environment(\.openURL, OpenURLAction { opened.append($0.absoluteString); return .handled })
+            .frame(width: 268)
+        assertReads(read("link ko", list, in: try korean()), ["\(title)의 링크 열기"])
+        let lines = read("link pressed", list, in: english, after: [.press("Open the link of \(title)")])
+        XCTAssertEqual(lines.filter { $0.contains("Open the link of") }.count, 1)
+        XCTAssertEqual(opened, ["https://example.com/pull/12"])
+        XCTAssertEqual(tracker.activeTask?.title, title)
+    }
+
     func testTheEstimateIsTypedWithTheTask() throws {
         let plain = TaskListView(tracker: tracker, controller: controller, newTitle: "Read book").frame(width: 268)
         XCTAssertFalse(read("typed plain", plain, in: english).contains { $0.contains("Estimated") })
