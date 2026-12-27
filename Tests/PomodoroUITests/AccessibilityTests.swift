@@ -369,7 +369,8 @@ final class AccessibilityTests: XCTestCase {
         var copied: [String] = []
         let list = TaskListView(tracker: tracker) { copied.append($0) }
             .frame(width: 268, height: 300, alignment: .top)
-        XCTAssertFalse(read("copy nothing", list, in: english, after: [.key(8, 0x63, [.command, .option])])
+        let empty = TaskListView(tracker: tracker, newTitle: "Write report") { copied.append($0) }.frame(width: 268)
+        XCTAssertFalse(read("copy nothing", empty, in: english, after: [.key(8, 0x63, [.command, .option])])
             .contains { $0.contains("Tasks copied") })
         XCTAssertEqual(copied, [])
         for title in ["Write report /2", "Read book"] { tracker.addTask(titled: title) }
