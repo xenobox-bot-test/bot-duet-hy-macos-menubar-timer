@@ -119,6 +119,24 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("next long ko", popover(), in: try korean()), ["다음은 긴 휴식 15분이에요"])
     }
 
+    func testInterruptionsAreCountedDuringFocusAndShownInTheLog() throws {
+        controller.onCompletion = tracker.record
+        XCTAssertFalse(read("interrupted idle", popover(), in: english).contains { $0.contains("Interrupted") })
+        controller.toggle()
+        let once = read("interrupted once", popover(), in: english, after: [.key(34, 0x69, .command)])
+        assertReads(once, ["Interrupted: 1", "Take back 1 interruption"])
+        let twice = read("interrupted twice", popover(), in: english, after: [.press("Interrupted: 1")])
+        assertReads(twice, ["Interrupted: 2"])
+        assertReads(read("interrupted ko", popover(), in: try korean()), ["방해받음: 2회", "방해받은 횟수 하나 빼기"])
+        _ = read("interrupted back", popover(), in: english, after: [.press("Take back 1 interruption")])
+        XCTAssertEqual(tracker.data.interruptions, 1)
+        pass(1500)
+        XCTAssertFalse(read("interrupted break", popover(), in: english).contains { $0.contains("Take back 1") })
+        let log = SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
+        assertReads(read("interrupted log en", log, in: english), ["25 min, Interrupted: 1"])
+        assertReads(read("interrupted log ko", log, in: try korean()), ["25분, 방해받음: 1회"])
+    }
+
     func testAnEndTimeIsOfferedOnlyBeforeFocusStarts() throws {
         assertReads(read("focus until en", popover(), in: english), ["MenuButton: Focus until…"])
         assertReads(read("focus until ko", popover(), in: try korean()), ["MenuButton: 끝낼 시각 고르기"])

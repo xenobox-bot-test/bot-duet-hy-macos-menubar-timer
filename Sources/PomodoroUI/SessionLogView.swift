@@ -289,9 +289,17 @@ private struct SessionRow: View {
                     }
                 }
                 Spacer()
-                Text(strings("\(minutes) min"))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .trailing) {
+                    Text(strings("\(minutes) min"))
+                    if let count = session.interruptions {
+                        Label(String(count), systemImage: "hand.raised")
+                            .font(.caption)
+                            .help(strings("Interrupted: \(count)"))
+                            .accessibilityLabel(strings("Interrupted: \(count)"))
+                    }
+                }
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
             Button(action: onEdit) {

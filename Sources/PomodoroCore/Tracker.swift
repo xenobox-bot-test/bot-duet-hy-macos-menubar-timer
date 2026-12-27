@@ -4,6 +4,8 @@ import Observation
 @MainActor
 @Observable
 public final class Tracker {
+    static let mostInterruptions = 99
+
     public private(set) var data: TrackerData
     public private(set) var storageError: String?
     public private(set) var unreadableFileCopy: URL?
@@ -361,8 +363,20 @@ public final class Tracker {
     public func beginFocus() {
         forgetTaskChange()
         unfinishedFocus = nil
-        guard data.focusTaskID != data.activeTaskID else { return }
+        guard data.focusTaskID != data.activeTaskID || data.interruptions != nil else { return }
         data.focusTaskID = data.activeTaskID
+        data.interruptions = nil
+        save()
+    }
+
+    public func countInterruption() {
+        data.interruptions = min(Self.mostInterruptions, (data.interruptions ?? 0) + 1)
+        save()
+    }
+
+    public func takeBackInterruption() {
+        guard let count = data.interruptions else { return }
+        data.interruptions = count > 1 ? count - 1 : nil
         save()
     }
 
@@ -373,19 +387,22 @@ public final class Tracker {
             duration: completion.duration,
             endedAt: completion.endedAt,
             taskID: taskID,
-            timeZoneIdentifier: timeZone().identifier
+            timeZoneIdentifier: timeZone().identifier,
+            interruptions: completion.phase == .focus ? data.interruptions : nil
         )
+        if completion.phase == .focus { data.interruptions = nil }
         data.sessions.append(session)
         addCompletedFocuses(1, for: session)
         save()
     }
 
     public func offerUnfinishedFocus(_ unfinished: PomodoroTimer.Completion) {
-        let entry = SessionEntry(
+        var entry = SessionEntry(
             taskID: data.focusTaskID,
             endedAt: unfinished.endedAt,
             minutes: Int(unfinished.duration / 60)
         )
+        entry.interruptions = data.interruptions
         unfinishedFocus = entry.problem(at: unfinished.endedAt) == nil ? entry : nil
     }
 
@@ -426,7 +443,8 @@ public final class Tracker {
             endedAt: missed.endedAt,
             taskID: data.tasks.contains { $0.id == missed.taskID } ? missed.taskID : nil,
             timeZoneIdentifier: timeZone().identifier,
-            note: missed.savedNote
+            note: missed.savedNote,
+            interruptions: missed.interruptions
         )
         let index = insertInOrder(session)
         forgetLastChange()
@@ -474,7 +492,8 @@ public final class Tracker {
             endedAt: entry.endedAt,
             taskID: old.phase == .focus && isKnownTask ? entry.taskID : nil,
             timeZoneIdentifier: old.timeZoneIdentifier,
-            note: entry.savedNote
+            note: entry.savedNote,
+            interruptions: old.interruptions
         )
         data.sessions.remove(at: index)
         let newIndex = insertInOrder(session)
@@ -516,7 +535,9 @@ public final class Tracker {
 
     public func replaceData(with newData: TrackerData, keepsFocusTask: Bool) {
         let focusTaskID = keepsFocusTask ? data.focusTaskID : newData.activeTaskID
+        let interruptions = keepsFocusTask ? data.interruptions : nil
         data = newData
+        data.interruptions = interruptions
         if activeTask?.isDone ?? true { data.activeTaskID = nil }
         data.focusTaskID = data.tasks.contains { $0.id == focusTaskID } ? focusTaskID : nil
         unfinishedFocus = nil

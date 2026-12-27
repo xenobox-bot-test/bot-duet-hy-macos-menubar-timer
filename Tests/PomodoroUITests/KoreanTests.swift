@@ -89,6 +89,8 @@ final class KoreanTests: XCTestCase {
             preferences: preferences,
             folder: folder
         )
+        let interrupted = Tracker(store: TrackerStore(fileURL: folder.appending(path: "interrupted.json")))
+        for _ in 1...12 { interrupted.countInterruption() }
         for (language, strings) in [("en", Strings.main), ("ko", try korean())] {
             let backup = width(of: BackupView(backup: manager), strings)
             print("[width] \(language) backup \(backup)")
@@ -174,6 +176,12 @@ final class KoreanTests: XCTestCase {
                         NextPhaseText(timer: timer)
                         if phase == .focus { FocusEndMenu(now: controller.now) { _ in } }
                     }, strings)
+                    let counting = width(of: HStack {
+                        NextPhaseText(timer: timer)
+                        if phase == .focus { InterruptionCounter(tracker: interrupted) }
+                    }, strings)
+                    print("[width] \(language) next while counting \(phase): \(counting)")
+                    XCTAssertLessThanOrEqual(counting, 268)
                     print("[width] \(language) next after \(phase): \(next)")
                     XCTAssertLessThanOrEqual(next, 268)
                 }
