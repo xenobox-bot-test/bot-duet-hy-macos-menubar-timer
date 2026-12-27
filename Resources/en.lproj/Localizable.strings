@@ -109,7 +109,7 @@
 "Finish editing" = "Finish editing";
 "Estimated focus sessions" = "Estimated focus sessions";
 "Estimated focus sessions: %lld" = "Estimated focus sessions: %lld";
-"End with /3 to plan 3 focus sessions" = "End with /3 to plan 3 focus sessions";
+"End with /3 to plan 3 focus sessions or @fri for a due date" = "End with /3 to plan 3 focus sessions or @fri for a due date";
 "%lld session left, done around %@" = "%lld session left, done around %@";
 "%lld sessions left, done around %@" = "%lld sessions left, done around %@";
 "%lld session left, about %@" = "%lld session left, about %@";

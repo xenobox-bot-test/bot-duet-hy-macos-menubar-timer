@@ -44,7 +44,7 @@ struct TaskListView: View {
                     .focused($isAdding)
                     .onSubmit { addTask() }
                     .onChange(of: newTitle) { _, text in addPastedLines(text) }
-                    .help(strings("End with /3 to plan 3 focus sessions"))
+                    .help(strings("End with /3 to plan 3 focus sessions or @fri for a due date"))
                 if let controller, newTitle.contains(where: { !$0.isWhitespace }) {
                     Button {
                         if let task = addTask() { tracker.startFocus(on: task.id, with: controller) }
@@ -57,8 +57,8 @@ struct TaskListView: View {
                     .accessibilityLabel(strings("Add this task and start focus"))
                 }
             }
-            if let estimate = TypedTask(newTitle)?.estimate {
-                Text(strings("Estimated focus sessions: \(estimate)"))
+            if let typedDetails {
+                Text(typedDetails)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -102,6 +102,15 @@ struct TaskListView: View {
             .opacity(0)
             .accessibilityHidden(true)
         }
+    }
+
+    private var typedDetails: String? {
+        guard let typed = TypedTask(newTitle, today: today) else { return nil }
+        let details = [
+            typed.estimate.map { estimate in strings("Estimated focus sessions: \(estimate)") },
+            typed.dueDay?.fullText(today: today, locale: locale, in: strings)
+        ].compactMap { $0 }
+        return details.isEmpty ? nil : details.joined(separator: ", ")
     }
 
     private var isLong: Bool {
@@ -221,7 +230,7 @@ struct TaskListView: View {
 
     @discardableResult
     private func addTask() -> TaskItem? {
-        let task = tracker.addTask(titled: newTitle)
+        let task = tracker.addTask(titled: newTitle, today: today)
         if task != nil {
             newTitle = ""
             showsDueOnly = false
@@ -233,7 +242,7 @@ struct TaskListView: View {
         guard text.contains(where: \.isNewline) else { return }
         let titles = TaskLines.titles(in: text)
         if titles.count > 1 {
-            tracker.addTasks(titled: titles)
+            tracker.addTasks(titled: titles, today: today)
             showsDueOnly = false
             newTitle = ""
         } else {

@@ -42,6 +42,29 @@ final class TaskLinesTests: XCTestCase {
         XCTAssertEqual(try store.load().tasks.map(\.estimatedFocuses), [3, 1, nil])
     }
 
+    func testADayAfterAnAtSignAtTheEndIsTheDueDate() throws {
+        let wednesday = DueDay(year: 2026, month: 12, day: 30)
+        let days: [(String, Int?)] = [
+            ("today", 0), ("오늘", 0), ("Tomorrow", 1), ("내일", 1), ("모레", 2), ("thu", 1), ("FRI", 2), ("금요일", 2),
+            ("일", 4), ("tuesday", 6), ("wed", 7), ("수", 7), ("tom", nil), ("example.com", nil), ("", nil)
+        ]
+        for (name, offset) in days {
+            let typed = TypedTask("Write report @\(name)", today: wednesday)
+            XCTAssertEqual(typed?.dueDay, offset.map(wednesday.adding), name)
+            XCTAssertEqual(typed?.title, offset == nil ? "Write report @\(name)" : "Write report", name)
+        }
+        for text in ["Write report /3 @fri", "Write report @금 /3"] {
+            let typed = TypedTask(text, today: wednesday)
+            XCTAssertEqual([typed?.title, typed.map { "\($0.estimate ?? 0)" }], ["Write report", "3"], text)
+            XCTAssertEqual(typed?.dueDay, wednesday.adding(days: 2), text)
+        }
+        XCTAssertEqual(TypedTask("@fri", today: wednesday)?.title, "@fri")
+        XCTAssertEqual(TypedTask("Meet @fri then @mon", today: wednesday)?.title, "Meet @fri then")
+        tracker.addTask(titled: "Write report @tomorrow", today: wednesday)
+        tracker.addTasks(titled: ["Read book @fri", "Call bank"], today: wednesday)
+        XCTAssertEqual(try store.load().tasks.map(\.dueDay), [wednesday.adding(days: 1), wednesday.adding(days: 2), nil])
+    }
+
     func testAddedTasksCanBeTakenBackTogether() throws {
         tracker.addTasks(titled: ["Write report", " ", "Read book"])
         XCTAssertEqual(tracker.activeTask?.title, "Write report")
