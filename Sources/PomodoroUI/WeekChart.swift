@@ -7,6 +7,7 @@ struct WeekChart: View {
     @Environment(\.locale) private var locale
     let sessions: [SessionRecord]
     let now: Date
+    var focusesPerDay = 0
     var onOpen: (Date) -> Void = { _ in }
     @State private var chosenPage = 0
 
@@ -34,8 +35,23 @@ struct WeekChart: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let goalDays = goalDays(in: days) {
+                Text(goalDays)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             chart(days)
         }
+    }
+
+    private func reachesGoal(_ day: DailyStatistics) -> Bool {
+        GoalProgress(completed: day.focusCount, target: focusesPerDay)?.isReached ?? false
+    }
+
+    private func goalDays(in days: [DailyStatistics]) -> String? {
+        let count = days.filter(reachesGoal).count
+        let total = days.count
+        return count > 0 ? strings("Goal reached on \(count) of \(total) days") : nil
     }
 
     private func comparison(of days: [DailyStatistics], onPage page: Int) -> String? {
@@ -64,7 +80,7 @@ struct WeekChart: View {
                 x: .value(strings("Day"), item.day, unit: .day),
                 y: .value(strings("Minutes"), item.focusTime / 60)
             )
-            .foregroundStyle(.red)
+            .foregroundStyle(reachesGoal(item) ? Color.green : Color.red)
             .accessibilityHidden(true)
         }
         .chartXAxis {
@@ -88,13 +104,26 @@ struct WeekChart: View {
 
     private func dayButton(_ item: DailyStatistics) -> some View {
         Button { onOpen(item.day) } label: {
-            Color.clear.contentShape(Rectangle())
+            Color.clear
+                .overlay(alignment: .bottom) {
+                    if reachesGoal(item) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.bottom, 2)
+                    }
+                }
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(item.focusCount == 0)
         .help(strings("Click a day to see its sessions"))
         .accessibilityLabel(item.day.formatted(.dateTime.weekday(.wide).month().day().locale(locale)))
-        .accessibilityValue(item.summary(in: strings))
+        .accessibilityValue(
+            [item.summary(in: strings), reachesGoal(item) ? strings("Goal reached") : nil]
+                .compactMap { $0 }
+                .joined(separator: ", ")
+        )
     }
 
     private func dates(of days: [DailyStatistics]) -> String {

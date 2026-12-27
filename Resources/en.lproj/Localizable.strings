@@ -214,3 +214,4 @@
 "Kept focusing?" = "Kept focusing?";
 "Add %lld min" = "Add %lld min";
 "Makes the last focus session longer" = "Makes the last focus session longer";
+"Goal reached on %lld of %lld days" = "Goal reached on %lld of %lld days";

@@ -955,6 +955,24 @@ final class AccessibilityTests: XCTestCase {
         assertReads(turned, ["Sat, May 9, 2026, 1 session, 25 min"])
     }
 
+    func testChartMarksTheDaysThatReachedTheGoal() throws {
+        let sessions = [3, 3, 1, 0, 0].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date - Double($0) * 24 * 3600)
+        }
+        goal.setTarget(2)
+        let view = DailyStatisticsView(sessions: sessions, goal: goal, now: date).frame(width: 268)
+        let days = read("goal days en", view, in: english)
+        assertReads(days, [
+            "Goal reached on 2 of 7 days", "Wednesday, May 6, 2 sessions, 50 min, Goal reached",
+            "Friday, May 8, 1 session, 25 min", "Saturday, May 9, 2 sessions, 50 min, Goal reached"
+        ])
+        XCTAssertFalse(days.contains { $0.contains("May 8") && $0.contains("Goal") })
+        assertReads(read("goal days ko", view, in: try korean()), ["7일 중 2일 목표 달성", "집중 2회, 50분, 목표 달성"])
+        assertShows(try ScreenReader.read("goal days", view), ["Goal reached on 2 of 7 days"])
+        goal.setTarget(0)
+        XCTAssertFalse(read("goal days off", view, in: english).contains { $0.contains("Goal reached") })
+    }
+
     func testChartTurnsToEarlierWeeksWithVoiceOver() throws {
         let chart = chartWithTwoWeeks()
         let latest = AccessibilityReader.read("week latest", chart)
