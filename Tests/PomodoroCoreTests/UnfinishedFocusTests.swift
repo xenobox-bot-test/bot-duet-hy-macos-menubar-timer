@@ -42,8 +42,6 @@ final class UnfinishedFocusTests: XCTestCase {
         pass(750, model)
         model.controller.changeLength(byMinutes: 5)
         model.controller.skip()
-        let other = try XCTUnwrap(model.tracker.addTask(titled: "Read mail"))
-        model.tracker.selectTask(other.id)
         model.controller.toggle()
         pass(60, model)
         XCTAssertTrue(model.controller.resumeStoppedFocus())
@@ -54,6 +52,20 @@ final class UnfinishedFocusTests: XCTestCase {
         XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1800])
         XCTAssertEqual(model.tracker.data.sessions.map(\.taskID), [task.id])
         XCTAssertEqual(model.controller.timer.completedFocusesInCycle, 1)
+    }
+
+    func testResumedFocusCountsForTheTaskPickedMeanwhile() throws {
+        let model = launch()
+        model.tracker.addTask(titled: "Write report")
+        model.controller.toggle()
+        pass(600, model)
+        model.controller.skip()
+        let picked = try XCTUnwrap(model.tracker.addTask(titled: "Read mail"))
+        model.tracker.selectTask(picked.id)
+        XCTAssertTrue(model.controller.resumeStoppedFocus())
+        pass(900, model)
+        XCTAssertEqual(model.tracker.data.sessions.map(\.taskID), [picked.id])
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1500])
     }
 
     func testStoppedFocusIsKeptOnlyUntilTheNextPhaseEndsOrFocusStarts() {
