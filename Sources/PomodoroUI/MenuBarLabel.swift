@@ -20,12 +20,14 @@ public struct MenuBarLabel: View {
         phase == .focus && preferences.menuBarContent == .task ? tracker.activeTask?.title : nil
     }
 
+    var symbolName: String { controller.timer.isPaused ? "pause.circle" : phase.symbolName }
+
     private var showsProgress: Bool {
         preferences.menuBarContent == .icon && controller.timer.status != .idle
     }
 
     private var icon: Image {
-        guard showsProgress else { return Image(systemName: phase.symbolName) }
+        guard showsProgress else { return Image(systemName: symbolName) }
         return Image(nsImage: ProgressRing.image(
             progress: controller.progress,
             center: ProgressRing.center(for: controller.timer)
@@ -41,7 +43,12 @@ public struct MenuBarLabel: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            [phase.title(in: strings), controller.spokenRemaining(locale: locale), taskTitle]
+            [
+                phase.title(in: strings),
+                controller.timer.isPaused ? strings("Paused") : nil,
+                controller.spokenRemaining(locale: locale),
+                taskTitle
+            ]
                 .compactMap { $0 }
                 .joined(separator: ", ")
         )
