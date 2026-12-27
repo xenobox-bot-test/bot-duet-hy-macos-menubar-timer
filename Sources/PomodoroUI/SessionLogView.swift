@@ -67,9 +67,11 @@ struct SessionLogList: View {
     private static let limit = 50
 
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
     let tracker: Tracker
     @Bindable var selection: SessionLogSelection
     var onEdit: (SavedSession) -> Void = { _ in }
+    var copy: (String) -> Void = { Clipboard.copy($0) }
 
     private var shownIndices: [Int] {
         if let task = selection.task { return TaskSessions(of: task, in: tracker.data).indices.reversed() }
@@ -146,8 +148,22 @@ struct SessionLogList: View {
                 .id(selection.day)
                 .id(selection.task)
                 .id(selection.query)
+                if search == nil, selection.task == nil, let day = selection.day,
+                   let text = dayText(of: indices, on: day) {
+                    CopyTextButton(text: text, copy: copy)
+                }
             }
         }
+    }
+
+    private func dayText(of indices: [Int], on day: Date) -> String? {
+        SessionDayText.text(
+            of: indices.reversed().map { tracker.data.sessions[$0] },
+            tasks: tracker.data.tasks,
+            date: day.formatted(.dateTime.weekday().month().day().year().locale(locale)),
+            locale: locale,
+            in: strings
+        )
     }
 
     private func taskName(of session: SessionRecord) -> String? {

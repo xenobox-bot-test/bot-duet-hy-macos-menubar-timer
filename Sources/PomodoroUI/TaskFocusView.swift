@@ -1,4 +1,3 @@
-import AppKit
 import PomodoroCore
 import SwiftUI
 
@@ -25,7 +24,6 @@ struct TaskFocusDetails: View {
     var copy: (String) -> Void = { Clipboard.copy($0) }
     var onOpen: (TaskFocus.ID) -> Void = { _ in }
     @State private var isByTag = false
-    @State private var copiedText: String?
 
     var body: some View {
         let end = period.end(in: data, now: now)
@@ -49,17 +47,10 @@ struct TaskFocusDetails: View {
                 }
             }
             TaskFocusList(items: items, onOpen: onOpen)
-            if !items.isEmpty { copyButton(TaskFocus.text(of: items, dates: dates(endingAt: end), in: strings)) }
+            if !items.isEmpty {
+                CopyTextButton(text: TaskFocus.text(of: items, dates: dates(endingAt: end), in: strings), copy: copy)
+            }
         }
-    }
-
-    private func copyButton(_ text: String) -> some View {
-        Button(copiedText == text ? strings("Copied") : strings("Copy as text")) {
-            copy(text)
-            copiedText = text
-        }
-        .buttonStyle(.link)
-        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func dates(endingAt end: Date) -> String {
@@ -68,13 +59,6 @@ struct TaskFocusDetails: View {
             return end.formatted(.dateTime.weekday().month().day().year().locale(locale))
         }
         return (first..<end).formatted(.interval.month(.abbreviated).day().year().locale(locale))
-    }
-}
-
-enum Clipboard {
-    static func copy(_ text: String, to pasteboard: NSPasteboard = .general) {
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
     }
 }
 

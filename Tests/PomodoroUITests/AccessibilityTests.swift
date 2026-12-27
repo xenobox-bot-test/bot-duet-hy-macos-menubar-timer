@@ -681,6 +681,22 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("log back to latest", log(), in: english, after: [earlier, later]), ["Latest sessions"])
     }
 
+    func testADayInTheLogIsCopiedAsText() throws {
+        tracker.addTask(titled: "Write report")
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date))
+        var copied: [String] = []
+        let log = SessionLogList(tracker: tracker, selection: SessionLogSelection(), copy: { copied.append($0) })
+            .frame(width: 268)
+        XCTAssertFalse(read("day copy latest", log, in: english).contains { $0.contains("Copy as text") })
+        let pressed = read("day copy en", log, in: english, after: [.press("Earlier day"), .press("Copy as text")])
+        assertReads(pressed, ["Copied"])
+        XCTAssertEqual(copied.map { $0.replacingOccurrences(of: "\u{202F}", with: " ") }, [
+            "Sat, May 9, 2026: 1 session, 25 min\n- 2:48 PM–3:13 PM Write report (25 min)"
+        ])
+        _ = read("day copy ko", log, in: try korean(), after: [.press("글로 복사하기")])
+        XCTAssertEqual(copied.last?.contains("오후 2:48–오후 3:13"), true)
+    }
+
     func testPressingATaskShowsOnlyItsSessions() throws {
         tracker.addTask(titled: "Write report")
         tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 9 * 24 * 3600))
