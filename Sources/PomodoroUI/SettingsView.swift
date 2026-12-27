@@ -60,6 +60,7 @@ public struct SettingsView: View {
             Divider()
             PreferencesView(preferences: preferences)
             LoginItemToggle(loginItem: loginItem)
+            ShortcutList(preferences: preferences)
             Divider()
             BackupView(backup: backup)
         }

@@ -68,7 +68,7 @@ final class ScreenTests: XCTestCase {
         print("[height] settings \(NSHostingView(rootView: view).fittingSize.height)")
         assertShows(try ScreenReader.read("settings", view), [
             "Timer settings", "Focus: 25 min", "Start breaks automatically", "Start focus automatically",
-            "Menu bar", "Keep a small timer on screen", "Play a sound with alerts", "Alert 1 minute before focus ends", "Remind me 5 minutes after a break", "Pause focus when the screen locks", "Keep the screen on during focus", "Keep the streak over weekends", "Open at login", "Back up", "Restore from a backup"
+            "Menu bar", "Keep a small timer on screen", "Play a sound with alerts", "Alert 1 minute before focus ends", "Remind me 5 minutes after a break", "Pause focus when the screen locks", "Keep the screen on during focus", "Keep the streak over weekends", "Open at login", "Keyboard shortcuts", "Back up", "Restore from a backup"
         ])
     }
 
