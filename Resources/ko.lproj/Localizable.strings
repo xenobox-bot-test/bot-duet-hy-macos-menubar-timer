@@ -220,3 +220,16 @@
 "Finish task" = "작업 끝내기";
 "Plan 1 more session for %@" = "%@ 작업을 1회 더 하기";
 "Finish %@" = "%@ 작업 끝내기";
+"Keyboard shortcuts" = "단축키";
+"Start or pause" = "시작하거나 멈추기";
+"Start or pause from any app" = "어느 앱에서나 시작하거나 멈추기";
+"Skip to the next phase" = "다음 단계로 넘기기";
+"Start this phase over" = "이 단계를 처음부터 하기";
+"5 minutes longer or shorter" = "5분 늘리거나 줄이기";
+"Pick a task" = "작업 고르기";
+"Move the picked task" = "고른 작업 옮기기";
+"Add the task and start focus" = "작업을 더하고 바로 집중하기";
+"Turn the chart by 7 days" = "그래프를 7일씩 넘기기";
+"Open the settings" = "설정 열기";
+"Except for ⌃⌥⌘P, they work while the timer is open" = "⌃⌥⌘P 말고는 타이머를 열었을 때만 들어요";
+"They work while the timer is open" = "타이머를 열었을 때만 들어요";

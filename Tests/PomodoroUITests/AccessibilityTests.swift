@@ -265,6 +265,22 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "집중하는 동안 화면 켜 두기, 0", "⌃⌥⌘P로 시작하고 멈추기, 0"])
     }
 
+    func testShortcutsAreListedInTheSettings() throws {
+        let list = ShortcutList(preferences: preferences, isOpen: true).frame(width: 268)
+        assertReads(read("shortcuts en", list, in: english), [
+            "Keyboard shortcuts", "Start or pause, ⌘P", "Start or pause from any app, ⌃⌥⌘P", "Pick a task, ⌘1",
+            "Except for ⌃⌥⌘P, they work while the timer is open"
+        ])
+        assertReads(read("shortcuts ko", list, in: try korean()), ["단축키", "시작하거나 멈추기, ⌘P", "작업 고르기, ⌘1"])
+        assertShows(try ScreenReader.read("shortcuts", list), ["Keyboard shortcuts", "Skip to the next phase"])
+        preferences.setUsesGlobalShortcut(false)
+        let without = read("shortcuts without global", list, in: english)
+        assertReads(without, ["They work while the timer is open"])
+        XCTAssertFalse(without.contains { $0.contains("⌃⌥⌘P") })
+        let folded = read("shortcuts folded", ShortcutList(preferences: preferences).frame(width: 268), in: english)
+        XCTAssertFalse(folded.contains { $0.contains("Skip to the next phase") })
+    }
+
     func testTaskButtonsNameTheirTask() throws {
         tracker.addTask(titled: "Write report")
         controller.onCompletion = tracker.record

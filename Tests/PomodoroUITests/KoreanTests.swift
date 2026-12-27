@@ -98,6 +98,9 @@ final class KoreanTests: XCTestCase {
             XCTAssertLessThanOrEqual(lengths, 268)
             let picker = width(of: PreferencesView(preferences: preferences), strings)
             print("[width] \(language) preferences \(picker)")
+            let shortcuts = width(of: ShortcutList(preferences: preferences, isOpen: true), strings)
+            print("[width] \(language) shortcuts \(shortcuts)")
+            XCTAssertLessThanOrEqual(shortcuts, 268)
             XCTAssertLessThanOrEqual(picker, 268)
             for minutes in [0, 25] {
                 let session = SessionEntry(taskID: nil, endedAt: Date(), minutes: minutes)

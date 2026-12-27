@@ -220,3 +220,16 @@
 "Finish task" = "Finish task";
 "Plan 1 more session for %@" = "Plan 1 more session for %@";
 "Finish %@" = "Finish %@";
+"Keyboard shortcuts" = "Keyboard shortcuts";
+"Start or pause" = "Start or pause";
+"Start or pause from any app" = "Start or pause from any app";
+"Skip to the next phase" = "Skip to the next phase";
+"Start this phase over" = "Start this phase over";
+"5 minutes longer or shorter" = "5 minutes longer or shorter";
+"Pick a task" = "Pick a task";
+"Move the picked task" = "Move the picked task";
+"Add the task and start focus" = "Add the task and start focus";
+"Turn the chart by 7 days" = "Turn the chart by 7 days";
+"Open the settings" = "Open the settings";
+"Except for ⌃⌥⌘P, they work while the timer is open" = "Except for ⌃⌥⌘P, they work while the timer is open";
+"They work while the timer is open" = "They work while the timer is open";
