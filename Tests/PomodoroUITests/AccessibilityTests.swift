@@ -345,6 +345,25 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("due done en", row(), in: english).contains { $0.contains("Due") })
     }
 
+    func testALongListCanShowOnlyTheTasksThatAreDue() throws {
+        let today = DueDay(year: 2026, month: 12, day: 30)
+        let ids = try (1...5).map { try XCTUnwrap(tracker.addTask(titled: "Task \($0)")).id }
+        tracker.setDueDay(today, for: ids[1])
+        let list = TaskListView(tracker: tracker, today: today).frame(width: 268)
+        XCTAssertFalse(read("due short list", list, in: english).contains { $0.contains("Show only these") })
+        let last = try XCTUnwrap(tracker.addTask(titled: "Task 6")).id
+        tracker.setDueDay(today.adding(days: -1), for: last)
+        assertReads(read("due long list en", list, in: english), ["Due today or overdue: 2", "Show only these", "Task 1, "])
+        assertReads(read("due long list ko", list, in: try korean()), ["오늘까지이거나 지난 작업 2개", "이 작업만 보기"])
+        let filtered = read("due filtered", list, in: english, after: [.press("Show only these")])
+        assertReads(filtered, ["Task 2, 0 focus sessions, Due today", "Task 6, 0 focus sessions, Was due", "Show all tasks"])
+        XCTAssertFalse(filtered.contains { $0.contains("Task 1, ") })
+        _ = read("due second picked", list, in: english, after: [.press("Show only these"), .key(19, 0x32, .command)])
+        XCTAssertEqual(tracker.data.activeTaskID, last)
+        let all = read("due all again", list, in: english, after: [.press("Show only these"), .press("Show all tasks")])
+        assertReads(all, ["Task 1, ", "Show only these"])
+    }
+
     func testThePopoverCountsDueDatesFromItsOwnClock() throws {
         let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
         let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
