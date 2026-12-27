@@ -320,6 +320,39 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("daily alone", list, in: english).contains { $0.contains("Delete all completed") })
     }
 
+    func testDueDatesAreShownAndRead() throws {
+        let today = DueDay(year: 2026, month: 12, day: 30)
+        let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        func row(draft: String? = nil) -> some View {
+            TaskRow(task: tracker.data.tasks[0], isActive: true, tracker: tracker, today: today, draft: draft)
+                .frame(width: 268)
+        }
+        assertReads(read("due unset en", row(draft: "Write report"), in: english), ["Due date, not set"])
+        XCTAssertFalse(read("due none en", row(), in: english).contains { $0.contains("Due") })
+        let days = [(-1, "Was due Tue, Dec 29", "12월 29일"), (0, "Due today", "오늘까지"), (1, "Due tomorrow", "내일까지"), (2, "Due Fri, Jan 1", "1월 1일")]
+        for (offset, text, koreanText) in days {
+            tracker.setDueDay(today.adding(days: offset), for: id)
+            assertReads(read("due \(offset) en", row(), in: english), ["Write report, 0 focus sessions, \(text)"])
+            assertReads(read("due \(offset) ko", row(), in: try korean()), [koreanText])
+        }
+        assertReads(read("due set en", row(draft: "Write report"), in: english), ["Due date, Fri, Jan 1"])
+        assertReads(read("due set ko", row(draft: "Write report"), in: try korean()), ["마감일, 1월 1일"])
+        assertShows(try ScreenReader.read("due row", row()), ["Write report", "Jan 1"])
+        assertShows(try ScreenReader.read("due row renaming", row(draft: "Send report")), ["Send report"])
+        tracker.toggleDone(id)
+        XCTAssertFalse(read("due done en", row(), in: english).contains { $0.contains("Due") })
+    }
+
+    func testThePopoverCountsDueDatesFromItsOwnClock() throws {
+        let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+        let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        tracker.setDueDay(DueDay(date, timeZone: seoul), for: id)
+        let view = popover().environment(\.timeZone, seoul)
+        assertReads(read("due popover", view, in: english), ["Due today"])
+        pass(24 * 3600)
+        assertReads(read("due popover next day", view, in: english), ["Was due"])
+    }
+
     func testAllCompletedTasksCanBeDeletedAndBroughtBackAtOnce() throws {
         for title in ["Write report", "Read book", "Call bank"] {
             let task = try XCTUnwrap(tracker.addTask(titled: title))

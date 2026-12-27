@@ -194,3 +194,11 @@
 "Repeat every day" = "매일 반복하기";
 "Repeats every day" = "매일 반복";
 "on" = "켜짐";
+"Overdue" = "지남";
+"Tomorrow" = "내일";
+"Due today" = "오늘까지";
+"Due tomorrow" = "내일까지";
+"Due %@" = "%@까지";
+"Was due %@" = "%@까지였어요";
+"Due date" = "마감일";
+"No due date" = "마감일 없음";

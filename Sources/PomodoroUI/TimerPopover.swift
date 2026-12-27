@@ -5,6 +5,7 @@ import SwiftUI
 public struct TimerPopover: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
     private static let topID = "top"
     private static let logID = "log"
 
@@ -96,7 +97,7 @@ public struct TimerPopover: View {
             }
 
             Divider()
-            TaskListView(tracker: tracker, controller: controller)
+            TaskListView(tracker: tracker, controller: controller, today: DueDay(controller.now, timeZone: timeZone))
             FocusForecastView(controller: controller, tracker: tracker)
             Divider()
             DailyStatisticsView(

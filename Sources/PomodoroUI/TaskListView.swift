@@ -5,13 +5,22 @@ struct TaskListView: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
     let controller: TimerController?
+    let today: DueDay
     @State private var newTitle: String
     @State private var showsDone: Bool
     @State private var query: String
 
-    init(tracker: Tracker, controller: TimerController? = nil, showsDone: Bool = false, query: String = "", newTitle: String = "") {
+    init(
+        tracker: Tracker,
+        controller: TimerController? = nil,
+        today: DueDay = DueDay(.now),
+        showsDone: Bool = false,
+        query: String = "",
+        newTitle: String = ""
+    ) {
         self.tracker = tracker
         self.controller = controller
+        self.today = today
         _showsDone = State(initialValue: showsDone)
         _query = State(initialValue: query)
         _newTitle = State(initialValue: newTitle)
@@ -145,6 +154,7 @@ struct TaskListView: View {
                         task: task,
                         isActive: task.id == tracker.data.activeTaskID,
                         tracker: tracker,
+                        today: today,
                         number: numbers[task.id],
                         startFocus: startAction(for: task)
                     )
@@ -212,9 +222,11 @@ struct DraggableButtonStyle: PrimitiveButtonStyle {
 
 struct TaskRow: View {
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
     let task: TaskItem
     let isActive: Bool
     let tracker: Tracker
+    let today: DueDay
     let number: Int?
     let startFocus: (() -> Void)?
     @State private var draft: String?
@@ -225,6 +237,7 @@ struct TaskRow: View {
         task: TaskItem,
         isActive: Bool,
         tracker: Tracker,
+        today: DueDay = DueDay(.now),
         number: Int? = nil,
         startFocus: (() -> Void)? = nil,
         draft: String? = nil
@@ -232,6 +245,7 @@ struct TaskRow: View {
         self.task = task
         self.isActive = isActive
         self.tracker = tracker
+        self.today = today
         self.number = number
         self.startFocus = startFocus
         _draft = State(initialValue: draft)
@@ -252,6 +266,7 @@ struct TaskRow: View {
                     .onSubmit(finishRenaming)
                     .onExitCommand { draft = nil }
                     .onAppear { isEditing = true }
+                if !task.isDaily { dueMenu }
                 repeatButton
                 estimate
                 Button(action: finishRenaming) {
@@ -266,6 +281,14 @@ struct TaskRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .help(strings("Repeats every day"))
+                        .accessibilityHidden(true)
+                }
+                if let dueDay {
+                    Text(dueDay.shortText(today: today, locale: locale, in: strings))
+                        .font(.caption)
+                        .foregroundStyle(dueColor(dueDay))
+                        .fixedSize()
+                        .help(dueDay.fullText(today: today, locale: locale, in: strings))
                         .accessibilityHidden(true)
                 }
                 Text(task.progressText)
@@ -299,6 +322,7 @@ struct TaskRow: View {
         .contextMenu {
             moveButtons
             Toggle(strings("Repeat every day"), isOn: repeatsDaily)
+            if !task.isDaily { duePicker }
         }
         .draggable(task.id.uuidString) { Text(task.title).padding(4) }
         .dropDestination(for: String.self) { items, _ in
@@ -332,7 +356,7 @@ struct TaskRow: View {
             }
         }
         .help(number.map { "\(task.title) (⌘\($0))" } ?? task.title)
-        .accessibilityValue(task.isDaily ? "\(progress), \(strings("Repeats every day"))" : progress)
+        .accessibilityValue(status)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityActions {
             if tracker.canMoveTask(task.id, by: -1) {
@@ -342,6 +366,47 @@ struct TaskRow: View {
                 Button(strings("Move down")) { tracker.moveTask(task.id, by: 1) }
             }
         }
+    }
+
+    private var status: String {
+        let due = dueDay?.fullText(today: today, locale: locale, in: strings)
+        return [progress, task.isDaily ? strings("Repeats every day") : nil, due]
+            .compactMap { $0 }
+            .joined(separator: ", ")
+    }
+
+    private var dueDay: DueDay? { task.isDone ? nil : task.dueDay }
+
+    private func dueColor(_ day: DueDay) -> Color {
+        if day.isBefore(today) { return .red }
+        return day == today ? .orange : .secondary
+    }
+
+    private var duePicker: some View {
+        Picker(
+            strings("Due date"),
+            selection: Binding(get: { task.dueDay }, set: { tracker.setDueDay($0, for: task.id) })
+        ) {
+            Text(strings("No due date")).tag(DueDay?.none)
+            ForEach(DueDay.choices(from: today, keeping: task.dueDay), id: \.self) { day in
+                Text(day.menuText(today: today, locale: locale, in: strings)).tag(DueDay?.some(day))
+            }
+        }
+    }
+
+    private var dueMenu: some View {
+        Menu {
+            duePicker.pickerStyle(.inline).labelsHidden()
+        } label: {
+            Image(systemName: "calendar")
+                .foregroundStyle(task.dueDay == nil ? Color.secondary : Color.accentColor)
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(strings("Due date"))
+        .accessibilityLabel(strings("Due date"))
+        .accessibilityValue(task.dueDay?.menuText(today: today, locale: locale, in: strings) ?? strings("not set"))
     }
 
     private var repeatsDaily: Binding<Bool> {
