@@ -133,6 +133,15 @@ public final class TimerController {
         }
     }
 
+    func moveLastEnd(to end: Date) {
+        guard let last = lastCompletion else { return }
+        lastCompletion = PomodoroTimer.Completion(
+            phase: last.phase,
+            duration: last.duration + end.timeIntervalSince(last.endedAt),
+            endedAt: end
+        )
+    }
+
     public func updateConfiguration(_ configuration: TimerConfiguration) {
         timer.updateConfiguration(configuration)
     }

@@ -126,6 +126,32 @@ final class StartOfferTests: XCTestCase {
         XCTAssertTrue(model.controller.timer.isRunning)
     }
 
+    func testAlertStillStartsTheBreakAfterTheFocusWasMadeLonger() throws {
+        let model = launch()
+        let task = try XCTUnwrap(model.tracker.addTask(titled: "Write report"))
+        let end = date + 1500
+        let offer = try finishPhase(model)
+        XCTAssertNil(FocusOvertime(controller: model.controller, tracker: model.tracker))
+        pass(7 * 60 + 20, model)
+        let overtime = try XCTUnwrap(FocusOvertime(controller: model.controller, tracker: model.tracker))
+        XCTAssertEqual(overtime.minutes, 7)
+        overtime.add()
+        overtime.add()
+        XCTAssertEqual(model.tracker.data.sessions.map(\.endedAt), [end + 420])
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [1920])
+        XCTAssertEqual(model.tracker.activeTask?.id, task.id)
+        XCTAssertEqual(model.tracker.activeTask?.completedFocuses, 1)
+        XCTAssertNil(FocusOvertime(controller: model.controller, tracker: model.tracker))
+        pass(60, model)
+        XCTAssertEqual(FocusOvertime(controller: model.controller, tracker: model.tracker)?.minutes, 1)
+        model.accept(offer)
+        XCTAssertTrue(model.controller.timer.isRunning)
+        XCTAssertNil(FocusOvertime(controller: model.controller, tracker: model.tracker))
+        pass(300 + 120, model)
+        XCTAssertEqual(model.controller.minutesWaiting, 2)
+        XCTAssertNil(FocusOvertime(controller: model.controller, tracker: model.tracker))
+    }
+
     func testNoButtonWhenTheNextPhaseStartsByItself() throws {
         let model = launch(startsBreaks: true)
         model.controller.toggle()

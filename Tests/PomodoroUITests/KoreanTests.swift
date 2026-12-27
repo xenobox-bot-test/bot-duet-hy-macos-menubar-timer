@@ -109,6 +109,7 @@ final class KoreanTests: XCTestCase {
             let unfinished = width(of: UnfinishedFocusNotice(minutes: 179) {}, strings)
             print("[width] \(language) unfinished \(unfinished)")
             XCTAssertLessThanOrEqual(unfinished, 268)
+            XCTAssertLessThanOrEqual(width(of: FocusOvertimeNotice(minutes: 60) {}, strings), 268)
             for daysAgo in 1...8 {
                 let session = SessionRecord(phase: .focus, duration: 1500, endedAt: Date() - Double(daysAgo) * 24 * 3600)
                 let periods = TaskFocusDetails(data: TrackerData(sessions: [session]), now: Date(), period: .lastDay)

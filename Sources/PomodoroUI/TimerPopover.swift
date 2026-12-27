@@ -95,9 +95,13 @@ public struct TimerPopover: View {
                 }
             }
 
+            if let overtime = FocusOvertime(controller: controller, tracker: tracker) {
+                FocusOvertimeNotice(minutes: overtime.minutes, add: overtime.add)
+            }
+
             if phase.isBreak, let end = controller.lastCompletion?.endedAt, let focus = tracker.focusWithoutNote(endedAt: end) {
                 FocusNoteField(tracker: tracker, now: controller.now, focus: focus)
-                    .id(focus)
+                    .id(focus.session.startedAt)
             }
 
             Divider()
@@ -201,6 +205,24 @@ struct UnfinishedFocusNotice: View {
             Spacer()
             Button(strings("Add to log"), action: log)
                 .buttonStyle(.link)
+        }
+    }
+}
+
+struct FocusOvertimeNotice: View {
+    @Environment(\.strings) private var strings
+    let minutes: Int
+    let add: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(strings("Kept focusing?"))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button(strings("Add \(minutes) min"), action: add)
+                .buttonStyle(.link)
+                .monospacedDigit()
+                .help(strings("Makes the last focus session longer"))
         }
     }
 }

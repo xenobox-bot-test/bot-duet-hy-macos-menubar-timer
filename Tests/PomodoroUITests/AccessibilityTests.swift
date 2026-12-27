@@ -141,6 +141,19 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("wait focus ko", popover(), in: try korean()), ["휴식이 끝난 지 1분 됐어요"])
     }
 
+    func testFocusThatWentOnIsMadeLongerByItsButton() throws {
+        controller.onCompletion = tracker.record
+        controller.toggle()
+        pass(1500 + 30)
+        XCTAssertFalse(read("overtime early", popover(), in: english).contains { $0.contains("Kept focusing?") })
+        pass(7 * 60)
+        assertReads(read("overtime ko", popover(), in: try korean()), ["계속 집중했나요?", "7분 더하기"])
+        assertShows(try ScreenReader.read("overtime", popover()), ["Kept focusing?", "Add 7 min"])
+        let added = read("overtime added", popover(), in: english, after: [.press("Add 7 min")])
+        assertReads(added, ["Today, 1 session, 32 min"])
+        XCTAssertFalse(added.contains { $0.contains("Kept focusing?") || $0.contains("ago") })
+    }
+
     func testUnfinishedFocusIsReadAndLoggedByItsButton() throws {
         controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
         controller.toggle()

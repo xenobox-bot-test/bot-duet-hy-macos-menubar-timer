@@ -43,7 +43,7 @@ public struct SessionEntry: Equatable, Sendable {
 
     public func overlaps(_ session: SessionRecord) -> Bool {
         endedAt.addingTimeInterval(-duration) < session.endedAt
-            && session.endedAt.addingTimeInterval(-session.duration) < endedAt
+            && session.startedAt < endedAt
     }
 }
 
