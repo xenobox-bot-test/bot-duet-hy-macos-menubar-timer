@@ -78,6 +78,25 @@ final class DueDayTests: XCTestCase {
         XCTAssertEqual(tracker.tasksDue(by: today).map(\.id), [ids[1], ids[3]])
     }
 
+    func testOverdueTasksMoveToTodayAndBack() throws {
+        let days: [DueDay?] = [today.adding(days: -2), today, nil, today.adding(days: -1), today.adding(days: -5)]
+        let ids = try days.enumerated().map { index, day in
+            let id = try XCTUnwrap(tracker.addTask(titled: "Task \(index)")).id
+            tracker.setDueDay(day, for: id)
+            return id
+        }
+        tracker.toggleDone(ids[4])
+        tracker.moveOverdueTasks(to: today)
+        XCTAssertEqual(launch().data.tasks.map(\.dueDay), [today, today, nil, today, days[4]])
+        XCTAssertEqual(tracker.movedDueTasks.map(\.id), [ids[0], ids[3]])
+        XCTAssertEqual(tracker.overdueTasks(on: today), [])
+        tracker.setDueDay(today.adding(days: 3), for: ids[3])
+        XCTAssertEqual(tracker.movedDueTasks.map(\.id), [ids[0]])
+        tracker.undoDueMove()
+        XCTAssertEqual(launch().data.tasks.map(\.dueDay), [days[0], today, nil, today.adding(days: 3), days[4]])
+        XCTAssertEqual(tracker.movedDueTasks, [])
+    }
+
     func testADailyTaskHasNoDueDay() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Read mail")).id
         tracker.setDueDay(today, for: id)

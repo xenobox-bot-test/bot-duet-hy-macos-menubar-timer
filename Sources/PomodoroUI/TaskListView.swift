@@ -53,6 +53,7 @@ struct TaskListView: View {
             TaskChangeNotice(tracker: tracker)
             if isLong || !query.isEmpty { searchField }
             if TaskSearch.words(in: query).isEmpty {
+                overdueNotice
                 if canFilter { dueFilter }
                 if isFiltered { rows(dueTasks) } else { allTasks }
             } else {
@@ -98,6 +99,20 @@ struct TaskListView: View {
                 .help(strings("Show all tasks"))
                 .accessibilityLabel(strings("Show all tasks"))
             }
+        }
+    }
+
+    @ViewBuilder private var overdueNotice: some View {
+        let overdue = tracker.overdueTasks(on: today)
+        if !overdue.isEmpty {
+            HStack {
+                Text(strings("Overdue tasks: \(overdue.count)"))
+                    .foregroundStyle(.orange)
+                Spacer()
+                Button(strings("Move to today")) { tracker.moveOverdueTasks(to: today) }
+                    .buttonStyle(.link)
+            }
+            .font(.caption)
         }
     }
 
@@ -238,6 +253,10 @@ struct TaskChangeNotice: View {
         }
         if let finished = tracker.finishedTask {
             notice(strings("Finished \(finished.title)"), undo: tracker.undoFinish, dismiss: tracker.forgetFinish)
+        }
+        let moved = tracker.movedDueTasks
+        if !moved.isEmpty {
+            notice(strings("Moved to today: \(moved.count)"), undo: tracker.undoDueMove, dismiss: tracker.forgetDueMove)
         }
     }
 
