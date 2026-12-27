@@ -566,6 +566,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(read("done when undone", list, in: english).filter { $0.contains("Finished:") }.count, 2)
     }
 
+    func testTasksAreSortedByDueDateWithAShortcut() throws {
+        let today = DueDay(year: 2026, month: 12, day: 30)
+        for title in ["Write report", "Read book"] { tracker.addTask(titled: title) }
+        tracker.setDueDay(today, for: tracker.data.tasks[1].id)
+        let list = TaskListView(tracker: tracker, today: today).frame(width: 268)
+        let sorted = read("sorted en", list, in: english, after: [.key(1, 0x73, [.command, .option])])
+        assertReads(sorted, ["Sorted by due date", "Undo"])
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Read book", "Write report"])
+        assertReads(read("sorted ko", list, in: try korean()), ["마감일순으로 정렬했어요", "되돌리기"])
+        _ = read("sorted undone", list, in: english, after: [.press("Undo")])
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report", "Read book"])
+    }
+
     func testThePopoverCountsDueDatesFromItsOwnClock() throws {
         let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
         let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id

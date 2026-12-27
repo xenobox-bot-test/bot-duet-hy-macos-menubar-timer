@@ -29,6 +29,13 @@ public final class Tracker {
 
     private var lastDueMove: DueMove?
 
+    private struct Sorting {
+        let before: [UUID]
+        let after: [UUID]
+    }
+
+    private var lastSorting: Sorting?
+
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private let store: TrackerStore
@@ -175,6 +182,41 @@ public final class Tracker {
         lastDueMove = nil
     }
 
+    public var isSortedByDueDay: Bool {
+        guard let lastSorting else { return false }
+        return data.tasks.map(\.id) == lastSorting.after
+    }
+
+    public func sortByDueDay() {
+        let before = data.tasks.map(\.id)
+        let places = data.tasks.indices.filter { !data.tasks[$0].isDone }
+        let sorted = places.map { data.tasks[$0] }.enumerated().sorted { first, second in
+            switch (first.element.dueDay, second.element.dueDay) {
+            case let (day?, other?) where day != other: return day.isBefore(other)
+            case (_?, nil): return true
+            case (nil, _?): return false
+            default: return first.offset < second.offset
+            }
+        }
+        for (place, task) in zip(places, sorted) { data.tasks[place] = task.element }
+        let after = data.tasks.map(\.id)
+        guard after != before else { return }
+        lastSorting = Sorting(before: before, after: after)
+        save()
+    }
+
+    public func undoSorting() {
+        guard isSortedByDueDay, let lastSorting else { return }
+        let tasks = Dictionary(uniqueKeysWithValues: data.tasks.map { ($0.id, $0) })
+        data.tasks = lastSorting.before.compactMap { tasks[$0] }
+        forgetSorting()
+        save()
+    }
+
+    public func forgetSorting() {
+        lastSorting = nil
+    }
+
     public func selectTask(_ id: UUID) {
         guard let task = data.tasks.first(where: { $0.id == id }), !task.isDone else { return }
         setActiveTask(data.activeTaskID == id ? nil : id)
@@ -313,6 +355,7 @@ public final class Tracker {
         removedTasks = []
         forgetFinish()
         forgetDueMove()
+        forgetSorting()
     }
 
     public func beginFocus() {
