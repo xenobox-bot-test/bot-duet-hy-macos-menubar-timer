@@ -10,6 +10,14 @@ extension SessionPhase {
         }
     }
 
+    func shortTitle(in strings: Strings) -> String {
+        switch self {
+        case .focus: return strings("Focus")
+        case .shortBreak: return strings("Short break")
+        case .longBreak: return strings("Long break")
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .focus: return "timer"

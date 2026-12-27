@@ -11,6 +11,7 @@
 "Focus ended %lld min ago" = "Focus ended %lld min ago";
 "Break ended %lld min ago" = "Break ended %lld min ago";
 "Ends at %@" = "Ends at %@";
+"Next: %@, %lld min" = "Next: %@, %lld min";
 "-%lld min" = "-%lld min";
 "+%lld min" = "+%lld min";
 "Shorten by %lld minutes" = "Shorten by %lld minutes";

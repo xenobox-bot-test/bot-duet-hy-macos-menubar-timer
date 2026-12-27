@@ -51,6 +51,11 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         startedDuration ?? configuration.duration(of: phase)
     }
 
+    public var phaseAfterCompletion: SessionPhase {
+        guard phase == .focus else { return .focus }
+        return completedFocusesInCycle + 1 >= configuration.focusesPerLongBreak ? .longBreak : .shortBreak
+    }
+
     public func remaining(at now: Date) -> TimeInterval {
         switch status {
         case .idle:

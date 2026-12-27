@@ -106,6 +106,19 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testTheNextPhaseIsShownBeforeThisOneEnds() throws {
+        assertReads(read("next focus en", popover(), in: english), ["Next: Short break, 5 min"])
+        assertReads(read("next focus ko", popover(), in: try korean()), ["다음은 짧은 휴식 5분이에요"])
+        for _ in 1...3 {
+            controller.toggle()
+            pass(1500)
+            assertReads(read("next break en", popover(), in: english), ["Next: Focus, 25 min"])
+            controller.skip()
+        }
+        assertReads(read("next long en", popover(), in: english), ["Next: Long break, 15 min"])
+        assertReads(read("next long ko", popover(), in: try korean()), ["다음은 긴 휴식 15분이에요"])
+    }
+
     func testEndTimeIsReadOnlyWhileTheTimerRuns() throws {
         let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
         let view = popover().environment(\.timeZone, seoul)
