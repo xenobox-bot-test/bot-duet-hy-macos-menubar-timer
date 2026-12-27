@@ -36,9 +36,10 @@ struct AppWindowCheck {
         case "lock": try check.lockTheScreen()
         case "paste": try check.pasteTasks()
         case "drag": try check.dragTasks()
+        case "end-time": try check.pickEndTime()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|files <folder>")
         }
     }
 
@@ -220,6 +221,22 @@ struct AppWindowCheck {
         }
         try click(try named("Finish editing"))
         Self.report("due date picked from the menu")
+    }
+
+    private func pickEndTime() throws {
+        try openPopover()
+        press(15, [.maskCommand])
+        try click(try named("Focus until…"))
+        let choice = try require("end time in the menu") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains { $0.hasSuffix(" min") } }
+        }
+        let title = names(choice).first { $0.hasSuffix(" min") } ?? ""
+        let time = title.components(separatedBy: ", ")[0]
+        try click(choice)
+        _ = try named("Ends at \(time)")
+        try expect("focus that ends at the picked time", !isStill)
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
     private func drag(from start: CGPoint, by distance: CGVector) {
