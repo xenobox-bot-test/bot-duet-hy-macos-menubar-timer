@@ -298,6 +298,28 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
     }
 
+    func testATaskIsSetToRepeatEveryDay() throws {
+        let task = try XCTUnwrap(tracker.addTask(titled: "Read mail"))
+        func row(draft: String? = nil) -> some View {
+            TaskRow(task: tracker.data.tasks[0], isActive: true, tracker: tracker, draft: draft).frame(width: 268)
+        }
+        assertReads(read("repeat off en", row(draft: "Read mail"), in: english), ["Repeat every day, off"])
+        _ = read("repeat pressed", row(draft: "Read mail"), in: english, after: [.press("Repeat every day")])
+        XCTAssertTrue(tracker.data.tasks[0].isDaily)
+        assertReads(read("repeat on en", row(draft: "Read mail"), in: english), ["Repeat every day, on"])
+        assertReads(read("repeat on ko", row(draft: "Read mail"), in: try korean()), ["매일 반복하기, 켜짐"])
+        assertReads(read("daily row en", row(), in: english), ["Read mail, 0 focus sessions, Repeats every day"])
+        assertReads(read("daily row ko", row(), in: try korean()), ["Read mail, 집중 0회, 매일 반복"])
+        for title in ["Write report", "Call bank"] {
+            tracker.toggleDone(try XCTUnwrap(tracker.addTask(titled: title)).id)
+        }
+        tracker.toggleDone(task.id)
+        let list = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
+        _ = read("daily kept", list, in: english, after: [.press("Delete all completed")])
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Read mail"])
+        XCTAssertFalse(read("daily alone", list, in: english).contains { $0.contains("Delete all completed") })
+    }
+
     func testAllCompletedTasksCanBeDeletedAndBroughtBackAtOnce() throws {
         for title in ["Write report", "Read book", "Call bank"] {
             let task = try XCTUnwrap(tracker.addTask(titled: title))
