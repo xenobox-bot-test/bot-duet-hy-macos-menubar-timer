@@ -204,6 +204,4 @@
 "No due date" = "마감일 없음";
 "Due today or overdue: %lld" = "오늘까지이거나 지난 작업 %lld개";
 "Show only these" = "이 작업만 보기";
-"7 days" = "7일";
-"30 days" = "30일";
 "Yesterday" = "어제";

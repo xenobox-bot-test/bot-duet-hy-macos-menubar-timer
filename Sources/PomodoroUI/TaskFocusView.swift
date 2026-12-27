@@ -35,9 +35,10 @@ struct TaskFocusDetails: View {
                     Text(period.name(in: data, now: now, locale: locale, strings: strings)).tag(period)
                 }
             }
-            .pickerStyle(.segmented)
-            .controlSize(.small)
+            .pickerStyle(.menu)
             .labelsHidden()
+            .fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
             TaskFocusList(items: items, onOpen: onOpen)
             if !items.isEmpty { copyButton(TaskFocus.text(of: items, dates: dates(endingAt: end), in: strings)) }
         }

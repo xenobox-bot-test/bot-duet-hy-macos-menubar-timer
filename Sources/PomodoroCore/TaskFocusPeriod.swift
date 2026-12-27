@@ -28,8 +28,8 @@ public enum TaskFocusPeriod: CaseIterable, Hashable, Sendable {
     ) -> String {
         switch self {
         case .today: return strings("Today")
-        case .week: return strings("7 days")
-        case .month: return strings("30 days")
+        case .week: return strings("Last 7 days")
+        case .month: return strings("Last 30 days")
         case .lastDay:
             let day = Self.lastFocusDay(in: data, before: now, calendar: calendar)
             let daysAgo = calendar.dateComponents([.day], from: day, to: calendar.startOfDay(for: now)).day ?? 0

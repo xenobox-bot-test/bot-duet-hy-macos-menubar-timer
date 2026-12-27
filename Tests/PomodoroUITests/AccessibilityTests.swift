@@ -778,8 +778,8 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("focus month en", month, in: english, after: [.press("Copy as text")]), ["2 sessions, 50 min"])
         XCTAssertEqual(copied.last?.hasSuffix("2026: 2 sessions, 50 min\n- Write report: 2 sessions, 50 min"), true)
         XCTAssertEqual(copied.last?.hasPrefix("Apr 10"), true)
-        assertReads(read("focus month ko", month, in: try korean()), ["오늘", "4월 9일", "30일"])
-        assertShows(try ScreenReader.read("focus month", month), ["Today", "7 days", "30 days"])
+        assertReads(read("focus month ko", month, in: try korean()), ["기간", "최근 30일"])
+        assertShows(try ScreenReader.read("focus month", month), ["Write report", "Copy as text"])
         let empty = read("focus copy empty", TaskFocusDetails(data: TrackerData(), now: date), in: english)
         XCTAssertFalse(empty.contains { $0.contains("Copy as text") })
 
@@ -799,7 +799,7 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("last day en", view, in: english, after: [.press("Copy as text")]), ["Thursday", "1 session, 25 min"])
         XCTAssertEqual(copied, ["Thu, May 7, 2026: 1 session, 25 min\n- Write report: 1 session, 25 min"])
         assertReads(read("last day ko", view, in: try korean()), ["목요일"])
-        assertShows(try ScreenReader.read("last day", view), ["Today", "Thursday", "7 days", "30 days"])
+        assertShows(try ScreenReader.read("last day", view), ["Write report", "Copy as text"])
     }
 
     private func settings(_ configuration: TimerConfiguration) -> SettingsView {
