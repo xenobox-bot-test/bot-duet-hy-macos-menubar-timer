@@ -88,6 +88,10 @@ public struct SessionRecord: Codable, Hashable, Sendable {
     }
 
     public var startedAt: Date { endedAt.addingTimeInterval(-duration) }
+
+    public static func interruptions(in sessions: [SessionRecord]) -> Int {
+        sessions.reduce(0) { $0 + ($1.interruptions ?? 0) }
+    }
 }
 
 public struct RemovedSession: Equatable, Sendable {

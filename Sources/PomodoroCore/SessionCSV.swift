@@ -3,7 +3,7 @@ import Foundation
 public enum SessionCSV {
     public static func text(from data: TrackerData, currentTimeZone: TimeZone = .autoupdatingCurrent) -> String {
         let titles = Dictionary(data.tasks.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
-        let header = ["Ended at", "Time zone", "Type", "Minutes", "Task", "Note"]
+        let header = ["Ended at", "Time zone", "Type", "Minutes", "Task", "Note", "Interruptions"]
         var formatters: [TimeZone: ISO8601DateFormatter] = [:]
         let rows = data.sessions.map { session in
             let zone = session.timeZoneIdentifier.flatMap(TimeZone.init(identifier:)) ?? currentTimeZone
@@ -15,7 +15,8 @@ public enum SessionCSV {
                 name(of: session.phase),
                 String(format: "%g", session.duration / 60),
                 session.taskID.map { titles[$0] ?? "Deleted task" } ?? "",
-                session.note ?? ""
+                session.note ?? "",
+                session.interruptions.map(String.init) ?? ""
             ]
         }
         return ([header] + rows)

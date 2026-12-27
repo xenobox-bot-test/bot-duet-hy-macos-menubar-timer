@@ -135,6 +135,8 @@ final class AccessibilityTests: XCTestCase {
         let log = SessionLogList(tracker: tracker, selection: SessionLogSelection()).frame(width: 268)
         assertReads(read("interrupted log en", log, in: english), ["25 min, Interrupted: 1"])
         assertReads(read("interrupted log ko", log, in: try korean()), ["25분, 방해받음: 1회"])
+        let day = read("interrupted day en", log, in: english, after: [.press("Earlier day")])
+        assertReads(day, ["1 session, 25 min · Interrupted: 1"])
     }
 
     func testAnEndTimeIsOfferedOnlyBeforeFocusStarts() throws {

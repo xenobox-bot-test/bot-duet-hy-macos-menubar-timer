@@ -217,7 +217,7 @@ private struct SessionLogDayPicker: View {
             VStack(spacing: 0) {
                 if let day {
                     Text(day.formatted(.dateTime.weekday().month().day().year().locale(locale)))
-                    Text(DailyStatistics(sessions: shown.map { sessions[$0] }, day: day).summary(in: strings))
+                    Text(summary(of: shown.map { sessions[$0] }, on: day))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -230,6 +230,16 @@ private struct SessionLogDayPicker: View {
                 day = day.flatMap { SessionLogDays.next(after: $0, in: sessions) }
             }
         }
+    }
+
+    private func summary(of sessions: [SessionRecord], on day: Date) -> String {
+        let interruptions = SessionRecord.interruptions(in: sessions)
+        return [
+            DailyStatistics(sessions: sessions, day: day).summary(in: strings),
+            interruptions > 0 ? strings("Interrupted: \(interruptions)") : nil
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
     }
 
     private func turnButton(

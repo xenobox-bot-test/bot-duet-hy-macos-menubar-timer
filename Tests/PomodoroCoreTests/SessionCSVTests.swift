@@ -4,7 +4,7 @@ import XCTest
 final class SessionCSVTests: XCTestCase {
     private let seoul = TimeZone(identifier: "Asia/Seoul")!
     private let endedAt = Date(timeIntervalSince1970: 1_798_156_800)
-    private let header = "Ended at,Time zone,Type,Minutes,Task,Note\r\n"
+    private let header = "Ended at,Time zone,Type,Minutes,Task,Note,Interruptions\r\n"
 
     private func text(_ titles: [String]) -> String {
         let tasks = titles.map { TaskItem(title: $0) }
@@ -29,11 +29,11 @@ final class SessionCSVTests: XCTestCase {
         XCTAssertEqual(
             text(["보고서 쓰기", "Plan, then write", "Say \"hi\"", "Two\nlines", "Windows\r\nlines"]),
             header
-                + prefix + "보고서 쓰기,\r\n"
-                + prefix + "\"Plan, then write\",\r\n"
-                + prefix + "\"Say \"\"hi\"\"\",\r\n"
-                + prefix + "\"Two\nlines\",\r\n"
-                + prefix + "\"Windows\r\nlines\",\r\n"
+                + prefix + "보고서 쓰기,,\r\n"
+                + prefix + "\"Plan, then write\",,\r\n"
+                + prefix + "\"Say \"\"hi\"\"\",,\r\n"
+                + prefix + "\"Two\nlines\",,\r\n"
+                + prefix + "\"Windows\r\nlines\",,\r\n"
         )
     }
 
@@ -47,10 +47,10 @@ final class SessionCSVTests: XCTestCase {
                 currentTimeZone: TimeZone(identifier: "Asia/Kolkata")!
             ),
             header
-                + "2026-12-25T09:00:00+09:00,Asia/Seoul,Long break,15,,\r\n"
-                + "2026-12-24T19:00:00-05:00,America/New_York,Long break,15,,\r\n"
-                + "2026-12-25T05:30:00+05:30,Asia/Kolkata,Long break,15,,\r\n"
-                + "2026-12-25T09:00:00+09:00,Asia/Seoul,Long break,15,,\r\n"
+                + "2026-12-25T09:00:00+09:00,Asia/Seoul,Long break,15,,,\r\n"
+                + "2026-12-24T19:00:00-05:00,America/New_York,Long break,15,,,\r\n"
+                + "2026-12-25T05:30:00+05:30,Asia/Kolkata,Long break,15,,,\r\n"
+                + "2026-12-25T09:00:00+09:00,Asia/Seoul,Long break,15,,,\r\n"
         )
     }
 
@@ -65,21 +65,29 @@ final class SessionCSVTests: XCTestCase {
         XCTAssertEqual(
             SessionCSV.text(from: TrackerData(tasks: [task], sessions: sessions), currentTimeZone: seoul),
             header
-                + prefix + "Focus,1.5,New name,\r\n"
-                + prefix + "Short break,5,,\r\n"
-                + prefix + "Focus,25,Deleted task,\r\n"
+                + prefix + "Focus,1.5,New name,,\r\n"
+                + prefix + "Short break,5,,,\r\n"
+                + prefix + "Focus,25,Deleted task,,\r\n"
         )
     }
 
-    func testNotesAreTheLastColumn() {
+    func testNotesHaveTheirOwnColumn() {
         let sessions = ["Outline, first draft", nil].map {
             SessionRecord(phase: .focus, duration: 1500, endedAt: endedAt, timeZoneIdentifier: "Asia/Seoul", note: $0)
         }
         let prefix = "2026-12-25T09:00:00+09:00,Asia/Seoul,Focus,25,,"
         XCTAssertEqual(
             SessionCSV.text(from: TrackerData(sessions: sessions)),
-            header + prefix + "\"Outline, first draft\"\r\n" + prefix + "\r\n"
+            header + prefix + "\"Outline, first draft\",\r\n" + prefix + ",\r\n"
         )
+    }
+
+    func testInterruptionsAreTheLastColumn() {
+        let sessions = [3, nil].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: endedAt, timeZoneIdentifier: "Asia/Seoul", interruptions: $0)
+        }
+        let prefix = "2026-12-25T09:00:00+09:00,Asia/Seoul,Focus,25,,,"
+        XCTAssertEqual(SessionCSV.text(from: TrackerData(sessions: sessions)), header + prefix + "3\r\n" + prefix + "\r\n")
     }
 
     func testFileStartsWithAByteOrderMarkSoSpreadsheetsReadKorean() {
