@@ -366,8 +366,11 @@ public final class Tracker {
     }
 
     public func focusWithoutNote(endedAt end: Date) -> SavedSession? {
-        guard let session = data.sessions.last, session.phase == .focus, session.endedAt == end, session.note == nil
-        else { return nil }
+        lastFocus(endedAt: end).flatMap { $0.session.note == nil ? $0 : nil }
+    }
+
+    func lastFocus(endedAt end: Date) -> SavedSession? {
+        guard let session = data.sessions.last, session.phase == .focus, session.endedAt == end else { return nil }
         return SavedSession(session: session, index: data.sessions.count - 1)
     }
 

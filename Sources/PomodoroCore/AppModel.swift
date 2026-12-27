@@ -70,7 +70,7 @@ public final class AppModel {
         guard
             controller.timer.status == .idle,
             controller.timer.phase == offer.phase,
-            !tracker.data.sessions.contains(where: { $0.endedAt > offer.madeAt })
+            !tracker.data.sessions.contains(where: { $0.startedAt > offer.madeAt - 1 })
         else { return }
         controller.toggle()
     }

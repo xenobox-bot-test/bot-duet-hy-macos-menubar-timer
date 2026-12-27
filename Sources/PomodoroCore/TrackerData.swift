@@ -83,6 +83,8 @@ public struct SessionRecord: Codable, Hashable, Sendable {
         self.timeZoneIdentifier = timeZoneIdentifier
         self.note = note
     }
+
+    public var startedAt: Date { endedAt.addingTimeInterval(-duration) }
 }
 
 public struct RemovedSession: Equatable, Sendable {

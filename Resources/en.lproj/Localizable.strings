@@ -211,3 +211,6 @@
 "Every day" = "Every day";
 "Weekdays" = "Weekdays";
 "Repeats on weekdays" = "Repeats on weekdays";
+"Kept focusing?" = "Kept focusing?";
+"Add %lld min" = "Add %lld min";
+"Makes the last focus session longer" = "Makes the last focus session longer";

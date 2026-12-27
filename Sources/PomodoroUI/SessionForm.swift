@@ -57,7 +57,7 @@ struct SessionForm: View {
         let overlapping = tracker.sessions(overlapping: session, except: saved)
         guard let first = overlapping.first else { return nil }
         guard overlapping.count == 1 else { return strings("Overlaps \(overlapping.count) saved sessions") }
-        let start = first.endedAt.addingTimeInterval(-first.duration)
+        let start = first.startedAt
         let style = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
         let times = "\(start.formatted(style)) – \(first.endedAt.formatted(style))"
         let name = first.phase.title(in: strings)
