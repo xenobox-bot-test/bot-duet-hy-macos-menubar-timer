@@ -43,6 +43,14 @@ final class MenuBarContentTests: XCTestCase {
         )
     }
 
+    func testTodayFollowsTheTimeLeft() {
+        func text(_ today: String?) -> String? {
+            MenuBarContent.today.text(timeLeft: "25:00", minutesLeft: "25 min", today: today, taskTitle: "Write report")
+        }
+        XCTAssertEqual(text("3/8"), "25:00 · 3/8")
+        XCTAssertEqual(text(nil), "25:00")
+    }
+
     func testLongTitlesAreShortened() {
         let limit = MenuBarContent.longestTitle
         let fitting = String(repeating: "가", count: limit)
