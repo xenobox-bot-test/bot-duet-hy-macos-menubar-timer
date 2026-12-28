@@ -267,3 +267,7 @@
 "Write a new task" = "Write a new task";
 "Finish the picked task" = "Finish the picked task";
 "Finished %@" = "Finished %@";
+"Planned %lld sessions, took %lld" = "Planned %lld sessions, took %lld";
+"Planned %lld sessions, took %lld, %@ more" = "Planned %lld sessions, took %lld, %@ more";
+"Planned %lld sessions, took %lld, %@ fewer" = "Planned %lld sessions, took %lld, %@ fewer";
+"Counts completed tasks that had an estimate" = "Counts completed tasks that had an estimate";

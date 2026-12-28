@@ -603,6 +603,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(read("done when undone", list, in: english).filter { $0.contains("Finished:") }.count, 2)
     }
 
+    func testCompletedTasksCompareThePlanWithTheFocusTheyTook() throws {
+        let done = [(2, 3), (3, 5), (3, 3)].map {
+            TaskItem(title: "Write report", isDone: true, completedFocuses: $0.1, estimatedFocuses: $0.0, doneAt: date)
+        }
+        try TrackerStore(fileURL: folder.appending(path: "reviewed.json")).save(TrackerData(tasks: done))
+        let reviewed = Tracker(store: TrackerStore(fileURL: folder.appending(path: "reviewed.json")))
+        let list = TaskListView(tracker: reviewed, showsDone: true).frame(width: 268)
+        assertReads(read("reviewed en", list, in: english), ["Planned 8 sessions, took 11, 38% more"])
+        assertReads(read("reviewed ko", list, in: try korean()), ["예상 8회, 실제 11회로 38% 많아요"])
+        let folded = TaskListView(tracker: reviewed).frame(width: 268)
+        XCTAssertFalse(read("reviewed folded", folded, in: english).contains { $0.contains("Planned") })
+    }
+
     func testTasksAreSortedByDueDateWithAShortcut() throws {
         let today = DueDay(year: 2026, month: 12, day: 30)
         for title in ["Write report", "Read book"] { tracker.addTask(titled: title) }

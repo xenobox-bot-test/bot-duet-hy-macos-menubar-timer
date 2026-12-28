@@ -267,3 +267,7 @@
 "Write a new task" = "새 작업 적기";
 "Finish the picked task" = "고른 작업 끝내기";
 "Finished %@" = "%@ 작업을 끝냈어요";
+"Planned %lld sessions, took %lld" = "예상 %lld회, 실제 %lld회";
+"Planned %lld sessions, took %lld, %@ more" = "예상 %lld회, 실제 %lld회로 %@ 많아요";
+"Planned %lld sessions, took %lld, %@ fewer" = "예상 %lld회, 실제 %lld회로 %@ 적어요";
+"Counts completed tasks that had an estimate" = "예상 횟수를 정한 완료 작업만 세요";
