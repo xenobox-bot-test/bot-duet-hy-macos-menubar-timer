@@ -284,3 +284,5 @@
 "Tag" = "태그";
 "All tasks" = "모든 작업";
 "Show only the tasks with a tag" = "태그가 같은 작업만 보기";
+"Do it again" = "다시 하기";
+"Added %@" = "%@ 작업을 더했어요";

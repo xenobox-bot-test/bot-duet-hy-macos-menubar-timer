@@ -88,6 +88,18 @@ public final class Tracker {
         save()
     }
 
+    @discardableResult
+    public func addAgain(_ id: UUID) -> TaskItem? {
+        guard let old = data.tasks.first(where: { $0.id == id }), old.isDone, !old.isDaily else { return nil }
+        let task = TaskItem(title: old.title, estimatedFocuses: old.estimatedFocuses, focusMinutes: old.focusMinutes)
+        data.tasks.append(task)
+        if data.activeTaskID == nil { setActiveTask(task.id) }
+        forgetTaskChange()
+        addedTasks = [task.id]
+        save()
+        return task
+    }
+
     public func takeBackAddedTasks() {
         let added = addedTasks
         guard !added.isEmpty else { return }

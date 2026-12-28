@@ -347,7 +347,9 @@ struct TaskChangeNotice: View {
 
     var body: some View {
         let removed = tracker.removedTasks
-        if !tracker.addedTasks.isEmpty {
+        if tracker.addedTasks.count == 1, let added = tracker.data.tasks.first(where: { tracker.addedTasks.contains($0.id) }) {
+            notice(strings("Added \(added.title)"), undo: tracker.takeBackAddedTasks, dismiss: tracker.forgetTaskChange)
+        } else if !tracker.addedTasks.isEmpty {
             notice(strings("Added \(tracker.addedTasks.count) tasks"), undo: tracker.takeBackAddedTasks, dismiss: tracker.forgetTaskChange)
         } else if removed.count == 1 {
             notice(strings("Deleted \(removed[0].task.title)"), undo: tracker.restoreRemovedTasks, dismiss: tracker.forgetTaskChange)
@@ -525,6 +527,7 @@ struct TaskRow: View {
             repetitionPicker
             if !task.isDaily { duePicker }
             lengthPicker
+            if task.isDone, !task.isDaily { Button(strings("Do it again")) { tracker.addAgain(task.id) } }
             if !task.isDone { Button(strings("Sort by due date"), action: tracker.sortByDueDay) }
             if let copyList { Button(strings("Copy the task list"), action: copyList) }
         }
@@ -568,6 +571,9 @@ struct TaskRow: View {
             }
             if tracker.canMoveTask(task.id, by: 1) {
                 Button(strings("Move down")) { tracker.moveTask(task.id, by: 1) }
+            }
+            if task.isDone, !task.isDaily {
+                Button(strings("Do it again")) { tracker.addAgain(task.id) }
             }
         }
     }

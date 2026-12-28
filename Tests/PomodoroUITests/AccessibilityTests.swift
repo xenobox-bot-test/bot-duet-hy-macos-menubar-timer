@@ -648,6 +648,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Chapter 2 #book")
     }
 
+    func testCompletedTaskCanBeDoneAgain() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Pay rent /2")).id
+        let list = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
+        XCTAssertFalse(AccessibilityReader.actions(on: "Pay rent", in: list).contains { $0.name == "Do it again" })
+        tracker.toggleDone(id)
+        XCTAssertTrue(AccessibilityReader.perform("Do it again", on: "Pay rent", in: list))
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Pay rent"])
+        assertReads(read("again en", list, in: english), ["Added Pay rent", "Undo", "Completed tasks: 1"])
+        assertReads(read("again ko", list, in: try korean()), ["Pay rent 작업을 더했어요"])
+        _ = read("again undone", list, in: english, after: [.press("Undo")])
+        XCTAssertEqual(tracker.data.tasks.map(\.id), [id])
+    }
+
     func testTasksAreSortedByDueDateWithAShortcut() throws {
         let today = DueDay(year: 2026, month: 12, day: 30)
         for title in ["Write report", "Read book"] { tracker.addTask(titled: title) }
