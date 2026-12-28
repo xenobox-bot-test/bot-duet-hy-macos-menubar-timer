@@ -550,14 +550,23 @@ struct AppWindowCheck {
             .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
     }
 
-    private var windowsOnScreen: [String] {
+    private var appWindows: [(layer: Int, bounds: CGRect)] {
         windowList
             .filter { $0[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier }
             .map { window in
                 let bounds = (window[kCGWindowBounds as String] as? NSDictionary)
                     .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) } ?? .zero
-                return "layer \(window[kCGWindowLayer as String] ?? "?") \(bounds)"
+                return (window[kCGWindowLayer as String] as? Int ?? 0, bounds)
             }
+    }
+
+    private var windowsOnScreen: [String] {
+        appWindows.map { "layer \($0.layer) \($0.bounds)" }
+    }
+
+    private func menuIsOnScreen(around item: AXUIElement) -> Bool {
+        guard let target = frame(of: item), !target.isEmpty else { return false }
+        return appWindows.contains { $0.layer == 102 && $0.bounds.contains(target) }
     }
 
     private func attribute<Value>(_ name: String, of element: AXUIElement) -> Value? {
@@ -611,6 +620,9 @@ struct AppWindowCheck {
     }
 
     private func click(_ element: AXUIElement, with button: CGMouseButton = .left) throws {
+        if role(element) == kAXMenuItemRole {
+            try require("menu on screen around \(names(element))") { menuIsOnScreen(around: element) ? true : nil }
+        }
         let steady = try steadyFrame(of: element)
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
