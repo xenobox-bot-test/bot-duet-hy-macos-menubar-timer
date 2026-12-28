@@ -209,6 +209,7 @@ struct AppWindowCheck {
         }
         Self.report("tasks are still picked by a click")
         try pickDueDate(for: "Stay here", in: store)
+        try pickFocusLength(for: "Stay here", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
@@ -227,6 +228,19 @@ struct AppWindowCheck {
         }
         try click(try named("Finish editing"))
         Self.report("due date picked from the menu")
+    }
+
+    private func pickFocusLength(for title: String, in store: TrackerStore) throws {
+        try click(try named(title), with: .right)
+        for item in ["Focus length", "50 min"] {
+            try click(try require("\(item) in the menu") {
+                find(in: root) { role($0) == kAXMenuItemRole && names($0).contains(item) && frame(of: $0)?.isEmpty == false }
+            })
+        }
+        try require("saved focus length") {
+            (try? store.load())?.tasks.last { $0.title == title }?.focusMinutes == 50 ? true : nil
+        }
+        Self.report("focus length picked with a right click")
     }
 
     private func addTaskFromAnotherApp() throws {
@@ -579,12 +593,13 @@ struct AppWindowCheck {
         }
     }
 
-    private func click(_ element: AXUIElement) throws {
+    private func click(_ element: AXUIElement, with button: CGMouseButton = .left) throws {
         let steady = try steadyFrame(of: element)
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
-        for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
-            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
+        let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
+        for type in [.mouseMoved] + presses {
+            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
             event?.flags = []
             event?.post(tap: .cghidEventTap)
             pause(0.05)
