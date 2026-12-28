@@ -30,6 +30,20 @@ final class QuickEntryTests: XCTestCase {
         entry.toggle()
     }
 
+    func testTheFieldHasTheFocusAsSoonAsItOpens() throws {
+        let entry = QuickEntry(tracker: tracker)
+        entry.toggle()
+        let panel = try XCTUnwrap(entry.panel)
+        let deadline = Date(timeIntervalSinceNow: 2)
+        while !(panel.firstResponder is NSTextView), Date() < deadline {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+        }
+        let editor = try XCTUnwrap(panel.firstResponder as? NSTextView)
+        editor.insertText("Read book", replacementRange: NSRange(location: 0, length: 0))
+        XCTAssertEqual(editor.string, "Read book")
+        entry.toggle()
+    }
+
     func testAddsTheTypedTaskAndCloses() {
         var closed = 0
         let view = QuickEntryView(tracker: tracker, title: "Read book /3") { closed += 1 }

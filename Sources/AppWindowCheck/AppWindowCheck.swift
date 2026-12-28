@@ -234,10 +234,7 @@ struct AppWindowCheck {
         try bringFinderForward()
         press(45, [.maskControl, .maskAlternate, .maskCommand])
         try require("quick entry") { smallTimerFrame }
-        try require("focused field") { () -> Bool? in
-            if focusedValue != nil { return true }
-            return find(in: root) { role($0) == kAXTextFieldRole && attribute(kAXFocusedAttribute, of: $0) == true } == nil ? nil : true
-        }
+        pause(0.5)
         type("From Finder /2")
         press(36, [])
         try require("saved task from another app") {

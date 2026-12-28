@@ -78,6 +78,7 @@ struct QuickEntryView: View {
                     .focused($isFocused)
                     .onSubmit(add)
                     .onExitCommand(perform: close)
+                    .accessibilityLabel(strings("Add a task"))
                 Button(strings("Add"), action: add)
                     .disabled(TypedTask(title) == nil)
             }
