@@ -632,14 +632,14 @@ final class AccessibilityTests: XCTestCase {
         func list(_ tag: String? = nil, query: String = "") -> some View {
             TaskListView(tracker: tracker, query: query, chosenTag: tag).frame(width: 268)
         }
-        let isMenu = { (line: String) in line.contains("Tag, ") }
+        let isMenu = { (line: String) in line.contains("MenuButton: ") }
         XCTAssertFalse(read("tags short list", list("work"), in: english).contains(where: isMenu))
         tracker.addTask(titled: "Walk")
-        assertReads(read("tags all", list(), in: english), ["Tag, All tasks", "Report 1 #work", "Chapter 1 #book"])
+        assertReads(read("tags all", list(), in: english), ["MenuButton: All tasks", "Report 1 #work", "Chapter 1 #book"])
         let work = read("tags work", list("work"), in: english)
-        assertReads(work, ["Tag, work", "Report 1 #work", "Report 4 #work"])
+        assertReads(work, ["MenuButton: work", "Report 1 #work", "Report 4 #work"])
         XCTAssertFalse(work.contains { $0.contains("Chapter") || $0.contains("Walk") })
-        assertReads(read("tags ko", list("work"), in: try korean()), ["태그, work"])
+        assertReads(read("tags ko", list("work"), in: try korean()), ["MenuButton: work", "Report 1 #work, 집중 0회"])
         let found = read("tags with a search", list("work", query: "Chapter"), in: english)
         assertReads(found, ["Chapter 1 #book"])
         XCTAssertFalse(found.contains(where: isMenu))
