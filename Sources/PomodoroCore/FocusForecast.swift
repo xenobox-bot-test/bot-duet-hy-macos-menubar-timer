@@ -5,15 +5,20 @@ public struct FocusForecast: Equatable, Sendable {
     public let timeLeft: TimeInterval
 
     public init?(data: TrackerData, timer: PomodoroTimer, now: Date) {
-        let left = Dictionary(
-            data.tasks.filter { !$0.isDone }.map { ($0.id, max(0, ($0.estimatedFocuses ?? 0) - $0.completedFocuses)) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        focusesLeft = left.values.reduce(0, +)
-        guard focusesLeft > 0 else { return nil }
         let hasStarted = timer.phase == .focus && timer.status != .idle
-        let currentCounts = !hasStarted || (data.focusTaskID.flatMap { left[$0] } ?? 0) > 0
-        timeLeft = Self.time(for: focusesLeft + (currentCounts ? 0 : 1), after: timer, now: now)
+        let firstID = hasStarted ? data.focusTaskID : data.activeTaskID
+        let open = data.tasks.filter { !$0.isDone && ($0.estimatedFocuses ?? 0) > $0.completedFocuses }
+        let ordered = open.filter { $0.id == firstID } + open.filter { $0.id != firstID }
+        var lengths = ordered.flatMap { task in
+            Array(
+                repeating: task.focusLength ?? timer.configuration.focusDuration,
+                count: (task.estimatedFocuses ?? 0) - task.completedFocuses
+            )
+        }
+        focusesLeft = lengths.count
+        guard focusesLeft > 0 else { return nil }
+        if hasStarted, ordered.first?.id != firstID { lengths.insert(timer.phaseDuration, at: 0) }
+        timeLeft = Self.time(for: lengths, after: timer, now: now)
     }
 
     public static func goalTime(
@@ -25,31 +30,34 @@ public struct FocusForecast: Equatable, Sendable {
         guard !progress.isReached else { return nil }
         var calendar = Calendar.autoupdatingCurrent
         calendar.timeZone = timeZone
-        let end = now + time(for: progress.target - progress.completed, after: timer, now: now)
+        let end = now + time(
+            for: Array(repeating: timer.duration(of: .focus), count: progress.target - progress.completed),
+            after: timer,
+            now: now
+        )
         return calendar.isDate(end, inSameDayAs: now) ? end : nil
     }
 
-    private static func time(for focuses: Int, after timer: PomodoroTimer, now: Date) -> TimeInterval {
+    private static func time(for lengths: [TimeInterval], after timer: PomodoroTimer, now: Date) -> TimeInterval {
         var phase = timer.phase
         var inCycle = timer.completedFocusesInCycle
-        var left = focuses
+        var focuses = lengths[...]
         var length = timer.remaining(at: now)
+        if phase == .focus, let first = focuses.popFirst(), timer.status == .idle { length = first }
         var total: TimeInterval = 0
         while true {
             total += length
-            switch phase {
-            case .focus:
-                left -= 1
-                if left == 0 { return total }
+            if phase == .focus {
+                if focuses.isEmpty { return total }
                 inCycle += 1
                 phase = inCycle >= timer.configuration.focusesPerLongBreak ? .longBreak : .shortBreak
-            case .shortBreak:
+                length = timer.configuration.duration(of: phase)
+            } else {
+                if phase == .longBreak { inCycle = 0 }
                 phase = .focus
-            case .longBreak:
-                phase = .focus
-                inCycle = 0
+                guard let next = focuses.popFirst() else { return total }
+                length = next
             }
-            length = timer.configuration.duration(of: phase)
         }
     }
 

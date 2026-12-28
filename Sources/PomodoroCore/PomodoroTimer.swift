@@ -31,6 +31,7 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
     public private(set) var phase: SessionPhase = .focus
     public private(set) var status: Status = .idle
     public private(set) var completedFocusesInCycle = 0
+    var focusLength: TimeInterval?
     private var startedDuration: TimeInterval?
 
     public init(configuration: TimerConfiguration = .standard) {
@@ -48,7 +49,11 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
     }
 
     public var phaseDuration: TimeInterval {
-        startedDuration ?? configuration.duration(of: phase)
+        startedDuration ?? duration(of: phase)
+    }
+
+    public func duration(of phase: SessionPhase) -> TimeInterval {
+        (phase == .focus ? focusLength : nil) ?? configuration.duration(of: phase)
     }
 
     public var phaseAfterCompletion: SessionPhase {

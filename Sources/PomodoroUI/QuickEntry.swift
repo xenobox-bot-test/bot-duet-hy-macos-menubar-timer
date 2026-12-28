@@ -98,7 +98,7 @@ struct QuickEntryView: View {
                 Button(strings("Add"), action: add)
                     .disabled(TypedTask(title) == nil)
             }
-            Text(strings("/3 plans 3 sessions, @fri sets the due date"))
+            Text(strings("/3 plans 3 sessions, /50m sets the length, @fri the due date"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

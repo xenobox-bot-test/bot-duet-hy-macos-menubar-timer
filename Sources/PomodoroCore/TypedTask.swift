@@ -14,14 +14,15 @@ public struct TypedTask: Equatable, Sendable {
     public private(set) var title: String
     public private(set) var estimate: Int?
     public private(set) var dueDay: DueDay?
+    public private(set) var focusMinutes: Int?
 
     public init?(_ text: String, today: DueDay = DueDay(Date())) {
         title = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
-        while takeEstimate() || takeDueDay(today: today) {}
+        while takeEstimate() || takeFocusMinutes() || takeDueDay(today: today) {}
     }
 
-    var item: TaskItem { TaskItem(title: title, estimatedFocuses: estimate, dueDay: dueDay) }
+    var item: TaskItem { TaskItem(title: title, estimatedFocuses: estimate, dueDay: dueDay, focusMinutes: focusMinutes) }
 
     private mutating func takeEstimate() -> Bool {
         guard
@@ -30,6 +31,19 @@ public struct TypedTask: Equatable, Sendable {
             let count = Int(match.number), count > 0, TaskItem.estimateRange.contains(count)
         else { return false }
         estimate = count
+        title = String(match.rest)
+        return true
+    }
+
+    private mutating func takeFocusMinutes() -> Bool {
+        guard
+            focusMinutes == nil,
+            let match = title.wholeMatch(
+                of: #/(?<rest>.*\S)\s+/\s?(?<number>[0-9]{1,3})\s?(?:min|m|분)/#.dotMatchesNewlines().ignoresCase()
+            ),
+            let minutes = Int(match.number), SessionEntry.minutesRange.contains(minutes)
+        else { return false }
+        focusMinutes = minutes
         title = String(match.rest)
         return true
     }

@@ -616,6 +616,16 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("reviewed folded", folded, in: english).contains { $0.contains("Planned") })
     }
 
+    func testTaskShowsItsOwnFocusLength() throws {
+        tracker.addTask(titled: "Write report /50m")
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        assertReads(read("length en", list, in: english), ["Write report, 0 focus sessions, 50 min focus"])
+        assertReads(read("length ko", list, in: try korean()), ["집중 50분"])
+        let typing = TaskListView(tracker: tracker, newTitle: "Read book /45m /2").frame(width: 268)
+        assertReads(read("length typed", typing, in: english), ["Estimated focus sessions: 2, 45 min focus"])
+        assertShows(try ScreenReader.read("task length", list), ["Write report"])
+    }
+
     func testTasksAreSortedByDueDateWithAShortcut() throws {
         let today = DueDay(year: 2026, month: 12, day: 30)
         for title in ["Write report", "Read book"] { tracker.addTask(titled: title) }

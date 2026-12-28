@@ -345,7 +345,7 @@ struct NextPhaseText: View {
     var body: some View {
         let next = timer.phaseAfterCompletion
         let name = next.shortTitle(in: strings)
-        let minutes = Int((timer.configuration.duration(of: next) / 60).rounded())
+        let minutes = Int((timer.duration(of: next) / 60).rounded())
         Text(strings("Next: \(name), \(minutes) min"))
             .font(.caption)
             .monospacedDigit()

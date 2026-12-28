@@ -40,8 +40,10 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public private(set) var skipsWeekends: Bool?
     public private(set) var repeatsOnWeekday: Int?
     public var dueDay: DueDay?
+    public var focusMinutes: Int?
 
     public static let estimateRange = 0...24
+    static let commonFocusMinutes = [10, 15, 20, 25, 30, 40, 45, 50, 60, 90]
 
     public init(
         id: UUID = UUID(),
@@ -51,7 +53,8 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         estimatedFocuses: Int? = nil,
         doneAt: Date? = nil,
         repetition: TaskRepetition? = nil,
-        dueDay: DueDay? = nil
+        dueDay: DueDay? = nil,
+        focusMinutes: Int? = nil
     ) {
         self.id = id
         self.title = title
@@ -60,6 +63,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         self.estimatedFocuses = estimatedFocuses
         self.doneAt = doneAt
         self.dueDay = dueDay
+        self.focusMinutes = focusMinutes
         self.repetition = repetition
     }
 
@@ -78,6 +82,15 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     }
 
     public var isDaily: Bool { repetition != nil }
+
+    public var focusLength: TimeInterval? {
+        guard let focusMinutes, SessionEntry.minutesRange.contains(focusMinutes) else { return nil }
+        return TimeInterval(focusMinutes * 60)
+    }
+
+    public var focusMinuteChoices: [Int] {
+        Set(Self.commonFocusMinutes + (focusMinutes.map { [$0] } ?? [])).sorted()
+    }
 
     public var isPastEstimate: Bool {
         estimatedFocuses.map { completedFocuses > $0 } ?? false

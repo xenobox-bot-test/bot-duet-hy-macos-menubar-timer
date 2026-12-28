@@ -60,6 +60,10 @@ public final class AppModel {
             ))
             self?.waitForStart(after: completion, offer)
         }
+        tracker.onChange = { [weak controller, weak tracker] in
+            controller?.setFocusLength(tracker?.activeTask?.focusLength)
+        }
+        tracker.onChange?()
         if controller.timer.isRunning { setKeepAwake(true) }
         controller.refresh()
         tracker.reopenDailyTasks(at: controller.now)
