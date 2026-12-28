@@ -281,3 +281,6 @@
 "Once for each pause" = "멈출 때마다 한 번만 알려요";
 "Focus has been paused for %lld minutes" = "집중을 멈춘 지 %lld분이 지났어요";
 "Resume focus" = "집중 이어서 하기";
+"Tag" = "태그";
+"All tasks" = "모든 작업";
+"Show only the tasks with a tag" = "태그가 같은 작업만 보기";

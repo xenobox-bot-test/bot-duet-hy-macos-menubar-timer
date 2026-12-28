@@ -41,6 +41,15 @@ final class TaskTagTests: XCTestCase {
         XCTAssertEqual(TaskSessions(of: .noTag, in: data).indices, [3, 4, 5])
     }
 
+    func testGroupsTasksByTagWithTheBiggestFirst() {
+        let titles = ["Write #work", "Walk", "Read #book", "Mail #Work", "Paint #art", "Plan #work later"]
+        let groups = TaskTag.groups(of: titles.map { TaskItem(title: $0) })
+        XCTAssertEqual(groups.map(\.id), ["work", "art", "book"])
+        XCTAssertEqual(groups.map(\.tag.name), ["work", "art", "book"])
+        XCTAssertEqual(groups[0].tasks.map(\.title), ["Write #work", "Mail #Work", "Plan #work later"])
+        XCTAssertEqual(TaskTag.groups(of: [TaskItem(title: "Walk")]), [])
+    }
+
     func testTagsAreOfferedOnlyWhenATaskHasOne() {
         XCTAssertTrue(TaskTag.isUsed(in: tasks))
         XCTAssertFalse(TaskTag.isUsed(in: [TaskItem(title: "Walk")]))
