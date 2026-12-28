@@ -217,6 +217,13 @@ struct TaskListView: View {
             if !tracker.doneTasks.isEmpty {
                 DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
                     VStack(alignment: .trailing, spacing: 6) {
+                        if let review = EstimateReview(tasks: tracker.doneTasks) {
+                            Text(review.text(in: strings))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .help(strings("Counts completed tasks that had an estimate"))
+                        }
                         rows(tracker.doneTasks)
                         if tracker.doneTasks.filter({ !$0.isDaily }).count > 1 {
                             Button(strings("Delete all completed"), action: tracker.removeDoneTasks)
