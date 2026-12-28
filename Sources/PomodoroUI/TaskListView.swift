@@ -285,6 +285,13 @@ struct TaskListView: View {
                                 .help(strings("Counts completed tasks that had an estimate"))
                         }
                         rows(tracker.doneTasks)
+                        if hasOlderDoneTasks {
+                            Button(strings("Delete those finished before today")) {
+                                tracker.removeDoneTasks(before: today, timeZone: timeZone)
+                            }
+                            .buttonStyle(.link)
+                            .help(strings("Their focus sessions stay in the log"))
+                        }
                         if tracker.doneTasks.filter({ !$0.isDaily }).count > 1 {
                             Button(strings("Delete all completed"), action: tracker.removeDoneTasks)
                                 .buttonStyle(.link)
@@ -295,6 +302,11 @@ struct TaskListView: View {
                 }
             }
         }
+    }
+
+    private var hasOlderDoneTasks: Bool {
+        let older = tracker.doneTasks(before: today, timeZone: timeZone).count
+        return older > 0 && older < tracker.doneTasks.filter { !$0.isDaily }.count
     }
 
     @discardableResult
