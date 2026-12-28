@@ -26,6 +26,19 @@ final class SessionNotificationTests: XCTestCase {
         return try XCTUnwrap(actions.first)
     }
 
+    func testPausedFocusCanBeResumedFromTheAlert() throws {
+        let content = SessionNotification.content(for: SessionAlert(focusPausedFor: 10, taskTitle: nil))
+        for (strings, title) in [(Strings.main, "Resume focus"), (try korean(), "집중 이어서 하기")] {
+            let category = SessionNotification.categories(in: strings).first { $0.identifier == content.categoryIdentifier }
+            let actions = try XCTUnwrap(category).actions
+            XCTAssertEqual(actions.map(\.title), [title])
+            XCTAssertEqual(actions.map { SessionNotification.asksToResume(action: $0.identifier) }, [true])
+            XCTAssertFalse(SessionNotification.asksForMoreTime(action: actions[0].identifier))
+        }
+        XCTAssertFalse(SessionNotification.asksToResume(action: UNNotificationDefaultActionIdentifier))
+        XCTAssertFalse(SessionNotification.asksToResume(action: SessionNotification.moreTimeAction))
+    }
+
     func testEachPhaseGetsItsOwnStartButton() throws {
         for (strings, focus, rest) in [(Strings.main, "Start focus", "Start break"), (try korean(), "집중 시작", "휴식 시작")] {
             XCTAssertEqual(try button(for: .focus, in: strings).title, focus)

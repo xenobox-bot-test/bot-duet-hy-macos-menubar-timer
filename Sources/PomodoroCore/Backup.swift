@@ -25,6 +25,7 @@ public struct Backup: Codable, Equatable, Sendable {
         public let playsAlertSound: Bool
         public let warnsBeforeEnd: Bool?
         public let remindsAfterBreak: Bool?
+        public let remindsWhenPaused: Bool?
         public let pausesWhenLocked: Bool?
         public let keepsScreenOn: Bool?
         public let keepsStreakOverWeekends: Bool?
@@ -38,6 +39,7 @@ public struct Backup: Codable, Equatable, Sendable {
             playsAlertSound: Bool,
             warnsBeforeEnd: Bool? = nil,
             remindsAfterBreak: Bool? = nil,
+            remindsWhenPaused: Bool? = nil,
             pausesWhenLocked: Bool? = nil,
             keepsScreenOn: Bool? = nil,
             keepsStreakOverWeekends: Bool? = nil,
@@ -50,6 +52,7 @@ public struct Backup: Codable, Equatable, Sendable {
             self.playsAlertSound = playsAlertSound
             self.warnsBeforeEnd = warnsBeforeEnd
             self.remindsAfterBreak = remindsAfterBreak
+            self.remindsWhenPaused = remindsWhenPaused
             self.pausesWhenLocked = pausesWhenLocked
             self.keepsScreenOn = keepsScreenOn
             self.keepsStreakOverWeekends = keepsStreakOverWeekends

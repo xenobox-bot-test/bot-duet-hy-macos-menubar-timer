@@ -277,3 +277,7 @@
 "%lld min focus" = "집중 %lld분";
 "Focus length" = "집중 길이";
 "As in the settings" = "설정한 길이대로";
+"Remind me after a 10-minute pause" = "집중을 멈춘 지 10분이 지나면 알리기";
+"Once for each pause" = "멈출 때마다 한 번만 알려요";
+"Focus has been paused for %lld minutes" = "집중을 멈춘 지 %lld분이 지났어요";
+"Resume focus" = "집중 이어서 하기";

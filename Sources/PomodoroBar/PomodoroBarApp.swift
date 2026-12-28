@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setKeepAwake: napGuard.setActive,
         warnsBeforeEnd: { [preferences] in preferences.warnsBeforeEnd },
         remindsAfterBreak: { [preferences] in preferences.remindsAfterBreak },
+        remindsWhenPaused: { [preferences] in preferences.remindsWhenPaused },
         dailyGoal: { [goal] in goal.target },
         keepsScreenOn: { [preferences] in preferences.keepsScreenOn },
         setScreenOn: screenGuard.setActive
@@ -84,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences.onFloatingTimerChange = { [weak self] in self?.floatingTimer.setVisible($0) }
         notifier.onStart = { [weak self] in self?.model.accept($0) }
         notifier.onMoreTime = { [weak self] in self?.model.addMoreTime() }
+        notifier.onResume = { [weak self] in self?.model.resumeFocus() }
         notifier.requestAuthorization()
         ticker.start(action: model.tick)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(

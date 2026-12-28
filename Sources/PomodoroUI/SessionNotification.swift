@@ -4,7 +4,9 @@ import UserNotifications
 public enum SessionNotification {
     static let startAction = "start"
     static let moreTimeAction = "more-time"
+    static let resumeAction = "resume"
     private static let endingCategory = "focus-ending"
+    private static let pausedCategory = "focus-paused"
 
     public static func content(for alert: SessionAlert, playsSound: Bool = true) -> UNNotificationContent {
         let content = UNMutableNotificationContent()
@@ -16,6 +18,8 @@ public enum SessionNotification {
             content.userInfo = offer.userInfo
         } else if alert.offersMoreTime {
             content.categoryIdentifier = endingCategory
+        } else if alert.offersResume {
+            content.categoryIdentifier = pausedCategory
         }
         return content
     }
@@ -27,14 +31,19 @@ public enum SessionNotification {
     public static func categories(in strings: Strings = .main) -> Set<UNNotificationCategory> {
         let minutes = AppModel.moreMinutes
         let ending = category(endingCategory, moreTimeAction, strings("Extend by \(minutes) minutes"))
+        let paused = category(pausedCategory, resumeAction, strings("Resume focus"))
         return Set(SessionPhase.allCases.map { phase in
             let title = phase.isBreak ? strings("Start break") : strings("Start focus")
             return category(category(of: phase), startAction, title)
-        } + [ending])
+        } + [ending, paused])
     }
 
     public static func asksForMoreTime(action: String) -> Bool {
         action == moreTimeAction
+    }
+
+    public static func asksToResume(action: String) -> Bool {
+        action == resumeAction
     }
 
     public static func acceptedOffer(action: String, userInfo: [AnyHashable: Any]) -> StartOffer? {

@@ -277,3 +277,7 @@
 "%lld min focus" = "%lld min focus";
 "Focus length" = "Focus length";
 "As in the settings" = "As in the settings";
+"Remind me after a 10-minute pause" = "Remind me after a 10-minute pause";
+"Once for each pause" = "Once for each pause";
+"Focus has been paused for %lld minutes" = "Focus has been paused for %lld minutes";
+"Resume focus" = "Resume focus";
