@@ -256,7 +256,14 @@ struct AppWindowCheck {
         try require("saved note") {
             (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina" ? true : nil
         }
-        _ = try named("Edit the note of \(title)")
+        try click(try named("Edit the note of \(title)"))
+        try require("focus in the saved note") { focusedValue == "Ask Mina" ? true : nil }
+        press(124, [.maskCommand])
+        type(" at 3")
+        press(36, [])
+        try require("changed note") {
+            (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina at 3" ? true : nil
+        }
         Self.report("note written with the keyboard")
     }
 
@@ -564,9 +571,10 @@ struct AppWindowCheck {
         appWindows.map { "layer \($0.layer) \($0.bounds)" }
     }
 
-    private func menuIsOnScreen(around item: AXUIElement) -> Bool {
-        guard let target = frame(of: item), !target.isEmpty else { return false }
-        return appWindows.contains { $0.layer == 102 && $0.bounds.contains(target) }
+    private func menuIsOnScreen(around item: CGRect) -> Bool {
+        appWindows.contains { layer, bounds in
+            layer == 102 && abs(bounds.midX - item.midX) < 20 && bounds.minY <= item.minY && item.maxY <= bounds.maxY
+        }
     }
 
     private func attribute<Value>(_ name: String, of element: AXUIElement) -> Value? {
@@ -620,10 +628,10 @@ struct AppWindowCheck {
     }
 
     private func click(_ element: AXUIElement, with button: CGMouseButton = .left) throws {
-        if role(element) == kAXMenuItemRole {
-            try require("menu on screen around \(names(element))") { menuIsOnScreen(around: element) ? true : nil }
-        }
         let steady = try steadyFrame(of: element)
+        if role(element) == kAXMenuItemRole {
+            try require("menu on screen around \(names(element)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
+        }
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
