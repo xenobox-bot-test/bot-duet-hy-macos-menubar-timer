@@ -44,7 +44,7 @@ struct TaskListView: View {
                     .focused($isAdding)
                     .onSubmit { addTask() }
                     .onChange(of: newTitle) { _, text in addPastedLines(text) }
-                    .help(strings("End with /3 to plan 3 focus sessions or @fri for a due date"))
+                    .help(strings("End with /3 to plan 3 focus sessions, /50m for their length or @fri for a due date"))
                 if let controller, newTitle.contains(where: { !$0.isWhitespace }) {
                     Button {
                         if let task = addTask() { tracker.startFocus(on: task.id, with: controller) }
@@ -110,6 +110,7 @@ struct TaskListView: View {
         guard let typed = TypedTask(newTitle, today: today) else { return nil }
         let details = [
             typed.estimate.map { estimate in strings("Estimated focus sessions: \(estimate)") },
+            typed.focusMinutes.map { minutes in strings("\(minutes) min focus") },
             typed.dueDay?.fullText(today: today, locale: locale, in: strings)
         ].compactMap { $0 }
         return details.isEmpty ? nil : details.joined(separator: ", ")
@@ -421,6 +422,14 @@ struct TaskRow: View {
                         .help(repetitionText)
                         .accessibilityHidden(true)
                 }
+                if let focusMinutes {
+                    Text(strings("\(focusMinutes) min"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .help(strings("\(focusMinutes) min focus"))
+                        .accessibilityHidden(true)
+                }
                 if let dueDay {
                     Text(dueDay.shortText(today: today, locale: locale, in: strings))
                         .font(.caption)
@@ -469,6 +478,7 @@ struct TaskRow: View {
             moveButtons
             repetitionPicker
             if !task.isDaily { duePicker }
+            lengthPicker
             if !task.isDone { Button(strings("Sort by due date"), action: tracker.sortByDueDay) }
             if let copyList { Button(strings("Copy the task list"), action: copyList) }
         }
@@ -518,12 +528,14 @@ struct TaskRow: View {
 
     private var status: String {
         let due = dueDay?.fullText(today: today, locale: locale, in: strings)
-        return [progress, repetitionText, due, doneText.map { text in strings("Finished: \(text)") }]
+        return [progress, focusMinutes.map { minutes in strings("\(minutes) min focus") }, repetitionText, due, doneText.map { text in strings("Finished: \(text)") }]
             .compactMap { $0 }
             .joined(separator: ", ")
     }
 
     private var dueDay: DueDay? { task.isDone ? nil : task.dueDay }
+
+    private var focusMinutes: Int? { task.isDone || task.focusLength == nil ? nil : task.focusMinutes }
 
     private var doneText: String? {
         guard task.isDone, let doneAt = task.doneAt else { return nil }
@@ -549,6 +561,18 @@ struct TaskRow: View {
             Text(strings("No due date")).tag(DueDay?.none)
             ForEach(DueDay.choices(from: today, keeping: task.dueDay), id: \.self) { day in
                 Text(day.menuText(today: today, locale: locale, in: strings)).tag(DueDay?.some(day))
+            }
+        }
+    }
+
+    private var lengthPicker: some View {
+        Picker(
+            strings("Focus length"),
+            selection: Binding(get: { task.focusMinutes }, set: { tracker.setFocusMinutes($0, for: task.id) })
+        ) {
+            Text(strings("As in the settings")).tag(Int?.none)
+            ForEach(task.focusMinuteChoices, id: \.self) { minutes in
+                Text(strings("\(minutes) min")).tag(Int?.some(minutes))
             }
         }
     }

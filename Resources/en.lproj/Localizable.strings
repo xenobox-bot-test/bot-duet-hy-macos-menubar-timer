@@ -119,7 +119,7 @@
 "Finish editing" = "Finish editing";
 "Estimated focus sessions" = "Estimated focus sessions";
 "Estimated focus sessions: %lld" = "Estimated focus sessions: %lld";
-"End with /3 to plan 3 focus sessions or @fri for a due date" = "End with /3 to plan 3 focus sessions or @fri for a due date";
+"End with /3 to plan 3 focus sessions, /50m for their length or @fri for a due date" = "End with /3 to plan 3 focus sessions, /50m for their length or @fri for a due date";
 "%lld session left, done around %@" = "%lld session left, done around %@";
 "%lld sessions left, done around %@" = "%lld sessions left, done around %@";
 "%lld session left, about %@" = "%lld session left, about %@";
@@ -154,7 +154,7 @@
 "Breaks keep running" = "Breaks keep running";
 "The first starts and pauses, the second adds a task" = "The first starts and pauses, the second adds a task";
 "Add" = "Add";
-"/3 plans 3 sessions, @fri sets the due date" = "/3 plans 3 sessions, @fri sets the due date";
+"/3 plans 3 sessions, /50m sets the length, @fri the due date" = "/3 plans 3 sessions, /50m sets the length, @fri the due date";
 "Add a task from any app" = "Add a task from any app";
 "1 minute of focus left" = "1 minute of focus left";
 "Time to wrap up: %@" = "Time to wrap up: %@";
@@ -274,3 +274,6 @@
 "Planned %lld sessions, took %lld, %@ more" = "Planned %lld sessions, took %lld, %@ more";
 "Planned %lld sessions, took %lld, %@ fewer" = "Planned %lld sessions, took %lld, %@ fewer";
 "Counts completed tasks that had an estimate" = "Counts completed tasks that had an estimate";
+"%lld min focus" = "%lld min focus";
+"Focus length" = "Focus length";
+"As in the settings" = "As in the settings";

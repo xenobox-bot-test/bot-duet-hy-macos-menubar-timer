@@ -102,6 +102,7 @@ public struct Backup: Codable, Equatable, Sendable {
             && records.tasks.allSatisfy {
                 (0...1_000_000).contains($0.completedFocuses)
                     && TaskItem.estimateRange.contains($0.estimatedFocuses ?? 0)
+                    && ($0.focusMinutes == nil || $0.focusLength != nil)
             }
             && records.sessions.allSatisfy { (0...day).contains($0.duration) && dates.contains($0.endedAt) }
             && [timer.focusDuration, timer.shortBreakDuration, timer.longBreakDuration].allSatisfy { $0 <= day }

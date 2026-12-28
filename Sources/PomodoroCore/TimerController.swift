@@ -136,6 +136,7 @@ public final class TimerController {
         guard var focus = stoppedFocus else { return false }
         stoppedFocus = nil
         focus.updateConfiguration(timer.configuration)
+        focus.focusLength = timer.focusLength
         focus.start(at: now)
         timer = focus
         return true
@@ -178,6 +179,10 @@ public final class TimerController {
 
     public func updateConfiguration(_ configuration: TimerConfiguration) {
         timer.updateConfiguration(configuration)
+    }
+
+    func setFocusLength(_ length: TimeInterval?) {
+        if timer.focusLength != length { timer.focusLength = length }
     }
 
     public func resetPhase() {

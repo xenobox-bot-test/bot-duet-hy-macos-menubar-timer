@@ -38,6 +38,7 @@ public final class Tracker {
 
     private var lastSorting: Sorting?
 
+    @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private let store: TrackerStore
@@ -110,6 +111,13 @@ public final class Tracker {
         let range = TaskItem.estimateRange
         let estimate = min(max(focuses, range.lowerBound), range.upperBound)
         data.tasks[index].estimatedFocuses = estimate == 0 ? nil : estimate
+        save()
+    }
+
+    public func setFocusMinutes(_ minutes: Int?, for id: UUID) {
+        guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
+        let range = SessionEntry.minutesRange
+        data.tasks[index].focusMinutes = minutes.map { min(max($0, range.lowerBound), range.upperBound) }
         save()
     }
 
@@ -597,6 +605,7 @@ public final class Tracker {
     }
 
     private func save() {
+        onChange?()
         attempt {
             try setAsideUnreadableFile()
             try store.save(data)
