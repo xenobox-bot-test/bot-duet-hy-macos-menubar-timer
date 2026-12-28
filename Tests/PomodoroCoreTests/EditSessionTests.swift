@@ -185,10 +185,10 @@ final class EditSessionTests: XCTestCase {
         XCTAssertTrue(edit(0, endedAt: -1, minutes: 50))
         XCTAssertEqual(goal.progress(on: focuses(on: now))?.isReached, false)
         XCTAssertEqual(focuses(on: time(-60)).focusTime, 3000)
-        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-24T23:59:00+09:00,Asia/Seoul,Focus,50,,\r\n"))
+        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-24T23:59:00+09:00,Asia/Seoul,Focus,50,,,\r\n"))
         tracker.undoEditedSession()
         XCTAssertEqual(goal.progress(on: focuses(on: now))?.isReached, true)
-        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-25T00:10:00+09:00,Asia/Seoul,Focus,25,,\r\n"))
+        XCTAssertTrue(SessionCSV.text(from: tracker.data).hasSuffix("\r\n2026-12-25T00:10:00+09:00,Asia/Seoul,Focus,25,,,\r\n"))
     }
 
     func testEditedSessionIsInTheBackupAndRestoringEndsTheUndo() throws {

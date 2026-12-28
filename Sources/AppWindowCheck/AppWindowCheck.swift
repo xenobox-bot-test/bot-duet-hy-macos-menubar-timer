@@ -91,6 +91,11 @@ struct AppWindowCheck {
 
     private var menuBarText: [String] { menuBarItem.map(names) ?? [] }
 
+    private var isCounting: Bool {
+        let before = menuBarText
+        return wait { menuBarText != before }
+    }
+
     private var isStill: Bool {
         let before = menuBarText
         pause(1.2)
@@ -127,7 +132,7 @@ struct AppWindowCheck {
         press(35, [.maskControl, .maskAlternate, .maskCommand])
         try require("running timer") { menuBarText != paused ? true : nil }
         tellAppsTheScreenIsLocked()
-        try expect("timer that runs on while the setting is off", !isStill)
+        try expect("timer that runs on while the setting is off", isCounting)
         try expect("screen that may turn off while the setting is off", !screenIsKeptOn)
         try set("Keep the screen on during focus", "Pause focus when the screen locks", isOn: true)
         try require("screen kept on during focus") { screenIsKeptOn ? true : nil }
@@ -234,7 +239,8 @@ struct AppWindowCheck {
         let time = title.components(separatedBy: ", ")[0]
         try click(choice)
         _ = try named("Ends at \(time)")
-        try expect("focus that ends at the picked time", !isStill)
+        try require("menu bar without a pause") { menuBarText.contains { $0.contains("Paused") } ? nil : true }
+        try expect("focus that ends at the picked time", isCounting)
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
