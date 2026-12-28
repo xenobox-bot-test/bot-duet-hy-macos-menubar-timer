@@ -211,9 +211,14 @@ final class ScreenTests: XCTestCase {
         print("[height] tasks folded \(foldedHeight), opened \(openedHeight)")
         XCTAssertLessThan(foldedHeight, 100)
         XCTAssertLessThan(openedHeight, foldedHeight + 217)
-        for task in tracker.doneTasks.dropFirst() { tracker.removeTask(task.id) }
-        tracker.forgetTaskChange()
-        XCTAssertEqual(NSHostingView(rootView: folded).fittingSize.height, foldedHeight)
+        let short = Tracker(store: TrackerStore(fileURL: folder.appending(path: "short.json")))
+        short.addTask(titled: "Write report")
+        short.toggleDone(try XCTUnwrap(short.addTask(titled: "Finished 1")).id)
+        short.forgetFinish()
+        let heights = [tracker, short].map { tracker in
+            NSHostingView(rootView: TaskListView(tracker: tracker).frame(width: 268)).fittingSize.height
+        }
+        XCTAssertEqual(heights[0], heights[1])
     }
 
     func testPopoverTellsWhenTheSavedFileWasUnreadable() throws {

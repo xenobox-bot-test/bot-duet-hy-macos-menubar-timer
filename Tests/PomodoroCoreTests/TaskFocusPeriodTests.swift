@@ -53,9 +53,44 @@ final class TaskFocusPeriodTests: XCTestCase {
     }
 
     func testOtherPeriodsEndNow() {
-        for period in TaskFocusPeriod.allCases where period != .lastDay {
+        for period in [TaskFocusPeriod.today, .week, .month, .thisMonth] {
             XCTAssertEqual(period.end(in: data([date(25)]), now: date(now), calendar: calendar), date(now))
         }
-        XCTAssertEqual(TaskFocusPeriod.allCases.map(\.days), [1, 1, 7, 30])
+        let days = [TaskFocusPeriod.today, .lastDay, .week, .month].map { $0.days(endingAt: date(now), calendar: calendar) }
+        XCTAssertEqual(days, [1, 1, 7, 30])
+    }
+
+    private func month(_ period: TaskFocusPeriod, at now: Date) -> (name: String, days: Int, end: Date) {
+        let end = period.end(in: data([]), now: now, calendar: calendar)
+        let name = period.name(in: data([]), now: now, locale: Locale(identifier: "en_US"), calendar: calendar)
+        return (name, period.days(endingAt: end, calendar: calendar), end)
+    }
+
+    func testThisMonthRunsFromItsFirstDayUntilNow() {
+        let december = month(.thisMonth, at: date(28))
+        XCTAssertEqual(december.name, "December")
+        XCTAssertEqual(december.days, 28)
+        XCTAssertEqual(month(.thisMonth, at: date(1)).days, 1)
+    }
+
+    func testLastMonthIsWhole() {
+        let november = month(.lastMonth, at: date(28))
+        XCTAssertEqual(november.name, "November")
+        XCTAssertEqual(november.days, 30)
+        XCTAssertEqual(november.end, date(30, month: 11, 0))
+        XCTAssertEqual(month(.lastMonth, at: date(31, month: 3)).days, 28)
+        let january = month(.lastMonth, at: date(5, month: 1))
+        XCTAssertEqual(january.name, "December 2025")
+        XCTAssertEqual(january.days, 31)
+    }
+
+    func testMonthsKeepTheirOwnSessions() {
+        let data = data([date(31, month: 10), date(1, month: 11, 0), date(30, month: 11, 23), date(1), date(28, 9)])
+        let counts = [TaskFocusPeriod.thisMonth, .lastMonth].map { period in
+            let end = period.end(in: data, now: date(28), calendar: calendar)
+            let days = period.days(endingAt: end, calendar: calendar)
+            return TaskFocus.breakdown(of: data, days: days, endingAt: end, calendar: calendar).map(\.focusCount)
+        }
+        XCTAssertEqual(counts, [[2], [2]])
     }
 }
