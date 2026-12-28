@@ -569,6 +569,10 @@ struct TaskRow: View {
             Text(strings("Does not repeat")).tag(TaskRepetition?.none)
             Text(strings("Every day")).tag(TaskRepetition?.some(.everyDay))
             Text(strings("Weekdays")).tag(TaskRepetition?.some(.weekdays))
+            ForEach(TaskRepetition.weekdayChoices(), id: \.self) { weekday in
+                let name = TaskRepetition.name(ofWeekday: weekday, locale: locale)
+                Text(strings("Every \(name)")).tag(TaskRepetition?.some(.weekly(on: weekday)))
+            }
         }
     }
 
@@ -591,6 +595,9 @@ struct TaskRow: View {
         switch task.repetition {
         case .everyDay: return strings("Repeats every day")
         case .weekdays: return strings("Repeats on weekdays")
+        case .weekly(let weekday)?:
+            let name = TaskRepetition.name(ofWeekday: weekday, locale: locale)
+            return strings("Repeats every \(name)")
         case nil: return nil
         }
     }

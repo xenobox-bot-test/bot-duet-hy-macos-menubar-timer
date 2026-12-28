@@ -127,13 +127,10 @@ public final class Tracker {
     }
 
     public func reopenDailyTasks(at now: Date, calendar: Calendar = .autoupdatingCurrent) {
-        let today = calendar.startOfDay(for: now)
-        let isWeekend = calendar.isDateInWeekend(now)
         let due = data.tasks.indices.filter { index in
             let task = data.tasks[index]
-            guard task.isDone, let repetition = task.repetition else { return false }
-            if isWeekend, repetition == .weekdays { return false }
-            return task.doneAt.map { $0 < today } ?? true
+            guard task.isDone, let start = task.repetition?.lastStart(before: now, calendar: calendar) else { return false }
+            return task.doneAt.map { $0 < start } ?? true
         }
         guard !due.isEmpty else { return }
         for index in due {

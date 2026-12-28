@@ -1,8 +1,32 @@
 import Foundation
 
-public enum TaskRepetition: CaseIterable, Hashable, Sendable {
+public enum TaskRepetition: Hashable, Sendable {
     case everyDay
     case weekdays
+    case weekly(on: Int)
+
+    public static func weekdayChoices(calendar: Calendar = .autoupdatingCurrent) -> [Int] {
+        (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
+    }
+
+    public static func name(ofWeekday weekday: Int, locale: Locale) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        return calendar.weekdaySymbols[weekday - 1]
+    }
+
+    func lastStart(before now: Date, calendar: Calendar) -> Date? {
+        let today = calendar.startOfDay(for: now)
+        switch self {
+        case .everyDay:
+            return today
+        case .weekdays:
+            return calendar.isDateInWeekend(now) ? nil : today
+        case .weekly(let weekday):
+            let daysAgo = (calendar.component(.weekday, from: today) - weekday + 7) % 7
+            return calendar.date(byAdding: .day, value: -daysAgo, to: today)
+        }
+    }
 }
 
 public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
@@ -14,6 +38,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public var doneAt: Date?
     public private(set) var repeatsDaily: Bool?
     public private(set) var skipsWeekends: Bool?
+    public private(set) var repeatsOnWeekday: Int?
     public var dueDay: DueDay?
 
     public static let estimateRange = 0...24
@@ -41,11 +66,14 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public var repetition: TaskRepetition? {
         get {
             guard repeatsDaily == true else { return nil }
+            if let repeatsOnWeekday, (1...7).contains(repeatsOnWeekday) { return .weekly(on: repeatsOnWeekday) }
             return skipsWeekends == true ? .weekdays : .everyDay
         }
         set {
             repeatsDaily = newValue == nil ? nil : true
             skipsWeekends = newValue == .weekdays ? true : nil
+            repeatsOnWeekday = nil
+            if case .weekly(let weekday)? = newValue { repeatsOnWeekday = weekday }
         }
     }
 

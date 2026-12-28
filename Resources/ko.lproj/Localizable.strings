@@ -238,6 +238,8 @@
 "Every day" = "매일";
 "Weekdays" = "평일";
 "Repeats on weekdays" = "평일마다 반복";
+"Every %@" = "%@마다";
+"Repeats every %@" = "%@마다 반복";
 "Kept focusing?" = "계속 집중했나요?";
 "Add %lld min" = "%lld분 더하기";
 "Makes the last focus session longer" = "방금 끝난 집중 시간이 길어져요";

@@ -72,6 +72,48 @@ final class DailyTaskTests: XCTestCase {
         XCTAssertEqual(tracker.openTasks.map(\.id), [weekday, everyDay])
     }
 
+    func testAWeeklyTaskComesBackOnItsWeekday() throws {
+        let friday = try Date("2026-12-25T09:00:00+09:00", strategy: .iso8601)
+        let id = try XCTUnwrap(tracker.addTask(titled: "Weekly report")).id
+        tracker.setRepetition(.weekly(on: 6), for: id)
+        XCTAssertEqual(launch().data.tasks.map(\.repetition), [.weekly(on: 6)])
+        tracker.toggleDone(id, at: friday)
+        for daysLater in 0...6 {
+            tracker.reopenDailyTasks(at: friday + Double(daysLater) * 24 * 3600, calendar: calendar)
+            XCTAssertTrue(tracker.openTasks.isEmpty, "\(daysLater)")
+        }
+        tracker.reopenDailyTasks(at: friday + 7 * 24 * 3600, calendar: calendar)
+        XCTAssertEqual(tracker.openTasks.map(\.id), [id])
+    }
+
+    func testAWeeklyTaskComesBackLateWhenTheAppWasClosedThatDay() throws {
+        let friday = try Date("2026-12-25T09:00:00+09:00", strategy: .iso8601)
+        let id = try XCTUnwrap(tracker.addTask(titled: "Weekly report")).id
+        tracker.setRepetition(.weekly(on: 2), for: id)
+        tracker.toggleDone(id, at: friday)
+        tracker.reopenDailyTasks(at: friday + 2 * 24 * 3600, calendar: calendar)
+        XCTAssertTrue(tracker.openTasks.isEmpty)
+        tracker.reopenDailyTasks(at: friday + 5 * 24 * 3600, calendar: calendar)
+        XCTAssertEqual(tracker.openTasks.map(\.id), [id])
+    }
+
+    func testChangingTheRepetitionLeavesNothingOfTheOldOne() throws {
+        let id = try dailyTask()
+        for repetition in [TaskRepetition.weekly(on: 3), .weekdays, .weekly(on: 1), .everyDay] {
+            tracker.setRepetition(repetition, for: id)
+            XCTAssertEqual(tracker.data.tasks[0].repetition, repetition)
+        }
+        tracker.setRepetition(nil, for: id)
+        XCTAssertNil(tracker.data.tasks[0].repetition)
+    }
+
+    func testWeekdaysStartWhereTheCalendarDoes() {
+        var monday = calendar
+        monday.firstWeekday = 2
+        XCTAssertEqual(TaskRepetition.weekdayChoices(calendar: calendar), [1, 2, 3, 4, 5, 6, 7])
+        XCTAssertEqual(TaskRepetition.weekdayChoices(calendar: monday), [2, 3, 4, 5, 6, 7, 1])
+    }
+
     func testAnUnfinishedDailyTaskKeepsItsCount() throws {
         _ = try dailyTask()
         tracker.beginFocus()
