@@ -234,14 +234,15 @@ struct AppWindowCheck {
         try bringFinderForward()
         press(45, [.maskControl, .maskAlternate, .maskCommand])
         try require("quick entry") { smallTimerFrame }
-        pause(0.5)
+        try require("app ready for typing") { app.isActive && focused != nil ? true : nil }
         type("From Finder /2")
         press(36, [])
         try require("saved task from another app") {
             (try? store.load())?.tasks.last.map { $0.title == "From Finder" && $0.estimatedFocuses == 2 } == true ? true : nil
         }
         try require("closed quick entry") { smallTimerFrame == nil ? true : nil }
-        try expect("task added with \(frontApp) in front", frontApp == "Finder")
+        try require("Finder in front again") { frontApp == "Finder" ? true : nil }
+        try expect("task added from another app", true)
     }
 
     private func pickEndTime() throws {

@@ -7,20 +7,28 @@ public final class QuickEntry {
     private let tracker: Tracker
     private(set) var panel: NSPanel?
     private var resignObserver: NSObjectProtocol?
+    private var previousApp: NSRunningApplication?
 
     public init(tracker: Tracker) {
         self.tracker = tracker
     }
 
     public func toggle() {
-        if panel == nil { open() } else { close() }
+        if panel == nil { open() } else { closeAndGoBack() }
+    }
+
+    private func closeAndGoBack() {
+        close()
+        guard let previousApp, previousApp != .current else { return }
+        NSApplication.shared.yieldActivation(to: previousApp)
+        previousApp.activate(from: .current)
     }
 
     private func open() {
-        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker) { [weak self] in self?.close() })
+        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker) { [weak self] in self?.closeAndGoBack() })
         let panel = KeyPanel(
             contentRect: NSRect(origin: .zero, size: content.fittingSize),
-            styleMask: [.borderless, .nonactivatingPanel],
+            styleMask: .borderless,
             backing: .buffered,
             defer: false
         )
@@ -39,6 +47,8 @@ public final class QuickEntry {
             ))
         }
         self.panel = panel
+        previousApp = NSWorkspace.shared.frontmostApplication
+        NSApplication.shared.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
         resignObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didResignKeyNotification,
