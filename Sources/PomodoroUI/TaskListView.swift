@@ -579,12 +579,18 @@ struct TaskRow: View {
             .contentShape(Rectangle())
     }
 
+    func pick(clicks: Int) {
+        guard clicks == 2 else { return tracker.selectTask(task.id) }
+        if tracker.data.activeTaskID != task.id { tracker.selectTask(task.id) }
+        draft = task.title
+    }
+
     private var title: some View {
         Group {
             if task.isDone {
                 name.foregroundStyle(.secondary)
             } else {
-                Button { tracker.selectTask(task.id) } label: { name }
+                Button { pick(clicks: MouseClicks.current) } label: { name }
                     .buttonStyle(DraggableButtonStyle())
             }
         }

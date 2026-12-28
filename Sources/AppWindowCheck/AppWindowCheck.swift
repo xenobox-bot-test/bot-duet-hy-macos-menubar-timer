@@ -211,6 +211,7 @@ struct AppWindowCheck {
         try pickDueDate(for: "Stay here", in: store)
         try pickFocusLength(for: "Stay here", in: store)
         try writeNote(for: "Stay here", in: store)
+        try rename("Drag me", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
@@ -265,6 +266,26 @@ struct AppWindowCheck {
             (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina at 3" ? true : nil
         }
         Self.report("note written with the keyboard")
+    }
+
+    private func rename(_ title: String, in store: TrackerStore) throws {
+        let before = try store.load().activeTaskID
+        try click(try named(title), times: 2)
+        try require("focus in the task name") { focusedValue == title ? true : nil }
+        type("New name")
+        press(36, [])
+        let renamed = try require("renamed task") { (try? store.load())?.tasks.first { $0.title.contains("New name") } }
+        try expect("task that is renamed and picked by a double click", try store.load().activeTaskID == renamed.id)
+        try click(try named("Edit \(renamed.title)"))
+        try require("focus in the new name") { focusedValue == renamed.title ? true : nil }
+        press(0, [.maskCommand])
+        type(title)
+        press(36, [])
+        try require("earlier name") { (try? store.load())?.tasks.contains { $0.title == title } == true ? true : nil }
+        if let before, let earlier = try store.load().tasks.first(where: { $0.id == before })?.title {
+            try click(try named(earlier))
+            try require("task that was picked before renaming") { (try? store.load())?.activeTaskID == before ? true : nil }
+        }
     }
 
     private func addTaskFromAnotherApp() throws {
@@ -627,7 +648,7 @@ struct AppWindowCheck {
         }
     }
 
-    private func click(_ element: AXUIElement, with button: CGMouseButton = .left) throws {
+    private func click(_ element: AXUIElement, with button: CGMouseButton = .left, times: Int = 1) throws {
         let steady = try steadyFrame(of: element)
         if role(element) == kAXMenuItemRole {
             try require("menu on screen around \(names(element)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
@@ -635,9 +656,11 @@ struct AppWindowCheck {
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
-        for type in [.mouseMoved] + presses {
+        let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
+        for (type, count) in steps {
             let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
             event?.flags = []
+            event?.setIntegerValueField(.mouseEventClickState, value: Int64(count))
             event?.post(tap: .cghidEventTap)
             pause(0.05)
         }
