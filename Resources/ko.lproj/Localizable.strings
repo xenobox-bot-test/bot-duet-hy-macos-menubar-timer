@@ -209,6 +209,11 @@
 "Sessions from %@ to %@" = "%@부터 %@까지의 세션이에요";
 "Keep the screen on during focus" = "집중하는 동안 화면 켜 두기";
 "During breaks the screen turns off as usual" = "휴식 때는 평소처럼 꺼져요";
+"Cover the screen during breaks" = "휴식하는 동안 화면 가리기";
+"Escape hides it and the break goes on" = "Escape를 누르면 화면만 돌아오고 휴식은 이어져요";
+"Look into the distance and stretch" = "먼 곳을 보고 몸을 펴 보세요";
+"Hide this screen" = "이 화면 숨기기";
+"Skip the break" = "휴식 넘기기";
 "Find by task or note" = "작업이나 메모로 찾기";
 "Show all sessions" = "모든 세션 보기";
 "No matching sessions" = "찾는 세션이 없어요";

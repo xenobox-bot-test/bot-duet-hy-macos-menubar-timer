@@ -73,6 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let notifier = SessionNotifier()
     private let napGuard = ActivityGuard(.userInitiatedAllowingIdleSystemSleep, reason: "A Pomodoro session is running")
     private let screenGuard = ActivityGuard(.idleDisplaySleepDisabled, reason: "Keeping the screen on during focus")
+    private lazy var breakScreen = BreakScreen(controller: model.controller) { [preferences] in
+        preferences.coversScreenOnBreaks
+    }
     private lazy var quickEntry = QuickEntry(tracker: model.tracker)
     private var hotKeys: [GlobalHotKey] = []
     private var wakeObserver: NSObjectProtocol?
@@ -88,7 +91,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.onMoreTime = { [weak self] in self?.model.addMoreTime() }
         notifier.onResume = { [weak self] in self?.model.resumeFocus() }
         notifier.requestAuthorization()
-        ticker.start(action: model.tick)
+        ticker.start { [weak self] in
+            self?.model.tick()
+            self?.breakScreen.update()
+        }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,

@@ -11,6 +11,7 @@ public struct RestorePreview: Equatable, Sendable {
         case reminderWhenPaused
         case pauseWhenLocked
         case screenOn
+        case breakScreen
         case streakOverWeekends
         case floatingTimer
         case globalShortcut
@@ -26,6 +27,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .reminderWhenPaused: return strings("Remind me after a 10-minute pause")
             case .pauseWhenLocked: return strings("Pause focus when the screen locks")
             case .screenOn: return strings("Keep the screen on during focus")
+            case .breakScreen: return strings("Cover the screen during breaks")
             case .streakOverWeekends: return strings("Keep the streak over weekends")
             case .floatingTimer: return strings("Keep a small timer on screen")
             case .globalShortcut: return strings("Use ⌃⌥⌘P and ⌃⌥⌘N in any app")
@@ -71,6 +73,7 @@ public struct RestorePreview: Equatable, Sendable {
             before.remindsWhenPaused == after.remindsWhenPaused ?? before.remindsWhenPaused ? nil : .reminderWhenPaused,
             before.pausesWhenLocked == after.pausesWhenLocked ?? before.pausesWhenLocked ? nil : .pauseWhenLocked,
             before.keepsScreenOn == after.keepsScreenOn ?? before.keepsScreenOn ? nil : .screenOn,
+            before.coversScreenOnBreaks == after.coversScreenOnBreaks ?? before.coversScreenOnBreaks ? nil : .breakScreen,
             before.keepsStreakOverWeekends == after.keepsStreakOverWeekends ?? before.keepsStreakOverWeekends
                 ? nil : .streakOverWeekends,
             before.showsFloatingTimer == after.showsFloatingTimer ?? before.showsFloatingTimer ? nil : .floatingTimer,

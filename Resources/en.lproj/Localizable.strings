@@ -209,6 +209,11 @@
 "Sessions from %@ to %@" = "Sessions from %@ to %@";
 "Keep the screen on during focus" = "Keep the screen on during focus";
 "During breaks the screen turns off as usual" = "During breaks the screen turns off as usual";
+"Cover the screen during breaks" = "Cover the screen during breaks";
+"Escape hides it and the break goes on" = "Escape hides it and the break goes on";
+"Look into the distance and stretch" = "Look into the distance and stretch";
+"Hide this screen" = "Hide this screen";
+"Skip the break" = "Skip the break";
 "Find by task or note" = "Find by task or note";
 "Show all sessions" = "Show all sessions";
 "No matching sessions" = "No matching sessions";
