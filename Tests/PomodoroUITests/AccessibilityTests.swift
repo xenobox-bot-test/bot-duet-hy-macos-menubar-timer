@@ -648,6 +648,29 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Chapter 2 #book")
     }
 
+    func testPickedTaskShowsItsNoteAndOpensItWithAShortcut() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Pay rent")).id
+        let other = try XCTUnwrap(tracker.addTask(titled: "Read book")).id
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        XCTAssertFalse(read("no note", list, in: english).contains { $0.contains("ote") })
+        let empty = read("new note", list, in: english, after: [.key(45, 0x6E, [.command, .option])])
+        assertReads(empty, ["Note for Pay rent", "Save note", "Cancel"])
+        tracker.setNote("Ask Mina about the deposit", for: id)
+        assertReads(read("note en", list, in: english), ["Edit the note of Pay rent", "Edit note, Ask Mina about the deposit"])
+        assertReads(read("note ko", list, in: try korean()), ["Pay rent 메모 고치기", "메모 고치기, Ask Mina about the deposit"])
+        assertShows(try ScreenReader.read("note", list), ["Ask Mina about the deposit"])
+        let opened = read("note opened", list, in: english, after: [.press("Edit note")])
+        assertReads(opened, ["Note for Pay rent", "Note, Ask Mina about the deposit"])
+        let cancelled = read("note cancelled", list, in: english, after: [.press("Edit note"), .press("Cancel")])
+        assertReads(cancelled, ["Edit note, Ask Mina about the deposit"])
+        _ = read("note saved", list, in: english, after: [.press("Edit note"), .press("Save note")])
+        XCTAssertEqual(tracker.activeTask?.note, "Ask Mina about the deposit")
+        tracker.selectTask(other)
+        let elsewhere = read("other task", list, in: english)
+        assertReads(elsewhere, ["Edit the note of Pay rent"])
+        XCTAssertFalse(elsewhere.contains { $0.contains("Ask Mina") })
+    }
+
     func testCompletedTaskCanBeDoneAgain() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Pay rent /2")).id
         let list = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)

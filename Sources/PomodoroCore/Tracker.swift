@@ -91,7 +91,8 @@ public final class Tracker {
     @discardableResult
     public func addAgain(_ id: UUID) -> TaskItem? {
         guard let old = data.tasks.first(where: { $0.id == id }), old.isDone, !old.isDaily else { return nil }
-        let task = TaskItem(title: old.title, estimatedFocuses: old.estimatedFocuses, focusMinutes: old.focusMinutes)
+        var task = TaskItem(title: old.title, estimatedFocuses: old.estimatedFocuses, focusMinutes: old.focusMinutes)
+        task.note = old.note
         data.tasks.append(task)
         if data.activeTaskID == nil { setActiveTask(task.id) }
         forgetTaskChange()
@@ -116,6 +117,14 @@ public final class Tracker {
         data.tasks[index].title = title
         save()
         return true
+    }
+
+    public func setNote(_ note: String, for id: UUID) {
+        guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
+        let note = Self.cleaned(note)
+        guard data.tasks[index].note != note else { return }
+        data.tasks[index].note = note
+        save()
     }
 
     public func setEstimate(_ focuses: Int, for id: UUID) {

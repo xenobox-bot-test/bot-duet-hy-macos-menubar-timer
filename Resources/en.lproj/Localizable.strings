@@ -288,3 +288,10 @@
 "Added %@" = "Added %@";
 "Best day: today, %@" = "Best day: today, %@";
 "Best day: %@, %@" = "Best day: %@, %@";
+"Edit note" = "Edit note";
+"Write a note" = "Write a note";
+"Edit the note of %@" = "Edit the note of %@";
+"Note for %@" = "Note for %@";
+"Next step, link or number" = "Next step, link or number";
+"Save note" = "Save note";
+"Note for the picked task" = "Note for the picked task";
