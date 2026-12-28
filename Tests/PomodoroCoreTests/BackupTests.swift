@@ -148,7 +148,7 @@ final class BackupTests: XCTestCase {
         let preview = try app.backup.preview(of: contents)
         XCTAssertFalse(preview.isUnchanged)
         XCTAssertEqual(preview.backup.records.tasks.map(\.id), [kept.id])
-        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd, .reminderAfterBreak, .pauseWhenLocked, .screenOn, .streakOverWeekends, .floatingTimer, .globalShortcut])
+        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd, .reminderAfterBreak, .reminderWhenPaused, .pauseWhenLocked, .screenOn, .streakOverWeekends, .floatingTimer, .globalShortcut])
         let lines = preview.summary(locale: Locale(identifier: "en_US"))
         XCTAssertEqual(Array(lines[1...]), [
             "Tasks: 2 now, 1 in the file",
