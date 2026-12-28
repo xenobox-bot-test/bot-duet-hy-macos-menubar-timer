@@ -15,11 +15,13 @@ final class AddAgainTests: XCTestCase {
     func testANewTaskKeepsThePlanAndLeavesTheOldOneDone() throws {
         let today = DueDay(year: 2026, month: 12, day: 30)
         let old = try XCTUnwrap(tracker.addTask(titled: "Pay rent #home /2 /50m @fri", today: today))
+        tracker.setNote("Ask Mina", for: old.id)
         tracker.toggleDone(old.id)
         let new = try XCTUnwrap(tracker.addAgain(old.id))
         XCTAssertNotEqual(new.id, old.id)
         XCTAssertEqual([new.title, new.progressText], ["Pay rent #home", "0/2"])
         XCTAssertEqual(new.focusMinutes, 50)
+        XCTAssertEqual(new.note, "Ask Mina")
         XCTAssertNil(new.dueDay)
         XCTAssertFalse(new.isDone)
         XCTAssertEqual(tracker.doneTasks.map(\.id), [old.id])

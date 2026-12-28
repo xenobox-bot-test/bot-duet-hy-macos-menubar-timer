@@ -11,7 +11,9 @@ public enum TaskSearch {
         let words = words(in: query)
         guard !words.isEmpty else { return tasks }
         return tasks.filter { task in
-            words.allSatisfy { task.title.localizedStandardContains($0) }
+            words.allSatisfy { word in
+                task.title.localizedStandardContains(word) || task.note?.localizedStandardContains(word) == true
+            }
         }
     }
 }

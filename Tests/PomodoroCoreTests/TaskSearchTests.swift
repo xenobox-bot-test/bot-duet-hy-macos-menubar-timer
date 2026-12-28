@@ -16,6 +16,12 @@ final class TaskSearchTests: XCTestCase {
         XCTAssertEqual(titles("budget"), [])
     }
 
+    func testNotesAreSearchedToo() {
+        var task = TaskItem(title: "Pay rent")
+        task.note = "Ask Mina about the deposit"
+        XCTAssertEqual(TaskSearch.tasks(tasks + [task], matching: "mina rent").map(\.title), ["Pay rent"])
+    }
+
     func testAnEmptyQueryKeepsEveryTask() {
         XCTAssertEqual(titles("").count, 4)
         XCTAssertEqual(titles("  \n").count, 4)

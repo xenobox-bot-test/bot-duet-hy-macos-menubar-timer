@@ -27,6 +27,7 @@ struct ShortcutList: View {
             Shortcut(keys: "⌘1 – ⌘9", name: strings("Pick a task")),
             Shortcut(keys: "⌥⌘↑  ⌥⌘↓", name: strings("Move the picked task")),
             Shortcut(keys: "⌘D", name: strings("Finish the picked task")),
+            Shortcut(keys: "⌥⌘N", name: strings("Note for the picked task")),
             Shortcut(keys: "⌥⌘S", name: strings("Sort by due date")),
             Shortcut(keys: "⌥⌘C", name: strings("Copy the task list")),
             Shortcut(keys: "⌘↩", name: strings("Add the task and start focus")),

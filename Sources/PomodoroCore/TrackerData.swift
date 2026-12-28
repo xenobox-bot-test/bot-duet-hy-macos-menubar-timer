@@ -41,6 +41,7 @@ public struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     public private(set) var repeatsOnWeekday: Int?
     public var dueDay: DueDay?
     public var focusMinutes: Int?
+    public internal(set) var note: String?
 
     public static let estimateRange = 0...24
     static let commonFocusMinutes = [10, 15, 20, 25, 30, 40, 45, 50, 60, 90]

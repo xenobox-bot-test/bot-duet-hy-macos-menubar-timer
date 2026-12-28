@@ -288,3 +288,10 @@
 "Added %@" = "%@ 작업을 더했어요";
 "Best day: today, %@" = "가장 많이 집중한 날: 오늘, %@";
 "Best day: %@, %@" = "가장 많이 집중한 날: %@, %@";
+"Edit note" = "메모 고치기";
+"Write a note" = "메모 쓰기";
+"Edit the note of %@" = "%@ 메모 고치기";
+"Note for %@" = "%@ 작업의 메모";
+"Next step, link or number" = "다음 할 일, 링크, 번호";
+"Save note" = "메모 저장";
+"Note for the picked task" = "고른 작업에 메모 쓰기";
