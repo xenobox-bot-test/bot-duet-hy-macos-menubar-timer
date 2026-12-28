@@ -28,7 +28,7 @@ struct TaskFocusDetails: View {
     var body: some View {
         let end = period.end(in: data, now: now)
         let hasTags = TaskTag.isUsed(in: data.tasks)
-        let items = TaskFocus.breakdown(of: data, days: period.days, endingAt: end, byTag: hasTags && isByTag)
+        let items = TaskFocus.breakdown(of: data, days: period.days(endingAt: end), endingAt: end, byTag: hasTags && isByTag)
         VStack(spacing: 8) {
             HStack {
                 Picker(strings("Period"), selection: $period) {
@@ -54,7 +54,7 @@ struct TaskFocusDetails: View {
     }
 
     private func dates(endingAt end: Date) -> String {
-        let first = Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1 - period.days, to: end) ?? end
+        let first = Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1 - period.days(endingAt: end), to: end) ?? end
         guard first < end else {
             return end.formatted(.dateTime.weekday().month().day().year().locale(locale))
         }

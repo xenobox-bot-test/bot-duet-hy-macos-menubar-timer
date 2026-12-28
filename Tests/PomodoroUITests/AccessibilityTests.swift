@@ -1192,6 +1192,21 @@ final class AccessibilityTests: XCTestCase {
         assertShows(try ScreenReader.read("last day", view), ["Write report", "Copy as text"])
     }
 
+    func testLastMonthIsCopiedForAnInvoice() throws {
+        tracker.addTask(titled: "Write report")
+        for daysAgo in [40.0, 38, 20, 1, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
+        }
+        var copied: [String] = []
+        let view = TaskFocusDetails(data: tracker.data, now: date, period: .lastMonth) { copied.append($0) }.frame(width: 268)
+        assertReads(read("last month en", view, in: english, after: [.press("Copy as text")]), ["April", "2 sessions, 50 min"])
+        XCTAssertEqual(copied.first?.components(separatedBy: "\n").last, "- Write report: 2 sessions, 50 min")
+        XCTAssertTrue(copied.first?.hasPrefix("Apr 1") == true && copied.first?.contains("30, 2026: 2 sessions") == true)
+        assertReads(read("last month ko", view, in: try korean()), ["4월"])
+        let current = TaskFocusDetails(data: tracker.data, now: date, period: .thisMonth).frame(width: 268)
+        assertReads(read("this month en", current, in: english), ["May", "2 sessions, 50 min"])
+    }
+
     private func settings(_ configuration: TimerConfiguration) -> SettingsView {
         SettingsView(
             controller: TimerController(configuration: configuration),

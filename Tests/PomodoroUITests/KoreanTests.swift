@@ -126,6 +126,14 @@ final class KoreanTests: XCTestCase {
                 print("[width] \(language) focus periods \(daysAgo) days ago: \(focus)")
                 XCTAssertLessThanOrEqual(focus, 268)
             }
+            for month in 1...12 {
+                let now = try XCTUnwrap(Calendar.autoupdatingCurrent.date(from: DateComponents(year: 2027, month: month, day: 15)))
+                let session = SessionRecord(phase: .focus, duration: 1500, endedAt: now - 30 * 24 * 3600)
+                let tagged = TrackerData(tasks: [TaskItem(title: "Mail #work")], sessions: [session])
+                let period = TaskFocusDetails(data: tagged, now: now, period: .lastMonth)
+                    .environment(\.locale, Locale(identifier: language))
+                XCTAssertLessThanOrEqual(width(of: period, strings), 268)
+            }
             let weeks = [Double(60), 6060].map { minutes in
                 [DailyStatistics(
                     sessions: [SessionRecord(phase: .focus, duration: minutes * 60 + 59 * 60, endedAt: Date())],

@@ -5,18 +5,28 @@ public enum TaskFocusPeriod: CaseIterable, Hashable, Sendable {
     case lastDay
     case week
     case month
+    case thisMonth
+    case lastMonth
 
-    public var days: Int {
+    public func days(endingAt end: Date, calendar: Calendar = .autoupdatingCurrent) -> Int {
         switch self {
         case .today, .lastDay: return 1
         case .week: return 7
         case .month: return 30
+        case .thisMonth, .lastMonth: return calendar.component(.day, from: end)
         }
     }
 
     public func end(in data: TrackerData, now: Date, calendar: Calendar = .autoupdatingCurrent) -> Date {
-        guard self == .lastDay else { return now }
-        return Self.lastFocusDay(in: data, before: now, calendar: calendar)
+        switch self {
+        case .today, .week, .month, .thisMonth:
+            return now
+        case .lastDay:
+            return Self.lastFocusDay(in: data, before: now, calendar: calendar)
+        case .lastMonth:
+            let start = calendar.dateInterval(of: .month, for: now)?.start ?? now
+            return calendar.date(byAdding: .day, value: -1, to: start) ?? now
+        }
     }
 
     public func name(
@@ -30,6 +40,10 @@ public enum TaskFocusPeriod: CaseIterable, Hashable, Sendable {
         case .today: return strings("Today")
         case .week: return strings("Last 7 days")
         case .month: return strings("Last 30 days")
+        case .thisMonth, .lastMonth:
+            let end = self.end(in: data, now: now, calendar: calendar)
+            let month = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).month(.wide)
+            return end.formatted(calendar.isDate(end, equalTo: now, toGranularity: .year) ? month : month.year())
         case .lastDay:
             let day = Self.lastFocusDay(in: data, before: now, calendar: calendar)
             let daysAgo = calendar.dateComponents([.day], from: day, to: calendar.startOfDay(for: now)).day ?? 0
