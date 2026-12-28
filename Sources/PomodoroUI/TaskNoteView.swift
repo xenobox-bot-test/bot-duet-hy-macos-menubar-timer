@@ -8,7 +8,6 @@ struct TaskNoteView: View {
     let edit: () -> Void
     let finish: (String?) -> Void
     @State private var draft: String
-    @FocusState private var isTyping: Bool
 
     init(task: TaskItem, isEditing: Bool, edit: @escaping () -> Void, finish: @escaping (String?) -> Void) {
         self.task = task
@@ -28,14 +27,11 @@ struct TaskNoteView: View {
                 TextField(strings("Next step, link or number"), text: $draft, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(2...5)
-                    .focused($isTyping)
+                    .takesCursorOnAppear()
                     .accessibilityLabel(strings("Note"))
                     .onSubmit { finish(draft) }
                     .onExitCommand { finish(nil) }
-                    .onAppear {
-                        draft = task.note ?? ""
-                        isTyping = true
-                    }
+                    .onAppear { draft = task.note ?? "" }
                 HStack {
                     Spacer()
                     Button(strings("Cancel")) { finish(nil) }

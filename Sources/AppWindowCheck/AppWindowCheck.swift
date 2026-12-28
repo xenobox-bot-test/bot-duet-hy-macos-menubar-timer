@@ -210,6 +210,7 @@ struct AppWindowCheck {
         Self.report("tasks are still picked by a click")
         try pickDueDate(for: "Stay here", in: store)
         try pickFocusLength(for: "Stay here", in: store)
+        try writeNote(for: "Stay here", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
@@ -241,6 +242,29 @@ struct AppWindowCheck {
             (try? store.load())?.tasks.last { $0.title == title }?.focusMinutes == 50 ? true : nil
         }
         Self.report("focus length picked with a right click")
+    }
+
+    private func writeNote(for title: String, in store: TrackerStore) throws {
+        try click(try named(title), with: .right)
+        try click(try require("note in the menu") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Write a note") && frame(of: $0)?.isEmpty == false }
+        })
+        _ = try named("Note for \(title)")
+        try require("focus in the note") { focused.map(names)?.contains("Note") == true ? true : nil }
+        type("Ask Mina")
+        press(36, [])
+        try require("saved note") {
+            (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina" ? true : nil
+        }
+        try click(try named("Edit the note of \(title)"))
+        try require("focus in the saved note") { focusedValue == "Ask Mina" ? true : nil }
+        press(124, [.maskCommand])
+        type(" at 3")
+        press(36, [])
+        try require("changed note") {
+            (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina at 3" ? true : nil
+        }
+        Self.report("note written with the keyboard")
     }
 
     private func addTaskFromAnotherApp() throws {
@@ -533,14 +557,24 @@ struct AppWindowCheck {
             .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) }
     }
 
-    private var windowsOnScreen: [String] {
+    private var appWindows: [(layer: Int, bounds: CGRect)] {
         windowList
             .filter { $0[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier }
             .map { window in
                 let bounds = (window[kCGWindowBounds as String] as? NSDictionary)
                     .flatMap { CGRect(dictionaryRepresentation: $0 as CFDictionary) } ?? .zero
-                return "layer \(window[kCGWindowLayer as String] ?? "?") \(bounds)"
+                return (window[kCGWindowLayer as String] as? Int ?? 0, bounds)
             }
+    }
+
+    private var windowsOnScreen: [String] {
+        appWindows.map { "layer \($0.layer) \($0.bounds)" }
+    }
+
+    private func menuIsOnScreen(around item: CGRect) -> Bool {
+        appWindows.contains { layer, bounds in
+            layer == 102 && abs(bounds.midX - item.midX) < 20 && bounds.minY <= item.minY && item.maxY <= bounds.maxY
+        }
     }
 
     private func attribute<Value>(_ name: String, of element: AXUIElement) -> Value? {
@@ -595,6 +629,9 @@ struct AppWindowCheck {
 
     private func click(_ element: AXUIElement, with button: CGMouseButton = .left) throws {
         let steady = try steadyFrame(of: element)
+        if role(element) == kAXMenuItemRole {
+            try require("menu on screen around \(names(element)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
+        }
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]

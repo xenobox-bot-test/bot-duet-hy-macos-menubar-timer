@@ -425,7 +425,6 @@ struct TaskRow: View {
     let editNote: (() -> Void)?
     @State private var draft: String?
     @State private var isDropTarget = false
-    @FocusState private var isEditing: Bool
 
     init(
         task: TaskItem,
@@ -460,10 +459,9 @@ struct TaskRow: View {
             if draft != nil {
                 TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
                     .textFieldStyle(.roundedBorder)
-                    .focused($isEditing)
+                    .takesCursorOnAppear()
                     .onSubmit(finishRenaming)
                     .onExitCommand { draft = nil }
-                    .onAppear { isEditing = true }
                 if !task.isDaily { dueMenu }
                 repetitionMenu
                 estimate
