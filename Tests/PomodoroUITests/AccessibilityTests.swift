@@ -626,6 +626,28 @@ final class AccessibilityTests: XCTestCase {
         assertShows(try ScreenReader.read("task length", list), ["Write report"])
     }
 
+    func testTasksCanBeNarrowedToOneTag() throws {
+        for index in 1...4 { tracker.addTask(titled: "Report \(index) #work") }
+        for index in 1...4 { tracker.addTask(titled: "Chapter \(index) #book") }
+        func list(_ tag: String? = nil, query: String = "") -> some View {
+            TaskListView(tracker: tracker, query: query, chosenTag: tag).frame(width: 268)
+        }
+        let isMenu = { (line: String) in line.contains("MenuButton: ") }
+        XCTAssertFalse(read("tags short list", list("work"), in: english).contains(where: isMenu))
+        tracker.addTask(titled: "Walk")
+        assertReads(read("tags all", list(), in: english), ["MenuButton: All tasks", "Report 1 #work", "Chapter 1 #book"])
+        let work = read("tags work", list("work"), in: english)
+        assertReads(work, ["MenuButton: work", "Report 1 #work", "Report 4 #work"])
+        XCTAssertFalse(work.contains { $0.contains("Chapter") || $0.contains("Walk") })
+        assertReads(read("tags ko", list("work"), in: try korean()), ["MenuButton: work", "Report 1 #work, 집중 0회"])
+        let found = read("tags with a search", list("work", query: "Chapter"), in: english)
+        assertReads(found, ["Chapter 1 #book"])
+        XCTAssertFalse(found.contains(where: isMenu))
+        assertShows(try ScreenReader.read("tags", list("work")), ["Report 1", "Report 4"])
+        _ = read("tags number key", list("book"), in: english, after: [.key(19, 0x32, .command)])
+        XCTAssertEqual(tracker.activeTask?.title, "Chapter 2 #book")
+    }
+
     func testTasksAreSortedByDueDateWithAShortcut() throws {
         let today = DueDay(year: 2026, month: 12, day: 30)
         for title in ["Write report", "Read book"] { tracker.addTask(titled: title) }

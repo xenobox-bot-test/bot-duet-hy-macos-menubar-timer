@@ -281,3 +281,6 @@
 "Once for each pause" = "Once for each pause";
 "Focus has been paused for %lld minutes" = "Focus has been paused for %lld minutes";
 "Resume focus" = "Resume focus";
+"Tag" = "Tag";
+"All tasks" = "All tasks";
+"Show only the tasks with a tag" = "Show only the tasks with a tag";

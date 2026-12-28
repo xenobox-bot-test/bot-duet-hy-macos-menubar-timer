@@ -16,6 +16,7 @@ struct TaskListView: View {
     @State private var showsDone: Bool
     @State private var query: String
     @State private var showsDueOnly = false
+    @State private var chosenTag: String?
     @FocusState private var isAdding: Bool
 
     init(
@@ -25,6 +26,7 @@ struct TaskListView: View {
         showsDone: Bool = false,
         query: String = "",
         newTitle: String = "",
+        chosenTag: String? = nil,
         copy: @escaping (String) -> Void = { Clipboard.copy($0) }
     ) {
         self.copy = copy
@@ -34,6 +36,7 @@ struct TaskListView: View {
         _showsDone = State(initialValue: showsDone)
         _query = State(initialValue: query)
         _newTitle = State(initialValue: newTitle)
+        _chosenTag = State(initialValue: chosenTag)
     }
 
     var body: some View {
@@ -71,7 +74,7 @@ struct TaskListView: View {
             if TaskSearch.words(in: query).isEmpty {
                 overdueNotice
                 if canFilter { dueFilter }
-                if isFiltered { rows(dueTasks) } else { allTasks }
+                if isFiltered || tagGroup != nil { rows(shownTasks) } else { allTasks }
             } else {
                 foundTasks
             }
@@ -134,6 +137,7 @@ struct TaskListView: View {
                 .help(strings("Show all tasks"))
                 .accessibilityLabel(strings("Show all tasks"))
             }
+            if canChooseTag, query.isEmpty { tagMenu }
         }
     }
 
@@ -149,6 +153,46 @@ struct TaskListView: View {
             }
             .font(.caption)
         }
+    }
+
+    private var tagGroups: [TaskTag.Group] { TaskTag.groups(of: tracker.openTasks) }
+
+    private var canChooseTag: Bool { isLong && tagGroups.count > 1 }
+
+    private var tagGroup: TaskTag.Group? {
+        guard let chosenTag, canChooseTag, TaskSearch.words(in: query).isEmpty else { return nil }
+        return tagGroups.first { $0.id == chosenTag }
+    }
+
+    private var tagMenu: some View {
+        Menu {
+            Picker(strings("Tag"), selection: $chosenTag) {
+                Text(strings("All tasks")).tag(String?.none)
+                ForEach(tagGroups) { group in
+                    Text(verbatim: "#\(group.tag.name) (\(group.tasks.count))").tag(String?.some(group.id))
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Text(verbatim: "#\(tagGroup?.tag.name ?? "")")
+                .lineLimit(1)
+                .foregroundStyle(tagGroup == nil ? Color.secondary : Color.accentColor)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .frame(maxWidth: 90)
+        .fixedSize(horizontal: tagGroup == nil, vertical: true)
+        .help(strings("Show only the tasks with a tag"))
+        .accessibilityLabel(strings("Tag"))
+        .accessibilityValue(tagGroup?.tag.name ?? strings("All tasks"))
+    }
+
+    private var shownTasks: [TaskItem] {
+        let tasks = isFiltered ? dueTasks : tracker.openTasks
+        guard let tagGroup else { return tasks }
+        let ids = Set(tagGroup.tasks.map(\.id))
+        return tasks.filter { ids.contains($0.id) }
     }
 
     private var dueTasks: [TaskItem] { tracker.tasksDue(by: today) }
@@ -174,7 +218,7 @@ struct TaskListView: View {
     }
 
     private var numberedTasks: [TaskItem] {
-        Array((isFiltered ? dueTasks : TaskSearch.tasks(tracker.openTasks, matching: query)).prefix(9))
+        Array(TaskSearch.tasks(shownTasks, matching: query).prefix(9))
     }
 
     private func pickTask(_ number: Int) {
@@ -244,6 +288,7 @@ struct TaskListView: View {
         if task != nil {
             newTitle = ""
             showsDueOnly = false
+            chosenTag = nil
         }
         return task
     }
@@ -254,6 +299,7 @@ struct TaskListView: View {
         if titles.count > 1 {
             tracker.addTasks(titled: titles, today: today)
             showsDueOnly = false
+            chosenTag = nil
             newTitle = ""
         } else {
             newTitle = titles.first ?? ""
