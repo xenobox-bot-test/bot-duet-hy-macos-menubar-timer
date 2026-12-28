@@ -53,9 +53,9 @@ final class RemoveSessionTests: XCTestCase {
         let items = TaskFocus.breakdown(of: tracker.data, days: 1, endingAt: start, calendar: calendar)
         XCTAssertEqual(items.map(\.focusCount), [1])
         XCTAssertEqual(SessionCSV.text(from: tracker.data), [
-            "Ended at,Time zone,Type,Minutes,Task,Note",
-            "2026-12-25T10:00:00+09:00,Asia/Seoul,Short break,5,,",
-            "2026-12-25T11:00:00+09:00,Asia/Seoul,Focus,25,Write report,",
+            "Ended at,Time zone,Type,Minutes,Task,Note,Interruptions",
+            "2026-12-25T10:00:00+09:00,Asia/Seoul,Short break,5,,,",
+            "2026-12-25T11:00:00+09:00,Asia/Seoul,Focus,25,Write report,,",
             ""
         ].joined(separator: "\r\n"))
 

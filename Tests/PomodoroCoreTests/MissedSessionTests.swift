@@ -143,8 +143,8 @@ final class MissedSessionTests: XCTestCase {
         tracker.addMissedSession(missed(65), at: now)
         XCTAssertEqual(tracker.data.sessions.map(\.timeZoneIdentifier), ["Asia/Seoul", "America/New_York"])
         XCTAssertEqual(SessionCSV.text(from: tracker.data).components(separatedBy: "\r\n").dropFirst().dropLast(), [
-            "2026-12-25T00:05:00+09:00,Asia/Seoul,Focus,25,,",
-            "2026-12-24T11:05:00-05:00,America/New_York,Focus,25,,"
+            "2026-12-25T00:05:00+09:00,Asia/Seoul,Focus,25,,,",
+            "2026-12-24T11:05:00-05:00,America/New_York,Focus,25,,,"
         ])
         let christmasInNewYork = midnight.addingTimeInterval(20 * 3600)
         XCTAssertEqual(statistics(christmasInNewYork, in: "America/New_York").focusCount, 1)
