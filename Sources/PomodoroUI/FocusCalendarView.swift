@@ -42,6 +42,12 @@ struct FocusCalendarView: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            if let best = BestDay(sessions: sessions) {
+                Button(best.text(now: now, locale: locale, in: strings)) { onOpen(best.day) }
+                    .buttonStyle(.link)
+                    .font(.caption)
+                    .help(strings("Click a day to see its sessions"))
+            }
             HStack(alignment: .top, spacing: 3) {
                 ForEach(weeks, id: \.first?.day) { week in
                     VStack(spacing: 3) {

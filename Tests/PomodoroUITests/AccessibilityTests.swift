@@ -1354,6 +1354,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("hours few", few, in: english).contains { $0.contains("Most focus") })
     }
 
+    func testTwelveWeeksOpenTheBestDay() throws {
+        let sessions = [100.0, 3, 1].map {
+            SessionRecord(phase: .focus, duration: $0 * 60, endedAt: date - $0 * 24 * 3600)
+        }
+        var opened: [Date] = []
+        let view = FocusCalendarView(sessions: sessions, now: date, onOpen: { opened.append($0) }).frame(width: 268)
+        _ = read("best day en", view, in: english, after: [.press("Best day: Jan 29, 1 h 40 min")])
+        XCTAssertEqual(opened, [Calendar.autoupdatingCurrent.startOfDay(for: date - 100 * 24 * 3600)])
+        assertReads(read("best day ko", view, in: try korean()), ["가장 많이 집중한 날: 1월 29일, 1시간 40분"])
+        let few = FocusCalendarView(sessions: Array(sessions.dropFirst()), now: date).frame(width: 268)
+        XCTAssertFalse(read("best day few", few, in: english).contains { $0.contains("Best day") })
+    }
+
     func testTwelveWeeksSayWhichWeekdayHasTheMostFocus() throws {
         let sessions = [17.0, 16, 10, 3].map {
             SessionRecord(phase: .focus, duration: 3000, endedAt: date - $0 * 24 * 3600)
