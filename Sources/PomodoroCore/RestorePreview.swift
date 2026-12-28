@@ -26,7 +26,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .screenOn: return strings("Keep the screen on during focus")
             case .streakOverWeekends: return strings("Keep the streak over weekends")
             case .floatingTimer: return strings("Keep a small timer on screen")
-            case .globalShortcut: return strings("Start and pause with ⌃⌥⌘P")
+            case .globalShortcut: return strings("Use ⌃⌥⌘P and ⌃⌥⌘N in any app")
             }
         }
     }

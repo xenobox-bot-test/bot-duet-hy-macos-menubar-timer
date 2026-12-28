@@ -1,0 +1,114 @@
+import AppKit
+import PomodoroCore
+import SwiftUI
+
+@MainActor
+public final class QuickEntry {
+    private let tracker: Tracker
+    private(set) var panel: NSPanel?
+    private var resignObserver: NSObjectProtocol?
+
+    public init(tracker: Tracker) {
+        self.tracker = tracker
+    }
+
+    public func toggle() {
+        if panel == nil { open() } else { close() }
+    }
+
+    private func open() {
+        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker) { [weak self] in self?.close() })
+        let panel = KeyPanel(
+            contentRect: NSRect(origin: .zero, size: content.fittingSize),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.contentView = content
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
+        if let area = NSScreen.main?.visibleFrame {
+            panel.setFrameOrigin(NSPoint(
+                x: area.midX - panel.frame.width / 2,
+                y: area.minY + area.height * 0.7
+            ))
+        }
+        self.panel = panel
+        panel.makeKeyAndOrderFront(nil)
+        focusField()
+        Task { focusField() }
+        resignObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification,
+            object: panel,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        }
+    }
+
+    private func focusField() {
+        guard let panel, !(panel.firstResponder is NSTextView) else { return }
+        panel.contentView?.layoutSubtreeIfNeeded()
+        if let content = panel.contentView, let field = Self.field(in: content) { panel.makeFirstResponder(field) }
+    }
+
+    private static func field(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable { return field }
+        for subview in view.subviews {
+            if let found = field(in: subview) { return found }
+        }
+        return nil
+    }
+
+    private func close() {
+        if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
+        resignObserver = nil
+        let closing = panel
+        panel = nil
+        closing?.close()
+    }
+}
+
+private final class KeyPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
+struct QuickEntryView: View {
+    @Environment(\.strings) private var strings
+    let tracker: Tracker
+    @State var title = ""
+    let close: () -> Void
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                TextField(strings("Add a task"), text: $title)
+                    .textFieldStyle(.plain)
+                    .font(.title3)
+                    .focused($isFocused)
+                    .onSubmit(add)
+                    .onExitCommand(perform: close)
+                    .accessibilityLabel(strings("Add a task"))
+                Button(strings("Add"), action: add)
+                    .disabled(TypedTask(title) == nil)
+            }
+            Text(strings("/3 plans 3 sessions, @fri sets the due date"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .frame(width: 380)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .onAppear { isFocused = true }
+    }
+
+    private func add() {
+        if tracker.addTask(titled: title) != nil { close() }
+    }
+}

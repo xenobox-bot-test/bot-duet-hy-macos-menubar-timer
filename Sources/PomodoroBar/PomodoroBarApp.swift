@@ -71,14 +71,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let notifier = SessionNotifier()
     private let napGuard = ActivityGuard(.userInitiatedAllowingIdleSystemSleep, reason: "A Pomodoro session is running")
     private let screenGuard = ActivityGuard(.idleDisplaySleepDisabled, reason: "Keeping the screen on during focus")
-    private var toggleHotKey: GlobalHotKey?
+    private lazy var quickEntry = QuickEntry(tracker: model.tracker)
+    private var hotKeys: [GlobalHotKey] = []
     private var wakeObserver: NSObjectProtocol?
     private var lockObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
-        useHotKey(preferences.usesGlobalShortcut)
-        preferences.onGlobalShortcutChange = { [weak self] in self?.useHotKey($0) }
+        useHotKeys(preferences.usesGlobalShortcut)
+        preferences.onGlobalShortcutChange = { [weak self] in self?.useHotKeys($0) }
         floatingTimer.setVisible(preferences.showsFloatingTimer)
         preferences.onFloatingTimerChange = { [weak self] in self?.floatingTimer.setVisible($0) }
         notifier.onStart = { [weak self] in self?.model.accept($0) }
@@ -104,14 +105,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func useHotKey(_ isOn: Bool) {
-        toggleHotKey = isOn
-            ? GlobalHotKey(
-                keyCode: kVK_ANSI_P,
-                modifiers: controlKey | optionKey | cmdKey,
-                action: model.controller.toggle
-            )
-            : nil
+    private func useHotKeys(_ isOn: Bool) {
+        let modifiers = controlKey | optionKey | cmdKey
+        hotKeys = isOn
+            ? [
+                GlobalHotKey(keyCode: kVK_ANSI_P, modifiers: modifiers, action: model.controller.toggle),
+                GlobalHotKey(keyCode: kVK_ANSI_N, modifiers: modifiers, action: quickEntry.toggle)
+            ]
+            : []
     }
 
     func applicationWillTerminate(_ notification: Notification) {
