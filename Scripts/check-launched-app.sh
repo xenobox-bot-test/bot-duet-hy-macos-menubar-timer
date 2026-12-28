@@ -108,4 +108,5 @@ check_windows lock
 check_windows paste
 check_windows drag
 check_windows files "$files"
+check_windows end-time
 quit
