@@ -37,9 +37,10 @@ struct AppWindowCheck {
         case "paste": try check.pasteTasks()
         case "drag": try check.dragTasks()
         case "end-time": try check.pickEndTime()
+        case "quick-entry": try check.addTaskFromAnotherApp()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|files <folder>")
         }
     }
 
@@ -103,7 +104,7 @@ struct AppWindowCheck {
     }
 
     private func setShortcut(isOn: Bool) throws {
-        try set("Start and pause with ⌃⌥⌘P", isOn: isOn)
+        try set("Use ⌃⌥⌘P and ⌃⌥⌘N in any app", isOn: isOn)
     }
 
     private func useSmallTimer() throws {
@@ -226,6 +227,21 @@ struct AppWindowCheck {
         }
         try click(try named("Finish editing"))
         Self.report("due date picked from the menu")
+    }
+
+    private func addTaskFromAnotherApp() throws {
+        let store = TrackerStore.applicationSupport()
+        try bringFinderForward()
+        press(45, [.maskControl, .maskAlternate, .maskCommand])
+        try require("quick entry") { smallTimerFrame }
+        try require("focus in the quick entry") { focused.flatMap(role) == kAXTextFieldRole ? true : nil }
+        type("From Finder /2")
+        press(36, [])
+        try require("saved task from another app") {
+            (try? store.load())?.tasks.last.map { $0.title == "From Finder" && $0.estimatedFocuses == 2 } == true ? true : nil
+        }
+        try require("closed quick entry") { smallTimerFrame == nil ? true : nil }
+        try expect("task added with \(frontApp) in front", frontApp == "Finder")
     }
 
     private func pickEndTime() throws {
@@ -628,6 +644,7 @@ struct AppWindowCheck {
         guard wait({ found = value(); return found != nil }), let found else {
             Self.report("front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
             Self.report("app windows \(windowsOnScreen)")
+            Self.report("focused element \(focused.flatMap(role) ?? "none") \(focused.map(names) ?? [])")
             children(root).filter { role($0) != kAXMenuBarRole }.forEach { print(outline($0)) }
             throw CheckFailure(description: "no \(name)")
         }

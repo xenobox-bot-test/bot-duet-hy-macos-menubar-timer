@@ -141,7 +141,7 @@
 "Icon, time left, and task" = "Icon, time left, and task";
 "Play a sound with alerts" = "Play a sound with alerts";
 "Alert 1 minute before focus ends" = "Alert 1 minute before focus ends";
-"Start and pause with ⌃⌥⌘P" = "Start and pause with ⌃⌥⌘P";
+"Use ⌃⌥⌘P and ⌃⌥⌘N in any app" = "Use ⌃⌥⌘P and ⌃⌥⌘N in any app";
 "Remind me 5 minutes after a break" = "Remind me 5 minutes after a break";
 "Only if focus has not started" = "Only if focus has not started";
 "Your break ended %lld minutes ago" = "Your break ended %lld minutes ago";
@@ -152,7 +152,10 @@
 "Weekend days with focus still count" = "Weekend days with focus still count";
 "Pause focus when the screen locks" = "Pause focus when the screen locks";
 "Breaks keep running" = "Breaks keep running";
-"Works from any app" = "Works from any app";
+"The first starts and pauses, the second adds a task" = "The first starts and pauses, the second adds a task";
+"Add" = "Add";
+"/3 plans 3 sessions, @fri sets the due date" = "/3 plans 3 sessions, @fri sets the due date";
+"Add a task from any app" = "Add a task from any app";
 "1 minute of focus left" = "1 minute of focus left";
 "Time to wrap up: %@" = "Time to wrap up: %@";
 "Time to wrap up." = "Time to wrap up.";
@@ -260,7 +263,7 @@
 "Add the task and start focus" = "Add the task and start focus";
 "Turn the chart by 7 days" = "Turn the chart by 7 days";
 "Open the settings" = "Open the settings";
-"Except for ⌃⌥⌘P, they work while the timer is open" = "Except for ⌃⌥⌘P, they work while the timer is open";
+"Only the ⌃⌥⌘ ones work while the timer is closed" = "Only the ⌃⌥⌘ ones work while the timer is closed";
 "They work while the timer is open" = "They work while the timer is open";
 "Continue" = "Continue";
 "Goes on from where focus stopped" = "Goes on from where focus stopped";

@@ -32,6 +32,17 @@ final class GlobalHotKeyTests: XCTestCase {
         XCTAssertFalse(controller.timer.isRunning)
     }
 
+    func testEachShortcutRunsOnlyItsOwnAction() throws {
+        var pressed: [Int] = []
+        let hotKeys = [kVK_ANSI_P, kVK_ANSI_N].map { key in
+            GlobalHotKey(keyCode: key, modifiers: controlKey | optionKey | cmdKey) { pressed.append(key) }
+        }
+        XCTAssertEqual(hotKeys.map(\.isRegistered), [true, true])
+        for key in [kVK_ANSI_P, kVK_ANSI_N, kVK_ANSI_P] { XCTAssertEqual(try send(key), noErr) }
+        XCTAssertEqual(pressed, [kVK_ANSI_P, kVK_ANSI_N, kVK_ANSI_P])
+        XCTAssertEqual(try send(kVK_ANSI_K), OSStatus(eventNotHandledErr))
+    }
+
     func testChoiceSurvivesRelaunchAndIsAnnouncedOnce() throws {
         let suite = "GlobalHotKeyTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -52,10 +63,21 @@ final class GlobalHotKeyTests: XCTestCase {
         XCTAssertEqual(try send(), noErr)
     }
 
-    private func send() throws -> OSStatus {
+    private func send(_ key: Int = kVK_ANSI_P) throws -> OSStatus {
         var event: EventRef?
         XCTAssertEqual(
             CreateEvent(nil, OSType(kEventClassKeyboard), UInt32(kEventHotKeyPressed), 0, 0, &event),
+            noErr
+        )
+        var id = EventHotKeyID(signature: GlobalHotKey.signature, id: UInt32(key))
+        XCTAssertEqual(
+            SetEventParameter(
+                event,
+                EventParamName(kEventParamDirectObject),
+                EventParamType(typeEventHotKeyID),
+                MemoryLayout<EventHotKeyID>.size,
+                &id
+            ),
             noErr
         )
         return SendEventToEventTarget(try XCTUnwrap(event), GetApplicationEventTarget())

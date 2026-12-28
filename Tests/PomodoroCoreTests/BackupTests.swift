@@ -152,7 +152,7 @@ final class BackupTests: XCTestCase {
             "Tasks: 2 now, 1 in the file",
             "Sessions: 3 now, 1 in the file",
             "Only here now and will be removed: tasks 1, sessions 2",
-            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Pause focus when the screen locks, Keep the screen on during focus, Keep the streak over weekends, Keep a small timer on screen, Start and pause with ⌃⌥⌘P",
+            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Pause focus when the screen locks, Keep the screen on during focus, Keep the streak over weekends, Keep a small timer on screen, Use ⌃⌥⌘P and ⌃⌥⌘N in any app",
             "Your current records and settings are kept in a separate file, so you can undo this."
         ])
         XCTAssertEqual(app.backup.currentBackup(), before)

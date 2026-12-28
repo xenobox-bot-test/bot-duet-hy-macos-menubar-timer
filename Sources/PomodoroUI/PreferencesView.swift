@@ -41,11 +41,11 @@ struct PreferencesView: View {
                 set: { preferences.setKeepsStreakOverWeekends($0) }
             ))
             .help(strings("Weekend days with focus still count"))
-            Toggle(strings("Start and pause with ⌃⌥⌘P"), isOn: Binding(
+            Toggle(strings("Use ⌃⌥⌘P and ⌃⌥⌘N in any app"), isOn: Binding(
                 get: { preferences.usesGlobalShortcut },
                 set: { preferences.setUsesGlobalShortcut($0) }
             ))
-            .help(strings("Works from any app"))
+            .help(strings("The first starts and pauses, the second adds a task"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
