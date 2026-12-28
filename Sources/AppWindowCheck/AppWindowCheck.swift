@@ -210,6 +210,7 @@ struct AppWindowCheck {
         Self.report("tasks are still picked by a click")
         try pickDueDate(for: "Stay here", in: store)
         try pickFocusLength(for: "Stay here", in: store)
+        try writeNote(for: "Stay here", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
@@ -241,6 +242,22 @@ struct AppWindowCheck {
             (try? store.load())?.tasks.last { $0.title == title }?.focusMinutes == 50 ? true : nil
         }
         Self.report("focus length picked with a right click")
+    }
+
+    private func writeNote(for title: String, in store: TrackerStore) throws {
+        try click(try named(title), with: .right)
+        try click(try require("note in the menu") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Write a note") && frame(of: $0)?.isEmpty == false }
+        })
+        _ = try named("Note for \(title)")
+        try require("focus in the note") { focused.map(names)?.contains("Note") == true ? true : nil }
+        type("Ask Mina")
+        press(36, [])
+        try require("saved note") {
+            (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina" ? true : nil
+        }
+        _ = try named("Edit the note of \(title)")
+        Self.report("note written with the keyboard")
     }
 
     private func addTaskFromAnotherApp() throws {
