@@ -286,3 +286,5 @@
 "Show only the tasks with a tag" = "태그가 같은 작업만 보기";
 "Do it again" = "다시 하기";
 "Added %@" = "%@ 작업을 더했어요";
+"Best day: today, %@" = "가장 많이 집중한 날: 오늘, %@";
+"Best day: %@, %@" = "가장 많이 집중한 날: %@, %@";
