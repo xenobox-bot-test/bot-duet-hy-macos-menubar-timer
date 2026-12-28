@@ -73,6 +73,7 @@ struct PreferencesView: View {
         case .minutesLeft: return strings("Icon and minutes left")
         case .timeLeft: return strings("Icon and time left")
         case .endTime: return strings("Icon and end time")
+        case .today: return strings("Icon, time left, and today")
         case .task: return strings("Icon, time left, and task")
         }
     }

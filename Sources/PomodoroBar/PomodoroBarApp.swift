@@ -21,7 +21,8 @@ struct PomodoroBarApp: App {
             MenuBarLabel(
                 controller: delegate.model.controller,
                 tracker: delegate.model.tracker,
-                preferences: delegate.preferences
+                preferences: delegate.preferences,
+                goal: delegate.goal
             )
         }
         .menuBarExtraStyle(.window)

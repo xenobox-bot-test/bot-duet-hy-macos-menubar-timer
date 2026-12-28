@@ -304,6 +304,22 @@ final class AccessibilityTests: XCTestCase {
         ])
     }
 
+    func testMenuBarLabelCountsTheSessionsOfToday() throws {
+        preferences.setMenuBarContent(.today)
+        let goal = DailyGoal(defaults: defaults)
+        let label = MenuBarLabel(controller: controller, tracker: tracker, preferences: preferences, goal: goal)
+        for daysAgo in [2.0, 0, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
+        }
+        assertReads(read("menu bar today en", label, in: english), ["Focus, 25 minutes, Today 2 sessions, 50 min"])
+        goal.setTarget(8)
+        assertReads(read("menu bar goal en", label, in: english), ["Focus, 25 minutes, Today 2 of 8 sessions"])
+        assertReads(read("menu bar goal ko", label, in: try korean()), ["집중, 25분, 오늘 8회 중 2회"])
+        assertShows(try ScreenReader.read("menu bar goal", label), ["25:00", "2/8"])
+        preferences.setMenuBarContent(.timeLeft)
+        XCTAssertFalse(read("menu bar without today", label, in: english).contains { $0.contains("Today") })
+    }
+
     func testMenuBarLabelTellsAPausedTimerFromARunningOne() throws {
         for content in MenuBarContent.allCases {
             preferences.setMenuBarContent(content)
