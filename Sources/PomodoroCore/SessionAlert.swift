@@ -3,12 +3,21 @@ public struct SessionAlert: Equatable, Sendable {
     public let body: String
     public let startOffer: StartOffer?
     public let offersMoreTime: Bool
+    public private(set) var offersResume = false
 
     public init(focusEndingSoonOn taskTitle: String?, offersMoreTime: Bool = false, strings: Strings = .main) {
         title = strings("1 minute of focus left")
         body = taskTitle.map { strings("Time to wrap up: \($0)") } ?? strings("Time to wrap up.")
         startOffer = nil
         self.offersMoreTime = offersMoreTime
+    }
+
+    public init(focusPausedFor minutes: Int, taskTitle: String?, strings: Strings = .main) {
+        title = strings("Focus has been paused for \(minutes) minutes")
+        body = Self.readyToFocus(on: taskTitle, in: strings)
+        startOffer = nil
+        offersMoreTime = false
+        offersResume = true
     }
 
     public init(minutesSinceBreak minutes: Int, taskTitle: String?, startOffer: StartOffer, strings: Strings = .main) {

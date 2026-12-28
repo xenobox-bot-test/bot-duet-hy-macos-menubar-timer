@@ -45,6 +45,7 @@ public final class BackupManager {
                 playsAlertSound: preferences.playsAlertSound,
                 warnsBeforeEnd: preferences.warnsBeforeEnd,
                 remindsAfterBreak: preferences.remindsAfterBreak,
+                remindsWhenPaused: preferences.remindsWhenPaused,
                 pausesWhenLocked: preferences.pausesWhenLocked,
                 keepsScreenOn: preferences.keepsScreenOn,
                 keepsStreakOverWeekends: preferences.keepsStreakOverWeekends,
@@ -88,6 +89,7 @@ public final class BackupManager {
         preferences.setPlaysAlertSound(backup.settings.playsAlertSound)
         if let warns = backup.settings.warnsBeforeEnd { preferences.setWarnsBeforeEnd(warns) }
         if let reminds = backup.settings.remindsAfterBreak { preferences.setRemindsAfterBreak(reminds) }
+        if let reminds = backup.settings.remindsWhenPaused { preferences.setRemindsWhenPaused(reminds) }
         if let pauses = backup.settings.pausesWhenLocked { preferences.setPausesWhenLocked(pauses) }
         if let keeps = backup.settings.keepsScreenOn { preferences.setKeepsScreenOn(keeps) }
         if let keeps = backup.settings.keepsStreakOverWeekends { preferences.setKeepsStreakOverWeekends(keeps) }

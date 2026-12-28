@@ -8,6 +8,7 @@ public final class AppPreferences {
     static let playsAlertSoundKey = "playsAlertSound"
     static let warnsBeforeEndKey = "warnsBeforeEnd"
     static let remindsAfterBreakKey = "remindsAfterBreak"
+    static let remindsWhenPausedKey = "remindsWhenPaused"
     static let pausesWhenLockedKey = "pausesWhenLocked"
     static let keepsScreenOnKey = "keepsScreenOn"
     static let keepsStreakOverWeekendsKey = "keepsStreakOverWeekends"
@@ -18,6 +19,7 @@ public final class AppPreferences {
     public private(set) var playsAlertSound: Bool
     public private(set) var warnsBeforeEnd: Bool
     public private(set) var remindsAfterBreak: Bool
+    public private(set) var remindsWhenPaused: Bool
     public private(set) var pausesWhenLocked: Bool
     public private(set) var keepsScreenOn: Bool
     public private(set) var keepsStreakOverWeekends: Bool
@@ -34,6 +36,7 @@ public final class AppPreferences {
         playsAlertSound = defaults.object(forKey: Self.playsAlertSoundKey) as? Bool ?? true
         warnsBeforeEnd = defaults.bool(forKey: Self.warnsBeforeEndKey)
         remindsAfterBreak = defaults.bool(forKey: Self.remindsAfterBreakKey)
+        remindsWhenPaused = defaults.bool(forKey: Self.remindsWhenPausedKey)
         pausesWhenLocked = defaults.bool(forKey: Self.pausesWhenLockedKey)
         keepsScreenOn = defaults.bool(forKey: Self.keepsScreenOnKey)
         keepsStreakOverWeekends = defaults.bool(forKey: Self.keepsStreakOverWeekendsKey)
@@ -59,6 +62,11 @@ public final class AppPreferences {
     public func setRemindsAfterBreak(_ reminds: Bool) {
         remindsAfterBreak = reminds
         defaults.set(reminds, forKey: Self.remindsAfterBreakKey)
+    }
+
+    public func setRemindsWhenPaused(_ reminds: Bool) {
+        remindsWhenPaused = reminds
+        defaults.set(reminds, forKey: Self.remindsWhenPausedKey)
     }
 
     public func setPausesWhenLocked(_ pauses: Bool) {

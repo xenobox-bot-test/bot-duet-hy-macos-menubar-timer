@@ -8,6 +8,7 @@ public struct RestorePreview: Equatable, Sendable {
         case alertSound
         case warningBeforeEnd
         case reminderAfterBreak
+        case reminderWhenPaused
         case pauseWhenLocked
         case screenOn
         case streakOverWeekends
@@ -22,6 +23,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .alertSound: return strings("Play a sound with alerts")
             case .warningBeforeEnd: return strings("Alert 1 minute before focus ends")
             case .reminderAfterBreak: return strings("Remind me 5 minutes after a break")
+            case .reminderWhenPaused: return strings("Remind me after a 10-minute pause")
             case .pauseWhenLocked: return strings("Pause focus when the screen locks")
             case .screenOn: return strings("Keep the screen on during focus")
             case .streakOverWeekends: return strings("Keep the streak over weekends")
@@ -66,6 +68,7 @@ public struct RestorePreview: Equatable, Sendable {
             before.playsAlertSound == after.playsAlertSound ? nil : .alertSound,
             before.warnsBeforeEnd == after.warnsBeforeEnd ?? before.warnsBeforeEnd ? nil : .warningBeforeEnd,
             before.remindsAfterBreak == after.remindsAfterBreak ?? before.remindsAfterBreak ? nil : .reminderAfterBreak,
+            before.remindsWhenPaused == after.remindsWhenPaused ?? before.remindsWhenPaused ? nil : .reminderWhenPaused,
             before.pausesWhenLocked == after.pausesWhenLocked ?? before.pausesWhenLocked ? nil : .pauseWhenLocked,
             before.keepsScreenOn == after.keepsScreenOn ?? before.keepsScreenOn ? nil : .screenOn,
             before.keepsStreakOverWeekends == after.keepsStreakOverWeekends ?? before.keepsStreakOverWeekends

@@ -4,6 +4,7 @@ import Foundation
 public final class AppModel {
     public nonisolated static let moreMinutes = 5
     static let reminderMinutes = 5
+    static let pausedReminderMinutes = 10
     static let longestReminderDelay: TimeInterval = 300
 
     public let controller: TimerController
@@ -11,10 +12,12 @@ public final class AppModel {
     private let postAlert: (SessionAlert) -> Void
     private let setKeepAwake: (Bool) -> Void
     private let remindsAfterBreak: () -> Bool
+    private let remindsWhenPaused: () -> Bool
     private let keepsScreenOn: () -> Bool
     private let setScreenOn: (Bool) -> Void
     private var isScreenKeptOn = false
     private var missedStart: StartOffer?
+    private var isWaitingForResume = false
 
     public init(
         controller: TimerController,
@@ -24,6 +27,7 @@ public final class AppModel {
         setKeepAwake: @escaping (Bool) -> Void,
         warnsBeforeEnd: @escaping () -> Bool = { false },
         remindsAfterBreak: @escaping () -> Bool = { false },
+        remindsWhenPaused: @escaping () -> Bool = { false },
         dailyGoal: @escaping () -> Int = { 0 },
         keepsScreenOn: @escaping () -> Bool = { false },
         setScreenOn: @escaping (Bool) -> Void = { _ in }
@@ -33,11 +37,16 @@ public final class AppModel {
         self.postAlert = postAlert
         self.setKeepAwake = setKeepAwake
         self.remindsAfterBreak = remindsAfterBreak
+        self.remindsWhenPaused = remindsWhenPaused
         self.keepsScreenOn = keepsScreenOn
         self.setScreenOn = setScreenOn
         controller.onTimerChange = saveTimer
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
-        controller.onRunningChange = setKeepAwake
+        controller.onRunningChange = { [weak self, unowned controller] isRunning in
+            let waits = !isRunning && controller.timer.phase == .focus && controller.timer.isPaused && remindsWhenPaused()
+            self?.isWaitingForResume = waits
+            setKeepAwake(isRunning || waits)
+        }
         controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
         controller.onFocusEndingSoon = { [unowned controller] in
             guard warnsBeforeEnd() else { return }
@@ -85,10 +94,16 @@ public final class AppModel {
         controller.changeLength(byMinutes: Self.moreMinutes)
     }
 
+    public func resumeFocus() {
+        controller.refresh()
+        if controller.timer.phase == .focus, controller.timer.isPaused { controller.toggle() }
+    }
+
     public func tick() {
         controller.refresh()
         tracker.reopenDailyTasks(at: controller.now)
         remindOfMissedStart()
+        remindOfPause()
         updateScreen()
         tracker.retryFailedSave(at: controller.now)
     }
@@ -114,6 +129,17 @@ public final class AppModel {
         guard completion.phase.isBreak, let offer, remindsAfterBreak() else { return }
         missedStart = offer
         setKeepAwake(true)
+    }
+
+    private func remindOfPause() {
+        guard isWaitingForResume else { return }
+        let since = controller.timer.phase == .focus && remindsWhenPaused() ? controller.pausedSince : nil
+        let late = since.map { controller.now.timeIntervalSince($0) - TimeInterval(Self.pausedReminderMinutes * 60) }
+        if let late, late < 0 { return }
+        isWaitingForResume = false
+        if !controller.timer.isRunning, missedStart == nil { setKeepAwake(false) }
+        guard let late, late <= Self.longestReminderDelay else { return }
+        postAlert(SessionAlert(focusPausedFor: Self.pausedReminderMinutes, taskTitle: tracker.activeTask?.title))
     }
 
     private func remindOfMissedStart() {
