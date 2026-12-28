@@ -20,6 +20,7 @@ final class QuickEntryTests: XCTestCase {
         XCTAssertTrue(panel.isVisible)
         XCTAssertTrue(panel.canBecomeKey)
         XCTAssertEqual(panel.level, .floating)
+        XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
         XCTAssertTrue(try XCTUnwrap(NSScreen.main).visibleFrame.contains(panel.frame))
         entry.toggle()
         XCTAssertNil(entry.panel)

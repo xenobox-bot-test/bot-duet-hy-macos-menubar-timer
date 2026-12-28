@@ -7,28 +7,20 @@ public final class QuickEntry {
     private let tracker: Tracker
     private(set) var panel: NSPanel?
     private var resignObserver: NSObjectProtocol?
-    private var previousApp: NSRunningApplication?
 
     public init(tracker: Tracker) {
         self.tracker = tracker
     }
 
     public func toggle() {
-        if panel == nil { open() } else { closeAndGoBack() }
-    }
-
-    private func closeAndGoBack() {
-        close()
-        guard let previousApp, previousApp != .current else { return }
-        NSApplication.shared.yieldActivation(to: previousApp)
-        previousApp.activate(from: .current)
+        if panel == nil { open() } else { close() }
     }
 
     private func open() {
-        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker) { [weak self] in self?.closeAndGoBack() })
+        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker) { [weak self] in self?.close() })
         let panel = KeyPanel(
             contentRect: NSRect(origin: .zero, size: content.fittingSize),
-            styleMask: .borderless,
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
@@ -47,9 +39,9 @@ public final class QuickEntry {
             ))
         }
         self.panel = panel
-        previousApp = NSWorkspace.shared.frontmostApplication
-        NSApplication.shared.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
+        focusField()
+        Task { focusField() }
         resignObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didResignKeyNotification,
             object: panel,
@@ -57,6 +49,20 @@ public final class QuickEntry {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.close() }
         }
+    }
+
+    private func focusField() {
+        guard let panel, !(panel.firstResponder is NSTextView) else { return }
+        panel.contentView?.layoutSubtreeIfNeeded()
+        if let content = panel.contentView, let field = Self.field(in: content) { panel.makeFirstResponder(field) }
+    }
+
+    private static func field(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable { return field }
+        for subview in view.subviews {
+            if let found = field(in: subview) { return found }
+        }
+        return nil
     }
 
     private func close() {

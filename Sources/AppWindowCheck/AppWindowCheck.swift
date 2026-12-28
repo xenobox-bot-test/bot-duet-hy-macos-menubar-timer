@@ -234,15 +234,14 @@ struct AppWindowCheck {
         try bringFinderForward()
         press(45, [.maskControl, .maskAlternate, .maskCommand])
         try require("quick entry") { smallTimerFrame }
-        try require("app ready for typing") { app.isActive && focused != nil ? true : nil }
+        try require("focus in the quick entry") { focused.flatMap(role) == kAXTextFieldRole ? true : nil }
         type("From Finder /2")
         press(36, [])
         try require("saved task from another app") {
             (try? store.load())?.tasks.last.map { $0.title == "From Finder" && $0.estimatedFocuses == 2 } == true ? true : nil
         }
         try require("closed quick entry") { smallTimerFrame == nil ? true : nil }
-        try require("Finder in front again") { frontApp == "Finder" ? true : nil }
-        try expect("task added from another app", true)
+        try expect("task added with \(frontApp) in front", frontApp == "Finder")
     }
 
     private func pickEndTime() throws {
@@ -645,6 +644,7 @@ struct AppWindowCheck {
         guard wait({ found = value(); return found != nil }), let found else {
             Self.report("front app \(frontApp), focused window \(focusedWindowTitle ?? "none")")
             Self.report("app windows \(windowsOnScreen)")
+            Self.report("focused element \(focused.flatMap(role) ?? "none") \(focused.map(names) ?? [])")
             children(root).filter { role($0) != kAXMenuBarRole }.forEach { print(outline($0)) }
             throw CheckFailure(description: "no \(name)")
         }
