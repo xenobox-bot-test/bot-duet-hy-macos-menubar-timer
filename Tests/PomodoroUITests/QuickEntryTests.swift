@@ -1,0 +1,49 @@
+import AppKit
+import PomodoroCore
+@testable import PomodoroUI
+import XCTest
+
+@MainActor
+final class QuickEntryTests: XCTestCase {
+    private let folder = FileManager.default.temporaryDirectory
+        .appending(path: "QuickEntryTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    private lazy var tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    func testOpensOnTopReadyForTypingAndClosesAgain() throws {
+        let entry = QuickEntry(tracker: tracker)
+        entry.toggle()
+        let panel = try XCTUnwrap(entry.panel)
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertTrue(panel.canBecomeKey)
+        XCTAssertEqual(panel.level, .floating)
+        XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
+        XCTAssertTrue(try XCTUnwrap(NSScreen.main).visibleFrame.contains(panel.frame))
+        entry.toggle()
+        XCTAssertNil(entry.panel)
+        XCTAssertFalse(panel.isVisible)
+        entry.toggle()
+        XCTAssertNotNil(entry.panel)
+        entry.toggle()
+    }
+
+    func testAddsTheTypedTaskAndCloses() {
+        var closed = 0
+        let view = QuickEntryView(tracker: tracker, title: "Read book /3") { closed += 1 }
+        let lines = AccessibilityReader.read("quick entry", view, after: [.press("Add")])
+        XCTAssertTrue(lines.contains { $0.contains("Add a task") })
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Read book"])
+        XCTAssertEqual(tracker.data.tasks.map(\.estimatedFocuses), [3])
+        XCTAssertEqual(closed, 1)
+    }
+
+    func testAnEmptyTitleAddsNothing() {
+        var closed = 0
+        _ = AccessibilityReader.read("quick entry empty", QuickEntryView(tracker: tracker, title: " ") { closed += 1 }, after: [.press("Add")])
+        XCTAssertTrue(tracker.data.tasks.isEmpty)
+        XCTAssertEqual(closed, 0)
+    }
+}

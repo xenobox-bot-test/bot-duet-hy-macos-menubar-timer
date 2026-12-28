@@ -109,4 +109,5 @@ check_windows paste
 check_windows drag
 check_windows files "$files"
 check_windows end-time
+check_windows quick-entry
 quit

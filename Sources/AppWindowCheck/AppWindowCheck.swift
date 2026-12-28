@@ -37,9 +37,10 @@ struct AppWindowCheck {
         case "paste": try check.pasteTasks()
         case "drag": try check.dragTasks()
         case "end-time": try check.pickEndTime()
+        case "quick-entry": try check.addTaskFromAnotherApp()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|files <folder>")
         }
     }
 
@@ -103,7 +104,7 @@ struct AppWindowCheck {
     }
 
     private func setShortcut(isOn: Bool) throws {
-        try set("Start and pause with ⌃⌥⌘P", isOn: isOn)
+        try set("Use ⌃⌥⌘P and ⌃⌥⌘N in any app", isOn: isOn)
     }
 
     private func useSmallTimer() throws {
@@ -226,6 +227,24 @@ struct AppWindowCheck {
         }
         try click(try named("Finish editing"))
         Self.report("due date picked from the menu")
+    }
+
+    private func addTaskFromAnotherApp() throws {
+        let store = TrackerStore.applicationSupport()
+        try bringFinderForward()
+        press(45, [.maskControl, .maskAlternate, .maskCommand])
+        try require("quick entry") { smallTimerFrame }
+        try require("focused field") { () -> Bool? in
+            if focusedValue != nil { return true }
+            return find(in: root) { role($0) == kAXTextFieldRole && attribute(kAXFocusedAttribute, of: $0) == true } == nil ? nil : true
+        }
+        type("From Finder /2")
+        press(36, [])
+        try require("saved task from another app") {
+            (try? store.load())?.tasks.last.map { $0.title == "From Finder" && $0.estimatedFocuses == 2 } == true ? true : nil
+        }
+        try require("closed quick entry") { smallTimerFrame == nil ? true : nil }
+        try expect("task added with \(frontApp) in front", frontApp == "Finder")
     }
 
     private func pickEndTime() throws {

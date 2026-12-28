@@ -35,13 +35,14 @@ struct ShortcutList: View {
         ]
         if preferences.usesGlobalShortcut {
             list.insert(Shortcut(keys: "⌃⌥⌘P", name: strings("Start or pause from any app")), at: 1)
+            list.insert(Shortcut(keys: "⌃⌥⌘N", name: strings("Add a task from any app")), at: 2)
         }
         return list
     }
 
     private var note: String {
         preferences.usesGlobalShortcut
-            ? strings("Except for ⌃⌥⌘P, they work while the timer is open")
+            ? strings("Only the ⌃⌥⌘ ones work while the timer is closed")
             : strings("They work while the timer is open")
     }
 

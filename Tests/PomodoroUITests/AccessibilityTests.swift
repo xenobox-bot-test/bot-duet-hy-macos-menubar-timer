@@ -324,19 +324,19 @@ final class AccessibilityTests: XCTestCase {
 
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Pause focus when the screen locks, 0", "Keep the screen on during focus, 0", "Keep the streak over weekends, 0", "Start and pause with ⌃⌥⌘P, 1"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Pause focus when the screen locks, 0", "Keep the screen on during focus, 0", "Keep the streak over weekends, 0", "Use ⌃⌥⌘P and ⌃⌥⌘N in any app, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
         preferences.setUsesGlobalShortcut(false)
-        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "집중하는 동안 화면 켜 두기, 0", "⌃⌥⌘P로 시작하고 멈추기, 0"])
+        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "집중하는 동안 화면 켜 두기, 0", "어느 앱에서나 ⌃⌥⌘P와 ⌃⌥⌘N 쓰기, 0"])
     }
 
     func testShortcutsAreListedInTheSettings() throws {
         let list = ShortcutList(preferences: preferences, isOpen: true).frame(width: 268)
         assertReads(read("shortcuts en", list, in: english), [
             "Keyboard shortcuts", "Start or pause, ⌘P", "Start or pause from any app, ⌃⌥⌘P", "Pick a task, ⌘1",
-            "Except for ⌃⌥⌘P, they work while the timer is open"
+            "Only the ⌃⌥⌘ ones work while the timer is closed"
         ])
         assertReads(read("shortcuts ko", list, in: try korean()), ["단축키", "시작하거나 멈추기, ⌘P", "작업 고르기, ⌘1"])
         assertShows(try ScreenReader.read("shortcuts", list), ["Keyboard shortcuts", "Skip to the next phase"])
