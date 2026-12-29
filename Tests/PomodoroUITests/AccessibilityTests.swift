@@ -696,6 +696,23 @@ final class AccessibilityTests: XCTestCase {
         }
     }
 
+    func testStepsOfANoteAreTickedInTheList() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        tracker.setNote("- Pack books\n- Call Mina", for: id)
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let steps = read("steps", list, in: english)
+        assertReads(steps, ["Edit the note of Move, 0 of 2 steps done", "Edit note, 0 of 2 steps done", "Mark Pack books as done"])
+        let ticked = read("step ticked", list, in: english, after: [.press("Mark Call Mina as done")])
+        assertReads(ticked, ["Edit note, 1 of 2 steps done", "Mark Pack books as done", "Mark Call Mina as not done"])
+        XCTAssertEqual(tracker.activeTask?.note, "- Pack books\n- [x] Call Mina")
+        assertReads(read("steps ko", list, in: try korean()), ["메모 고치기, 단계 2개 중 1개 끝냄", "Pack books"])
+        assertShows(try ScreenReader.read("steps", list), ["1 of 2 steps done", "Pack books", "Call Mina"])
+        tracker.setNote("Ring twice\n- Pack books", for: id)
+        assertReads(read("steps and text", list, in: english), ["Edit note, Ring twice", "Mark Pack books as done"])
+        let editing = read("steps edited", list, in: english, after: [.press("Edit note")])
+        assertReads(editing, ["Note, Ring twice", "Start a line with - to make a step"])
+    }
+
     func testOlderCompletedTasksAreDeletedApartFromThoseOfToday() throws {
         let ids = try ["Read book", "Call bank", "Write report"].map { try XCTUnwrap(tracker.addTask(titled: $0)).id }
         for (id, daysAgo) in zip(ids, [3.0, 1, 0]) { tracker.toggleDone(id, at: date - daysAgo * 24 * 3600) }

@@ -92,7 +92,7 @@ public final class Tracker {
     public func addAgain(_ id: UUID) -> TaskItem? {
         guard let old = data.tasks.first(where: { $0.id == id }), old.isDone, !old.isDaily else { return nil }
         var task = TaskItem(title: old.title, estimatedFocuses: old.estimatedFocuses, focusMinutes: old.focusMinutes)
-        task.note = old.note
+        task.note = old.note.map(TaskNote.reopening)
         data.tasks.append(task)
         if data.activeTaskID == nil { setActiveTask(task.id) }
         forgetTaskChange()
@@ -125,6 +125,11 @@ public final class Tracker {
         guard data.tasks[index].note != note else { return }
         data.tasks[index].note = note
         save()
+    }
+
+    public func toggleStep(_ step: TaskNote.Step.ID, for id: UUID) {
+        guard let note = data.tasks.first(where: { $0.id == id })?.note else { return }
+        setNote(TaskNote.toggling(step, in: note), for: id)
     }
 
     public func setEstimate(_ focuses: Int, for id: UUID) {
@@ -165,6 +170,7 @@ public final class Tracker {
         for index in due {
             data.tasks[index].isDone = false
             data.tasks[index].doneAt = nil
+            data.tasks[index].note = data.tasks[index].note.map(TaskNote.reopening)
             data.tasks[index].completedFocuses = 0
         }
         save()

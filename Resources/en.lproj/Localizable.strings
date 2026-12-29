@@ -316,3 +316,5 @@
 "%lld more minutes of focus" = "%lld more minutes of focus";
 "The break starts by itself after that, and the time is added to your focus" = "The break starts by itself after that, and the time is added to your focus";
 "Break at %@" = "Break at %@";
+"%lld of %lld steps done" = "%lld of %lld steps done";
+"Start a line with - to make a step. ⌥Return starts a new line." = "Start a line with - to make a step. ⌥Return starts a new line.";
