@@ -87,6 +87,24 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(chosen, ["Third"])
     }
 
+    func testDroppedTextAndLinksBecomeTitles() throws {
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name(frameName))
+        defer { pasteboard.releaseGlobally() }
+        func titles(_ contents: [NSPasteboard.PasteboardType: String]) -> [String] {
+            pasteboard.clearContents()
+            for (type, text) in contents { pasteboard.setString(text, forType: type) }
+            return DroppedTasks.titles(on: pasteboard)
+        }
+        XCTAssertEqual(titles([:]), [])
+        XCTAssertEqual(titles([.string: " \n "]), [])
+        XCTAssertEqual(titles([.string: "- Buy milk\n- Call bank\n"]), ["Buy milk", "Call bank"])
+        let link = "https://example.com/report"
+        XCTAssertEqual(titles([.URL: link, .string: link]), [link])
+        XCTAssertEqual(titles([.URL: link, .string: link, DroppedTasks.linkName: "Report\n"]), ["Report \(link)"])
+        XCTAssertEqual(titles([.URL: link, DroppedTasks.linkName: link]), [link])
+        XCTAssertEqual(titles([.URL: "file:///tmp/report.pdf", .string: "report.pdf"]), ["report.pdf"])
+    }
+
     func testMenuNamesTheTaskOnlyDuringFocus() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
         let folder = FileManager.default.temporaryDirectory.appending(path: frameName)

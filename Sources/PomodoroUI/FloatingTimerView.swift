@@ -7,6 +7,8 @@ public struct FloatingTimerView: View {
     let controller: TimerController
     let tracker: Tracker
     let preferences: AppPreferences
+    @State private var isDropTarget = false
+    @State private var added: String?
 
     public init(controller: TimerController, tracker: Tracker, preferences: AppPreferences) {
         self.controller = controller
@@ -21,17 +23,23 @@ public struct FloatingTimerView: View {
         SmallTimerMenu.actions(controller: controller, tracker: tracker, preferences: preferences, strings: strings)
     }
 
+    @MainActor private func add(_ titles: [String]) {
+        tracker.addTasks(titled: titles)
+        added = titles.count == 1 ? strings("Added \(titles[0])") : strings("Added \(titles.count) tasks")
+    }
+
     public var body: some View {
+        let caption = added ?? taskTitle
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: phase.symbolName)
                     .foregroundStyle(phase.tint)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(controller.remainingText)
-                        .font(.system(size: taskTitle == nil ? 22 : 18, weight: .semibold, design: .rounded))
+                        .font(.system(size: caption == nil ? 22 : 18, weight: .semibold, design: .rounded))
                         .monospacedDigit()
-                    if let taskTitle {
-                        Text(taskTitle)
+                    if let caption {
+                        Text(caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -39,7 +47,7 @@ public struct FloatingTimerView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .overlay { WindowDragArea(actions: actions) }
+            .overlay { WindowDragArea(actions: actions, addTasks: add, isTarget: { isDropTarget = $0 }) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(phase.title(in: strings))
             .accessibilityValue([controller.spokenRemaining(locale: locale), taskTitle].compactMap { $0 }.joined(separator: ", "))
@@ -66,6 +74,18 @@ public struct FloatingTimerView: View {
                 .accessibilityHidden(true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            if isDropTarget {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+        }
+        .task(id: added) {
+            guard added != nil else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { added = nil }
+        }
     }
 
     private func button(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {

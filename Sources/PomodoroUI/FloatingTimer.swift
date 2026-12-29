@@ -57,15 +57,46 @@ public final class FloatingTimer {
 
 struct WindowDragArea: NSViewRepresentable {
     var actions: @MainActor () -> [MenuAction] = { [] }
+    var addTasks: @MainActor ([String]) -> Void = { _ in }
+    var isTarget: @MainActor (Bool) -> Void = { _ in }
 
-    func makeNSView(context: Context) -> DragView { DragView() }
+    func makeNSView(context: Context) -> DragView {
+        let view = DragView()
+        view.registerForDraggedTypes(DroppedTasks.types)
+        return view
+    }
 
     func updateNSView(_ view: DragView, context: Context) {
         view.actions = actions
+        view.addTasks = addTasks
+        view.isTarget = isTarget
     }
 
     final class DragView: NSView {
         var actions: @MainActor () -> [MenuAction] = { [] }
+        var addTasks: @MainActor ([String]) -> Void = { _ in }
+        var isTarget: @MainActor (Bool) -> Void = { _ in }
+
+        override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+            guard
+                sender.draggingSourceOperationMask.contains(.copy),
+                !DroppedTasks.titles(on: sender.draggingPasteboard).isEmpty
+            else { return [] }
+            isTarget(true)
+            return .copy
+        }
+
+        override func draggingExited(_ sender: NSDraggingInfo?) {
+            isTarget(false)
+        }
+
+        override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+            isTarget(false)
+            let titles = DroppedTasks.titles(on: sender.draggingPasteboard)
+            guard !titles.isEmpty else { return false }
+            addTasks(titles)
+            return true
+        }
 
         override func menu(for event: NSEvent) -> NSMenu? {
             let choices = actions()
