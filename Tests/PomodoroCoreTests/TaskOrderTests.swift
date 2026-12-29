@@ -105,6 +105,22 @@ final class TaskOrderTests: XCTestCase {
         XCTAssertEqual(tracker.tasksDone(on: midnight + 3600, calendar: calendar), 0)
     }
 
+    func testATaskGoesToTheTopInOneStep() {
+        tracker.selectTask(ids[1])
+        tracker.moveTaskToTop(ids[2])
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Third", "First", "Second"])
+        XCTAssertEqual(tracker.data.activeTaskID, ids[1])
+        XCTAssertEqual(Tracker(store: store).data, tracker.data)
+        tracker.moveTaskToTop(ids[2])
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Third", "First", "Second"])
+        tracker.toggleDone(ids[2])
+        tracker.moveTaskToTop(ids[1])
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Second", "First"])
+        XCTAssertEqual(tracker.doneTasks.map(\.title), ["Third"])
+        tracker.moveTaskToTop(UUID())
+        XCTAssertEqual(tracker.openTasks.map(\.title), ["Second", "First"])
+    }
+
     func testDoneTasksMoveAmongThemselves() {
         tracker.toggleDone(ids[0])
         tracker.toggleDone(ids[2])

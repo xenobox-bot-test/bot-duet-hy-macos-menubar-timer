@@ -328,6 +328,14 @@ public final class Tracker {
         return true
     }
 
+    public func moveTaskToTop(_ id: UUID) {
+        guard
+            let task = data.tasks.first(where: { $0.id == id }),
+            let top = data.tasks.first(where: { $0.isDone == task.isDone })
+        else { return }
+        moveTask(id, toPlaceOf: top.id)
+    }
+
     private func destination(of id: UUID, movedBy offset: Int) -> (index: Int, target: Int)? {
         guard
             offset != 0,
