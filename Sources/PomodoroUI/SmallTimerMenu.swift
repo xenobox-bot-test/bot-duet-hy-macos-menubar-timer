@@ -4,6 +4,8 @@ import PomodoroCore
 struct MenuAction: Identifiable {
     let title: String
     var isEnabled = true
+    var isOn = false
+    var choices: [MenuAction] = []
     let run: @MainActor () -> Void
     var id: String { title }
 }
@@ -12,6 +14,7 @@ struct MenuAction: Identifiable {
 enum SmallTimerMenu {
     static let step = 5
     static let longestTitle = 40
+    static let mostTasks = 9
 
     static func actions(
         controller: TimerController,
@@ -27,11 +30,24 @@ enum SmallTimerMenu {
             MenuAction(title: strings("Skip to the next phase"), run: controller.skip)
         ]
         if controller.timer.phase == .focus, let task = tracker.activeTask {
-            let title = task.title.count > longestTitle ? String(task.title.prefix(longestTitle)) + "…" : task.title
+            let title = shortened(task.title)
             actions.append(MenuAction(title: strings("Finish \(title)")) { tracker.toggleDone(task.id) })
+        }
+        let tasks = tracker.openTasks.prefix(mostTasks)
+        if tasks.contains(where: { $0.id != tracker.data.activeTaskID }) {
+            let choices = tasks.map { task in
+                MenuAction(title: shortened(task.title), isOn: task.id == tracker.data.activeTaskID) {
+                    if task.id != tracker.data.activeTaskID { tracker.selectTask(task.id) }
+                }
+            }
+            actions.append(MenuAction(title: strings("Pick a task"), choices: choices) {})
         }
         actions.append(MenuAction(title: strings("Hide the small timer")) { preferences.setShowsFloatingTimer(false) })
         return actions
+    }
+
+    private static func shortened(_ title: String) -> String {
+        title.count > longestTitle ? String(title.prefix(longestTitle)) + "…" : title
     }
 }
 
@@ -54,6 +70,8 @@ private final class ActionItem: NSMenuItem {
         super.init(title: action.title, action: #selector(choose), keyEquivalent: "")
         target = self
         isEnabled = action.isEnabled
+        state = action.isOn ? .on : .off
+        if !action.choices.isEmpty { submenu = ActionMenu(action.choices) }
     }
 
     @available(*, unavailable)

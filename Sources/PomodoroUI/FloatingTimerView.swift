@@ -53,7 +53,7 @@ public struct FloatingTimerView: View {
             .accessibilityValue([controller.spokenRemaining(locale: locale), taskTitle].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.updatesFrequently)
             .accessibilityActions {
-                ForEach(actions().filter(\.isEnabled)) { Button($0.title, action: $0.run) }
+                ForEach(actions().filter { $0.isEnabled && $0.choices.isEmpty }) { Button($0.title, action: $0.run) }
             }
             button(
                 controller.timer.isRunning ? strings("Pause") : strings("Start"),
