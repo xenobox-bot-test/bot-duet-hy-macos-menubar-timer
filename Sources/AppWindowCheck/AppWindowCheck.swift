@@ -127,6 +127,7 @@ struct AppWindowCheck {
         pause(0.5)
         try expect("small timer with \(frontApp) in front", frontApp == "Finder" && isStill)
         try extendFromSmallTimer()
+        try dropTextOnSmallTimer()
         try click(try button("Hide the small timer"))
         try require("hidden small timer") { smallTimerFrame == nil ? true : nil }
         Self.report("small timer is hidden again")
@@ -152,6 +153,48 @@ struct AppWindowCheck {
         try require("closed menu of the small timer") { smallTimerMenuFrame == nil ? true : nil }
         Self.report("small timer went from \(before) to \(menuBarText)")
         try expect("longer time from the small timer", frontApp == "Finder" && isStill)
+    }
+
+    private func dropTextOnSmallTimer() throws {
+        let store = TrackerStore.applicationSupport()
+        let original = try store.load().tasks.map(\.title)
+        let note = FileManager.default.temporaryDirectory.appending(path: "small-timer-drop.txt")
+        try "Dropped note".write(to: note, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: note) }
+        NSWorkspace.shared.open(
+            [note],
+            withApplicationAt: URL(filePath: "/System/Applications/TextEdit.app"),
+            configuration: NSWorkspace.OpenConfiguration()
+        ) { _, error in
+            if let error { print("[window check] TextEdit did not open: \(error)") }
+        }
+        let editor = try require("TextEdit") {
+            NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.TextEdit" }
+        }
+        defer { editor.forceTerminate() }
+        let window = AXUIElementCreateApplication(editor.processIdentifier)
+        let text = try require("text in TextEdit") {
+            find(in: window) { role($0) == kAXTextAreaRole && attribute(kAXValueAttribute, of: $0) == "Dropped note" }
+        }
+        try require("TextEdit in front") { frontApp == "TextEdit" ? true : nil }
+        let area = try steadyFrame(of: text)
+        let timer = try require("small timer") { smallTimerFrame }
+        press(0, [.maskCommand])
+        pause(0.2)
+        let start = CGPoint(x: area.minX + 20, y: area.minY + 8)
+        Self.report("dragging text from \(start) in \(area) to the small timer at \(timer)")
+        drag(from: start, by: CGVector(dx: timer.minX + 60 - start.x, dy: timer.midY - start.y))
+        try require("task dropped on the small timer") {
+            (try? store.load())?.tasks.map(\.title) == original + ["Dropped note"] ? true : nil
+        }
+        Self.report("text dropped on the small timer became a task")
+        editor.forceTerminate()
+        try bringFinderForward()
+        try openPopover()
+        try click(try named("Undo"))
+        try require("tasks from before the drop") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
     private var smallTimerMenuFrame: CGRect? {
