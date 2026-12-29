@@ -32,6 +32,7 @@ struct AppWindowCheck {
         case "close-settings": try check.closeAndReopen()
         case "shortcut": try check.useShortcut()
         case "chart": try check.openDayFromChart()
+        case "period": try check.pickPeriod()
         case "small-timer": try check.useSmallTimer()
         case "lock": try check.lockTheScreen()
         case "paste": try check.pasteTasks()
@@ -42,7 +43,7 @@ struct AppWindowCheck {
         case "break-screen": try check.coverTheScreen()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|files <folder>")
         }
     }
 
@@ -223,9 +224,9 @@ struct AppWindowCheck {
     private func pickDueDate(for title: String, in store: TrackerStore) throws {
         try click(try named("Edit \(title)"))
         try click(try named("Due date"))
-        try click(try require("Tomorrow in the menu") {
-            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Tomorrow") }
-        })
+        let choice = try menuItem("Tomorrow")
+        try rest(on: choice)
+        try click(choice)
         let tomorrow = DueDay(.now).adding(days: 1)
         try require("saved due date") {
             (try? store.load())?.tasks.last { $0.title == title }?.dueDay == tomorrow ? true : nil
@@ -405,10 +406,37 @@ struct AppWindowCheck {
         }
         let title = names(choice).first { $0.hasSuffix(" min") } ?? ""
         let time = title.components(separatedBy: ", ")[0]
+        try rest(on: choice)
         try click(choice)
         _ = try named("Ends at \(time)")
         try require("menu bar without a pause") { menuBarText.contains { $0.contains("Paused") } ? nil : true }
         try expect("focus that ends at the picked time", isCounting)
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func pickPeriod() throws {
+        try openPopover()
+        let section = try named("Focus by task")
+        try scroll(to: section, above: try named("Restart Cycle"))
+        try click(section, fromLeft: 6)
+        let period = try require("period of the focus by task") {
+            find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains("Today") }
+        }
+        try scroll(to: period, above: try named("Restart Cycle"))
+        try click(period)
+        let week = try menuItem("Last 7 days")
+        try rest(on: week)
+        try click(week)
+        try require("picked period") {
+            find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains("Last 7 days") }
+        }
+        Self.report("period picked from the menu")
+        try scroll(to: section, below: 40)
+        try click(section, fromLeft: 6)
+        try require("closed focus by task") {
+            find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains("Last 7 days") } == nil ? true : nil
+        }
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
@@ -475,6 +503,15 @@ struct AppWindowCheck {
         Self.report("the reopened popover starts at the timer")
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func scroll(to element: AXUIElement, below margin: CGFloat) throws {
+        try require("visible \(names(element))") { () -> Bool? in
+            guard let target = frame(of: element), let popover = popoverFrame else { return nil }
+            if target.minY >= popover.minY + margin { return true }
+            turnWheel(by: 40, at: CGPoint(x: target.midX, y: popover.midY))
+            return nil
+        }
     }
 
     private func scroll(to element: AXUIElement, above footer: AXUIElement) throws {
@@ -743,12 +780,12 @@ struct AppWindowCheck {
         }
     }
 
-    private func click(_ element: AXUIElement, with button: CGMouseButton = .left, times: Int = 1) throws {
+    private func click(_ element: AXUIElement, with button: CGMouseButton = .left, times: Int = 1, fromLeft inset: CGFloat? = nil) throws {
         let steady = try steadyFrame(of: element)
         if role(element) == kAXMenuItemRole {
             try require("menu on screen around \(names(element)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
         }
-        let point = CGPoint(x: steady.midX, y: steady.midY)
+        let point = CGPoint(x: inset.map { steady.minX + $0 } ?? steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
         let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
