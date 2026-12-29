@@ -22,7 +22,7 @@ final class SessionNotificationTests: XCTestCase {
         let identifier = SessionNotification.content(for: alert).categoryIdentifier
         let category = SessionNotification.categories(in: strings).first { $0.identifier == identifier }
         let actions = try XCTUnwrap(category).actions
-        XCTAssertEqual(actions.count, 1)
+        XCTAssertEqual(actions.count, phase.isBreak ? 2 : 1)
         return try XCTUnwrap(actions.first)
     }
 
@@ -37,6 +37,24 @@ final class SessionNotificationTests: XCTestCase {
         }
         XCTAssertFalse(SessionNotification.asksToResume(action: UNNotificationDefaultActionIdentifier))
         XCTAssertFalse(SessionNotification.asksToResume(action: SessionNotification.moreTimeAction))
+    }
+
+    func testBreakCanBePostponedFromTheAlert() throws {
+        let waiting = SessionNotification.content(for: SessionAlert(completed: .focus, next: .longBreak, startOffer: offer))
+        let started = SessionNotification.content(for: SessionAlert(completed: .focus, next: .shortBreak, nextHasStarted: true))
+        for content in [waiting, started] {
+            for (strings, title) in [(Strings.main, "5 more minutes of focus"), (try korean(), "5분만 더 집중하기")] {
+                let category = SessionNotification.categories(in: strings).first { $0.identifier == content.categoryIdentifier }
+                let action = try XCTUnwrap(try XCTUnwrap(category).actions.last)
+                XCTAssertEqual(action.title, title)
+                XCTAssertTrue(SessionNotification.asksToPostpone(action: action.identifier))
+                XCTAssertNil(SessionNotification.acceptedOffer(action: action.identifier, userInfo: content.userInfo))
+            }
+        }
+        for other in [UNNotificationDefaultActionIdentifier, SessionNotification.startAction, SessionNotification.moreTimeAction] {
+            XCTAssertFalse(SessionNotification.asksToPostpone(action: other))
+        }
+        XCTAssertFalse(SessionAlert(completed: .shortBreak, next: .focus).offersPostponement)
     }
 
     func testEachPhaseGetsItsOwnStartButton() throws {

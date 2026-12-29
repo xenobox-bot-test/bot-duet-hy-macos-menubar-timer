@@ -8,6 +8,7 @@ final class SessionNotifier: NSObject, UNUserNotificationCenterDelegate {
     var onStart: ((StartOffer) -> Void)?
     var onMoreTime: (() -> Void)?
     var onResume: (() -> Void)?
+    var onPostpone: (() -> Void)?
     private let center: UNUserNotificationCenter?
 
     override init() {
@@ -49,6 +50,8 @@ final class SessionNotifier: NSObject, UNUserNotificationCenterDelegate {
             Task { @MainActor in onMoreTime?() }
         } else if SessionNotification.asksToResume(action: response.actionIdentifier) {
             Task { @MainActor in onResume?() }
+        } else if SessionNotification.asksToPostpone(action: response.actionIdentifier) {
+            Task { @MainActor in onPostpone?() }
         }
         completionHandler()
     }

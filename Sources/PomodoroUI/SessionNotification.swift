@@ -5,8 +5,10 @@ public enum SessionNotification {
     static let startAction = "start"
     static let moreTimeAction = "more-time"
     static let resumeAction = "resume"
+    static let postponeAction = "postpone"
     private static let endingCategory = "focus-ending"
     private static let pausedCategory = "focus-paused"
+    private static let breakStartedCategory = "break-started"
 
     public static func content(for alert: SessionAlert, playsSound: Bool = true) -> UNNotificationContent {
         let content = UNMutableNotificationContent()
@@ -20,6 +22,8 @@ public enum SessionNotification {
             content.categoryIdentifier = endingCategory
         } else if alert.offersResume {
             content.categoryIdentifier = pausedCategory
+        } else if alert.offersPostponement {
+            content.categoryIdentifier = breakStartedCategory
         }
         return content
     }
@@ -30,12 +34,21 @@ public enum SessionNotification {
 
     public static func categories(in strings: Strings = .main) -> Set<UNNotificationCategory> {
         let minutes = AppModel.moreMinutes
-        let ending = category(endingCategory, moreTimeAction, strings("Extend by \(minutes) minutes"))
-        let paused = category(pausedCategory, resumeAction, strings("Resume focus"))
+        let postpone = UNNotificationAction(
+            identifier: postponeAction,
+            title: strings("\(TimerController.postponedMinutes) more minutes of focus")
+        )
+        let ending = UNNotificationAction(identifier: moreTimeAction, title: strings("Extend by \(minutes) minutes"))
+        let resume = UNNotificationAction(identifier: resumeAction, title: strings("Resume focus"))
         return Set(SessionPhase.allCases.map { phase in
             let title = phase.isBreak ? strings("Start break") : strings("Start focus")
-            return category(category(of: phase), startAction, title)
-        } + [ending, paused])
+            let start = UNNotificationAction(identifier: startAction, title: title)
+            return category(category(of: phase), phase.isBreak ? [start, postpone] : [start])
+        } + [
+            category(endingCategory, [ending]),
+            category(pausedCategory, [resume]),
+            category(breakStartedCategory, [postpone])
+        ])
     }
 
     public static func asksForMoreTime(action: String) -> Bool {
@@ -46,16 +59,16 @@ public enum SessionNotification {
         action == resumeAction
     }
 
+    public static func asksToPostpone(action: String) -> Bool {
+        action == postponeAction
+    }
+
     public static func acceptedOffer(action: String, userInfo: [AnyHashable: Any]) -> StartOffer? {
         action == startAction ? StartOffer(userInfo: userInfo) : nil
     }
 
-    private static func category(_ identifier: String, _ action: String, _ title: String) -> UNNotificationCategory {
-        UNNotificationCategory(
-            identifier: identifier,
-            actions: [UNNotificationAction(identifier: action, title: title)],
-            intentIdentifiers: []
-        )
+    private static func category(_ identifier: String, _ actions: [UNNotificationAction]) -> UNNotificationCategory {
+        UNNotificationCategory(identifier: identifier, actions: actions, intentIdentifiers: [])
     }
 
     private static func category(of phase: SessionPhase) -> String {

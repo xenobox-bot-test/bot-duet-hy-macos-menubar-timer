@@ -97,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.onStart = { [weak self] in self?.model.accept($0) }
         notifier.onMoreTime = { [weak self] in self?.model.addMoreTime() }
         notifier.onResume = { [weak self] in self?.model.resumeFocus() }
+        notifier.onPostpone = { [weak self] in self?.model.controller.postponeBreak() }
         notifier.requestAuthorization()
         ticker.start { [weak self] in
             self?.model.tick()
