@@ -379,8 +379,11 @@ struct AppWindowCheck {
         try require("closed popover") { popoverIsOpen ? nil : true }
         try bringFinderForward()
         press(35, [.maskControl, .maskAlternate, .maskCommand])
-        let cover = try require("covered screen") { coverFrame }
-        try expect("size of the cover", cover.size == NSScreen.screens.first?.frame.size)
+        let screen = NSScreen.screens.first?.frame.size ?? .zero
+        let first = try require("covered screen") { coverFrame }
+        let isWhole = wait { coverFrame == CGRect(origin: .zero, size: screen) }
+        Self.report("cover opened at \(first), then \(coverFrame ?? .zero) on a screen of \(screen)")
+        try expect("cover over the whole screen", isWhole)
     }
 
     private func open(_ link: String) throws {
