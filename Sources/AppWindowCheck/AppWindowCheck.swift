@@ -454,6 +454,13 @@ struct AppWindowCheck {
         try skip(to: "Break")
         try expect("screen before the break starts", coverFrame == nil)
         try startBreakFromFinder()
+        let data = try TrackerStore.applicationSupport().load()
+        if let next = data.tasks.first(where: { $0.id == data.activeTaskID && !$0.isDone })?.title {
+            _ = try named("Up next: \(next)")
+            Self.report("\(next) is up next on the screen that covers everything")
+        } else {
+            Self.report("no task is picked, so none is up next on the screen that covers everything")
+        }
         press(53, [])
         try require("screen that comes back with Escape") { coverFrame == nil ? true : nil }
         try expect("break that goes on with \(frontApp) in front", isCounting && frontApp == "Finder" && coverFrame == nil)
