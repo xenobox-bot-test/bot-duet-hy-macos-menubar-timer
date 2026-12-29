@@ -419,26 +419,41 @@ struct AppWindowCheck {
         try openPopover()
         let section = try named("Focus by task")
         try scroll(to: section, above: try named("Restart Cycle"))
-        try click(section, fromLeft: 6)
-        let period = try require("period of the focus by task") {
-            find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains("Today") }
-        }
+        let row = try steadyFrame(of: section).height
+        try toggle(section, row: row) { periodMenu("Today") != nil }
+        let period = try require("period of the focus by task") { periodMenu("Today") }
         try scroll(to: period, above: try named("Restart Cycle"))
         try click(period)
         let week = try menuItem("Last 7 days")
         try rest(on: week)
         try click(week)
-        try require("picked period") {
-            find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains("Last 7 days") }
-        }
+        try require("picked period") { periodMenu("Last 7 days") }
         Self.report("period picked from the menu")
         try scroll(to: section, below: 40)
-        try click(section, fromLeft: 6)
-        try require("closed focus by task") {
-            find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains("Last 7 days") } == nil ? true : nil
-        }
+        try toggle(section, row: row) { popoverIsOpen && periodMenu("Last 7 days") == nil }
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func periodMenu(_ choice: String) -> AXUIElement? {
+        find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains(choice) }
+    }
+
+    private func toggle(_ section: AXUIElement, row: CGFloat, until isDone: () -> Bool) throws {
+        let steady = try steadyFrame(of: section)
+        let popover = try require("open popover") { popoverFrame }
+        let y = steady.minY + min(row, steady.height) / 2
+        Self.report("\(names(section)) is at \(steady) in the popover at \(popover)")
+        let ways: [(String, () -> Void)] = [
+            ("its title", { click(at: CGPoint(x: popover.minX + 76, y: y)) }),
+            ("its arrow", { click(at: CGPoint(x: popover.minX + 22, y: y)) }),
+            ("its press action", { _ = AXUIElementPerformAction(section, kAXPressAction as CFString) })
+        ]
+        for (way, act) in ways {
+            act()
+            if wait(upTo: 1.5, isDone) { return Self.report("\(names(section)) toggles with \(way)") }
+        }
+        throw CheckFailure(description: "nothing toggles \(names(section))")
     }
 
     private func drag(from start: CGPoint, by distance: CGVector) {
@@ -780,13 +795,17 @@ struct AppWindowCheck {
         }
     }
 
-    private func click(_ element: AXUIElement, with button: CGMouseButton = .left, times: Int = 1, fromLeft inset: CGFloat? = nil) throws {
+    private func click(_ element: AXUIElement, with button: CGMouseButton = .left, times: Int = 1) throws {
         let steady = try steadyFrame(of: element)
         if role(element) == kAXMenuItemRole {
             try require("menu on screen around \(names(element)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
         }
-        let point = CGPoint(x: inset.map { steady.minX + $0 } ?? steady.midX, y: steady.midY)
+        let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
+        click(at: point, with: button, times: times)
+    }
+
+    private func click(at point: CGPoint, with button: CGMouseButton = .left, times: Int = 1) {
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
         let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
         for (type, count) in steps {
