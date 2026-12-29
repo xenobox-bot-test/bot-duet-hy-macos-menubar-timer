@@ -59,5 +59,5 @@ private final class ActionItem: NSMenuItem {
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("not made from a file") }
 
-    @objc private func choose() { run() }
+    @MainActor @objc private func choose() { run() }
 }
