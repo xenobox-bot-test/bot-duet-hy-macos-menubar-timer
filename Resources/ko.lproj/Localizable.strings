@@ -316,3 +316,5 @@
 "%lld more minutes of focus" = "%lld분만 더 집중하기";
 "The break starts by itself after that, and the time is added to your focus" = "그 뒤에 휴식이 저절로 시작되고, 더 한 시간은 집중에 더해져요";
 "Break at %@" = "%@에 쉬어요";
+"%lld of %lld steps done" = "단계 %2$lld개 중 %1$lld개 끝냄";
+"Start a line with - to make a step. ⌥Return starts a new line." = "줄을 - 로 시작하면 단계가 돼요. 줄은 ⌥Return으로 바꿔요.";

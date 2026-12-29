@@ -242,6 +242,7 @@ struct AppWindowCheck {
         try pickDueDate(for: "Stay here", in: store)
         try pickFocusLength(for: "Stay here", in: store)
         try writeNote(for: "Stay here", in: store)
+        try tickStep(of: "Stay here", in: store)
         try rename("Drag me", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
@@ -327,6 +328,32 @@ struct AppWindowCheck {
             (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina at 3" ? true : nil
         }
         Self.report("note written with the keyboard")
+    }
+
+    private func tickStep(of title: String, in store: TrackerStore) throws {
+        let before = try store.load().activeTaskID
+        try click(try named("Edit the note of \(title)"))
+        try require("focus in the note with a step") { focusedValue == "Ask Mina at 3" ? true : nil }
+        press(124, [.maskCommand])
+        press(36, [.maskAlternate])
+        type("- Pack")
+        press(36, [])
+        try require("note with a step") { note(of: title, in: store) == "Ask Mina at 3\n- Pack" ? true : nil }
+        try click(try named(title))
+        let step = try named("Mark Pack as done")
+        try scroll(to: step, above: try named("Restart Cycle"))
+        try click(step)
+        try require("ticked step") { note(of: title, in: store) == "Ask Mina at 3\n- [x] Pack" ? true : nil }
+        Self.report("step ticked with a click")
+        guard let before, let earlier = try store.load().tasks.first(where: { $0.id == before })?.title else { return }
+        let row = try named(earlier)
+        try scroll(to: row, below: 40)
+        try click(row)
+        try require("task that was picked before the step") { (try? store.load())?.activeTaskID == before ? true : nil }
+    }
+
+    private func note(of title: String, in store: TrackerStore) -> String? {
+        (try? store.load())?.tasks.last { $0.title == title }?.note
     }
 
     private func rename(_ title: String, in store: TrackerStore) throws {

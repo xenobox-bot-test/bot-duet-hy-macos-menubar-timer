@@ -80,7 +80,12 @@ struct TaskListView: View {
                 foundTasks
             }
             if let task = notedTask {
-                TaskNoteView(task: task, isEditing: task.id == editedNote, edit: { editedNote = task.id }) { note in
+                TaskNoteView(
+                    task: task,
+                    isEditing: task.id == editedNote,
+                    edit: { editedNote = task.id },
+                    toggle: { tracker.toggleStep($0, for: task.id) }
+                ) { note in
                     if let note { tracker.setNote(note, for: task.id) }
                     editedNote = nil
                 }
@@ -504,12 +509,14 @@ struct TaskRow: View {
                     .accessibilityLabel(strings("Open the link of \(task.title)"))
                 }
                 if let note = task.note, let editNote {
+                    let progress = TaskNote(note).progress(in: strings)
                     Button(action: editNote) {
-                        Image(systemName: "note.text")
+                        Image(systemName: progress == nil ? "note.text" : "checklist")
                     }
                     .foregroundStyle(.secondary)
-                    .help(note)
+                    .help(progress ?? note)
                     .accessibilityLabel(strings("Edit the note of \(task.title)"))
+                    .accessibilityValue(progress ?? "")
                 }
                 if isActive { Image(systemName: "target").foregroundStyle(.red).accessibilityHidden(true) }
                 if let repetitionText {
