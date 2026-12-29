@@ -93,6 +93,7 @@ struct QuickEntryView: View {
                     .font(.title3)
                     .focused($isFocused)
                     .onSubmit(add)
+                    .onChange(of: title) { _, text in addPastedLines(text) }
                     .onExitCommand(perform: close)
                     .accessibilityLabel(strings("Add a task"))
                 Button(strings("Add"), action: add)
@@ -106,6 +107,17 @@ struct QuickEntryView: View {
         .frame(width: 380)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .onAppear { isFocused = true }
+    }
+
+    private func addPastedLines(_ text: String) {
+        guard text.contains(where: \.isNewline) else { return }
+        let tasks = TaskLines.tasks(in: text)
+        if tasks.count > 1 || tasks.first?.note != nil {
+            tracker.addTasks(tasks)
+            close()
+        } else {
+            title = tasks.first?.title ?? ""
+        }
     }
 
     private func add() {

@@ -54,6 +54,45 @@ final class QuickEntryTests: XCTestCase {
         XCTAssertEqual(closed, 1)
     }
 
+    private func paste(_ text: String, into entry: QuickEntry) throws -> NSTextView? {
+        entry.toggle()
+        let panel = try XCTUnwrap(entry.panel)
+        let deadline = Date(timeIntervalSinceNow: 2)
+        while !(panel.firstResponder is NSTextView), Date() < deadline {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+        }
+        let editor = try XCTUnwrap(panel.firstResponder as? NSTextView)
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        XCTAssertTrue(editor.readSelection(from: pasteboard))
+        editor.didChangeText()
+        let end = Date(timeIntervalSinceNow: 1)
+        while entry.panel != nil, editor.string.contains("\n"), Date() < end {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+        }
+        return entry.panel == nil ? nil : editor
+    }
+
+    func testPastedLinesBecomeTasksWithTheirSteps() throws {
+        let entry = QuickEntry(tracker: tracker)
+        XCTAssertNil(try paste("- Move /2\n  - Pack books\n- Call Mina\n", into: entry))
+        XCTAssertNil(entry.panel)
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Move", "Call Mina"])
+        XCTAssertEqual(tracker.data.tasks.map(\.estimatedFocuses), [2, nil])
+        XCTAssertEqual(tracker.data.tasks.map(\.note), ["- [ ] Pack books", nil])
+        XCTAssertEqual(tracker.addedTasks.count, 2)
+    }
+
+    func testOnePastedLineWaitsInTheField() throws {
+        let entry = QuickEntry(tracker: tracker)
+        let editor = try XCTUnwrap(try paste("- Read book\n", into: entry))
+        XCTAssertEqual(editor.string, "Read book")
+        XCTAssertTrue(tracker.data.tasks.isEmpty)
+        entry.toggle()
+    }
+
     func testAnEmptyTitleAddsNothing() {
         var closed = 0
         _ = AccessibilityReader.read("quick entry empty", QuickEntryView(tracker: tracker, title: " ") { closed += 1 }, after: [.press("Add")])

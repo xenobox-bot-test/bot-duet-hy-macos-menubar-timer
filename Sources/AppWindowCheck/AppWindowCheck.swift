@@ -452,6 +452,21 @@ struct AppWindowCheck {
         }
         try require("closed quick entry") { smallTimerFrame == nil ? true : nil }
         try expect("task added with \(frontApp) in front", frontApp == "Finder")
+        let original = try store.load().tasks.map(\.title)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString("- Plan trip\n  - Book hotel\n- Water plants\n", forType: .string)
+        press(45, [.maskControl, .maskAlternate, .maskCommand])
+        try require("quick entry for a list") { smallTimerFrame }
+        try require("focus in the quick entry for a list") { focused.flatMap(role) == kAXTextFieldRole ? true : nil }
+        press(9, [.maskCommand])
+        try require("list pasted from another app") {
+            (try? store.load())?.tasks.map(\.title) == original + ["Plan trip", "Water plants"] ? true : nil
+        }
+        try require("quick entry that closed after the list") { smallTimerFrame == nil ? true : nil }
+        try expect(
+            "list pasted with \(frontApp) in front",
+            frontApp == "Finder" && note(of: "Plan trip", in: store) == "- [ ] Book hotel"
+        )
     }
 
     private func openLinks() throws {
