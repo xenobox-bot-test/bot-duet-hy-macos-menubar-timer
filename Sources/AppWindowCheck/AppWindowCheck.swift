@@ -399,14 +399,14 @@ struct AppWindowCheck {
     }
 
     private func playDuringFocus() throws {
+        guard SoundOutput.hasDevice, #available(macOS 14.4, *) else {
+            return Self.report("sound is not checked, this Mac has no sound output")
+        }
         try openPopover()
         try click(try named("Soft noise during focus"))
         try expect("quiet timer before focus starts", SoundOutput.isRunning(for: app.processIdentifier) != true)
         press(35, [.maskCommand])
         try require("running focus") { isCounting ? true : nil }
-        guard SoundOutput.hasDevice, SoundOutput.isRunning(for: app.processIdentifier) != nil else {
-            return Self.report("sound is not checked, this Mac has no sound output")
-        }
         try require("sound during focus") { SoundOutput.isRunning(for: app.processIdentifier) == true ? true : nil }
         press(35, [.maskCommand])
         try require("silence during a pause") { SoundOutput.isRunning(for: app.processIdentifier) == false ? true : nil }

@@ -8,16 +8,25 @@ public final class TimerController {
     static let longestWait = 60
     static let longestPauseShown: TimeInterval = 12 * 3600
     static let shortestAwayTime: TimeInterval = 5 * 60
+    static let longestPostponeOffer: TimeInterval = 60
+    static let longestStartDelay: TimeInterval = 60
+    public static let postponedMinutes = 5
 
     public private(set) var timer: PomodoroTimer {
         didSet {
             if oldValue != timer { onTimerChange?(timer) }
             if oldValue.isRunning != timer.isRunning { onRunningChange?(timer.isRunning) }
+            if postponedUntil != nil, timer.status != .idle || !timer.phase.isBreak { postponedUntil = nil }
         }
     }
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
     public private(set) var stoppedFocus: PomodoroTimer?
+    public private(set) var postponedUntil: Date? {
+        didSet {
+            if (oldValue == nil) != (postponedUntil == nil) { onPostponeChange?(postponedUntil != nil) }
+        }
+    }
     private var awayTime: TimeInterval = 0
 
     @ObservationIgnored public var onTimerChange: ((PomodoroTimer) -> Void)?
@@ -26,6 +35,8 @@ public final class TimerController {
     @ObservationIgnored public var onCompletion: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored public var onUnfinishedFocus: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored public var onFocusEndingSoon: (() -> Void)?
+    @ObservationIgnored var onPostponeChange: ((Bool) -> Void)?
+    @ObservationIgnored var onPostponedBreak: (() -> Void)?
     @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private var idleTime: TimeInterval = 0
     @ObservationIgnored private let timeSource: TimeSource
@@ -121,6 +132,28 @@ public final class TimerController {
             let left = timer.remaining(at: now)
             if before > Self.warningTime, left <= Self.warningTime { onFocusEndingSoon?() }
         }
+        startPostponedBreak()
+    }
+
+    public var canPostponeBreak: Bool {
+        guard timer.phase.isBreak, postponedUntil == nil, let lastCompletion, lastCompletion.phase == .focus else { return false }
+        return now.timeIntervalSince(lastCompletion.endedAt) <= Self.longestPostponeOffer
+    }
+
+    public func postponeBreak() {
+        refresh()
+        guard canPostponeBreak else { return }
+        timer.resetPhase()
+        postponedUntil = now + TimeInterval(Self.postponedMinutes * 60)
+    }
+
+    private func startPostponedBreak() {
+        guard let start = postponedUntil, now >= start else { return }
+        if now.timeIntervalSince(start) <= Self.longestStartDelay {
+            onPostponedBreak?()
+            toggle()
+        }
+        postponedUntil = nil
     }
 
     public func toggle() {
@@ -224,6 +257,7 @@ public final class TimerController {
         synchronize()
         let unfinished = unfinishedFocus
         let before = timer
+        postponedUntil = nil
         timer.resetPhase()
         report(unfinished, of: before)
     }

@@ -47,6 +47,11 @@ public final class BreakScreen {
         controller.skip()
     }
 
+    func postpone() {
+        close()
+        controller.postponeBreak()
+    }
+
     private func open(on frames: [CGRect]) {
         close()
         coveredFrames = frames
@@ -56,7 +61,8 @@ public final class BreakScreen {
             panel.contentView = ClickThroughHostingView(rootView: BreakScreenView(
                 controller: controller,
                 hide: { [weak self] in self?.hide() },
-                skip: { [weak self] in self?.skip() }
+                skip: { [weak self] in self?.skip() },
+                postpone: { [weak self] in self?.postpone() }
             ))
             panel.isOpaque = false
             panel.backgroundColor = .clear
@@ -93,6 +99,7 @@ struct BreakScreenView: View {
     let controller: TimerController
     let hide: () -> Void
     let skip: () -> Void
+    var postpone: () -> Void = {}
 
     private var phase: SessionPhase { controller.timer.phase }
 
@@ -113,6 +120,9 @@ struct BreakScreenView: View {
             HStack(spacing: 12) {
                 Button(strings("Hide this screen"), action: hide)
                     .keyboardShortcut(.cancelAction)
+                if controller.canPostponeBreak {
+                    Button(strings("\(TimerController.postponedMinutes) more minutes of focus"), action: postpone)
+                }
                 Button(strings("Skip the break"), action: skip)
             }
             .controlSize(.large)

@@ -312,3 +312,6 @@
 "Delete those finished before today" = "Delete those finished before today";
 "Soft noise during focus" = "Soft noise during focus";
 "Plays a soft noise while focus runs" = "Plays a soft noise while focus runs";
+"%lld more minutes of focus" = "%lld more minutes of focus";
+"The break starts by itself after that, and the time is added to your focus" = "The break starts by itself after that, and the time is added to your focus";
+"Break at %@" = "Break at %@";
