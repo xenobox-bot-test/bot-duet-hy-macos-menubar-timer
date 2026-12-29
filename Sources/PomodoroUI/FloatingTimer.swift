@@ -56,11 +56,22 @@ public final class FloatingTimer {
 }
 
 struct WindowDragArea: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { DragView() }
+    var actions: @MainActor () -> [MenuAction] = { [] }
 
-    func updateNSView(_ view: NSView, context: Context) {}
+    func makeNSView(context: Context) -> DragView { DragView() }
 
-    private final class DragView: NSView {
+    func updateNSView(_ view: DragView, context: Context) {
+        view.actions = actions
+    }
+
+    final class DragView: NSView {
+        var actions: @MainActor () -> [MenuAction] = { [] }
+
+        override func menu(for event: NSEvent) -> NSMenu? {
+            let choices = actions()
+            return choices.isEmpty ? nil : ActionMenu(choices)
+        }
+
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {

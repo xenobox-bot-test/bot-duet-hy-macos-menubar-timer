@@ -65,6 +65,48 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(NSScreen.main).visibleFrame.contains(panel.frame))
     }
 
+    func testRightClickOpensAMenuThatRunsTheChoice() throws {
+        let view = WindowDragArea.DragView()
+        let event = try XCTUnwrap(NSEvent.mouseEvent(
+            with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+        ))
+        XCTAssertNil(view.menu(for: event))
+        var chosen: [String] = []
+        view.actions = {
+            [
+                MenuAction(title: "First") { chosen.append("First") },
+                MenuAction(title: "Second", isEnabled: false) { chosen.append("Second") },
+                MenuAction(title: "Third") { chosen.append("Third") }
+            ]
+        }
+        let menu = try XCTUnwrap(view.menu(for: event))
+        XCTAssertEqual(menu.items.map(\.title), ["First", "Second", "Third"])
+        XCTAssertEqual(menu.items.map(\.isEnabled), [true, false, true])
+        menu.performActionForItem(at: 2)
+        XCTAssertEqual(chosen, ["Third"])
+    }
+
+    func testMenuNamesTheTaskOnlyDuringFocus() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
+        let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
+        defer {
+            defaults.removePersistentDomain(forName: frameName)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let controller = TimerController()
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        func titles() -> [String] {
+            SmallTimerMenu.actions(
+                controller: controller, tracker: tracker, preferences: AppPreferences(defaults: defaults), strings: .main
+            ).map(\.title)
+        }
+        tracker.addTask(titled: String(repeating: "a", count: 60))
+        XCTAssertTrue(titles().contains("Finish " + String(repeating: "a", count: 40) + "…"))
+        controller.skip()
+        XCTAssertEqual(titles(), ["Extend by 5 minutes", "Skip to the next phase", "Hide the small timer"])
+    }
+
     func testChoiceIsOffAtFirstKeptAndReported() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
         defer { defaults.removePersistentDomain(forName: frameName) }

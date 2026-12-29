@@ -17,6 +17,10 @@ public struct FloatingTimerView: View {
     private var phase: SessionPhase { controller.timer.phase }
     private var taskTitle: String? { phase == .focus ? tracker.activeTask?.title : nil }
 
+    @MainActor private func actions() -> [MenuAction] {
+        SmallTimerMenu.actions(controller: controller, tracker: tracker, preferences: preferences, strings: strings)
+    }
+
     public var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
@@ -35,11 +39,14 @@ public struct FloatingTimerView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .overlay { WindowDragArea() }
+            .overlay { WindowDragArea(actions: actions) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(phase.title(in: strings))
             .accessibilityValue([controller.spokenRemaining(locale: locale), taskTitle].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.updatesFrequently)
+            .accessibilityActions {
+                ForEach(actions().filter(\.isEnabled)) { Button($0.title, action: $0.run) }
+            }
             button(
                 controller.timer.isRunning ? strings("Pause") : strings("Start"),
                 symbol: controller.timer.isRunning ? "pause.fill" : "play.fill",

@@ -1482,6 +1482,25 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(controller.timer.isRunning)
     }
 
+    func testSmallTimerMenuChangesTheTimerAndTheTask() throws {
+        preferences.setShowsFloatingTimer(true)
+        let view = FloatingTimerView(controller: controller, tracker: tracker, preferences: preferences)
+        XCTAssertEqual(
+            Set(AccessibilityReader.actions(on: "Focus", in: view).map(\.name)),
+            ["Skip to the next phase", "Hide the small timer"]
+        )
+        tracker.addTask(titled: "Write report")
+        controller.toggle()
+        XCTAssertTrue(AccessibilityReader.perform("Extend by 5 minutes", on: "Focus", in: view))
+        XCTAssertEqual(controller.remainingText, "30:00")
+        XCTAssertTrue(AccessibilityReader.perform("Finish Write report", on: "Focus", in: view))
+        XCTAssertEqual(tracker.data.tasks.map(\.isDone), [true])
+        XCTAssertTrue(AccessibilityReader.perform("Skip to the next phase", on: "Focus", in: view))
+        XCTAssertTrue(controller.timer.phase.isBreak)
+        XCTAssertTrue(AccessibilityReader.perform("Hide the small timer", on: "Short Break", in: view))
+        XCTAssertFalse(preferences.showsFloatingTimer)
+    }
+
     func testTimeAwayIsOfferedAndTakenOut() throws {
         var idle: TimeInterval = 0
         let model = AppModel(
