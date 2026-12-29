@@ -50,7 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setScreenOn: screenGuard.setActive,
         idleTime: {
             CGEventType(rawValue: ~0).map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) } ?? 0
-        }
+        },
+        dueReminder: DueReminder(defaults: .standard, isOn: { [preferences] in preferences.remindsOfDueTasks })
     )
     lazy var backup = BackupManager(
         controller: model.controller,

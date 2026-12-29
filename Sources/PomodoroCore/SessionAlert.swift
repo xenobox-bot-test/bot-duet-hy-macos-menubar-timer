@@ -1,4 +1,6 @@
 public struct SessionAlert: Equatable, Sendable {
+    static let mostTitles = 3
+
     public let title: String
     public let body: String
     public let startOffer: StartOffer?
@@ -18,6 +20,14 @@ public struct SessionAlert: Equatable, Sendable {
         startOffer = nil
         offersMoreTime = false
         offersResume = true
+    }
+
+    public init(dueTasks titles: [String], strings: Strings = .main) {
+        title = strings("Tasks due by today: \(titles.count)")
+        let shown = titles.prefix(Self.mostTitles).joined(separator: ", ")
+        body = titles.count > Self.mostTitles ? shown + ", …" : shown
+        startOffer = nil
+        offersMoreTime = false
     }
 
     public init(minutesSinceBreak minutes: Int, taskTitle: String?, startOffer: StartOffer, strings: Strings = .main) {

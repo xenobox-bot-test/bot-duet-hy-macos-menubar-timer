@@ -9,6 +9,7 @@ public final class AppPreferences {
     static let warnsBeforeEndKey = "warnsBeforeEnd"
     static let remindsAfterBreakKey = "remindsAfterBreak"
     static let remindsWhenPausedKey = "remindsWhenPaused"
+    static let remindsOfDueTasksKey = "remindsOfDueTasks"
     static let pausesWhenLockedKey = "pausesWhenLocked"
     static let keepsScreenOnKey = "keepsScreenOn"
     static let coversScreenOnBreaksKey = "coversScreenOnBreaks"
@@ -21,6 +22,7 @@ public final class AppPreferences {
     public private(set) var warnsBeforeEnd: Bool
     public private(set) var remindsAfterBreak: Bool
     public private(set) var remindsWhenPaused: Bool
+    public private(set) var remindsOfDueTasks: Bool
     public private(set) var pausesWhenLocked: Bool
     public private(set) var keepsScreenOn: Bool
     public private(set) var coversScreenOnBreaks: Bool
@@ -39,6 +41,7 @@ public final class AppPreferences {
         warnsBeforeEnd = defaults.bool(forKey: Self.warnsBeforeEndKey)
         remindsAfterBreak = defaults.bool(forKey: Self.remindsAfterBreakKey)
         remindsWhenPaused = defaults.bool(forKey: Self.remindsWhenPausedKey)
+        remindsOfDueTasks = defaults.bool(forKey: Self.remindsOfDueTasksKey)
         pausesWhenLocked = defaults.bool(forKey: Self.pausesWhenLockedKey)
         keepsScreenOn = defaults.bool(forKey: Self.keepsScreenOnKey)
         coversScreenOnBreaks = defaults.bool(forKey: Self.coversScreenOnBreaksKey)
@@ -70,6 +73,11 @@ public final class AppPreferences {
     public func setRemindsWhenPaused(_ reminds: Bool) {
         remindsWhenPaused = reminds
         defaults.set(reminds, forKey: Self.remindsWhenPausedKey)
+    }
+
+    public func setRemindsOfDueTasks(_ reminds: Bool) {
+        remindsOfDueTasks = reminds
+        defaults.set(reminds, forKey: Self.remindsOfDueTasksKey)
     }
 
     public func setPausesWhenLocked(_ pauses: Bool) {
