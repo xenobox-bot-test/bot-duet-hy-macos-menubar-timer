@@ -469,7 +469,7 @@ struct TaskRow: View {
             }
             .accessibilityLabel(task.isDone ? strings("Mark \(task.title) as not done") : strings("Mark \(task.title) as done"))
             if draft != nil {
-                TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
+                TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { if draft != nil { draft = $0 } }))
                     .textFieldStyle(.roundedBorder)
                     .takesCursorOnAppear()
                     .onSubmit(finishRenaming)

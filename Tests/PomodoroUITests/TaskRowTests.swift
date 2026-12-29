@@ -1,5 +1,7 @@
+import AppKit
 import PomodoroCore
 @testable import PomodoroUI
+import SwiftUI
 import XCTest
 
 @MainActor
@@ -40,5 +42,40 @@ final class TaskRowTests: XCTestCase {
         XCTAssertFalse(row(task) == row(task, today: today.adding(days: 1)))
         XCTAssertFalse(row(task) == row(task, number: 2))
         XCTAssertFalse(row(task) == row(task, canStart: false))
+    }
+
+    func testTheNameFieldStaysClosedAfterReturn() throws {
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        for number in 1...5 {
+            let edited = TaskRow(task: task, isActive: true, tracker: tracker, today: today, draft: task.title)
+            let host = NSHostingView(rootView: edited.frame(width: 268))
+            let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 80), styleMask: .titled, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            window.orderFrontRegardless()
+            defer { window.close() }
+            wait { window.firstResponder is NSTextView }
+            let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+            editor.selectAll(nil)
+            editor.insertText("Name \(number)", replacementRange: editor.selectedRange())
+            editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+            wait { self.nameField(in: host) == nil }
+            XCTAssertNil(nameField(in: host))
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+            XCTAssertNil(nameField(in: host))
+            XCTAssertEqual(tracker.data.tasks.map(\.title), ["Name \(number)"])
+        }
+    }
+
+    private func wait(_ condition: () -> Bool) {
+        let deadline = Date(timeIntervalSinceNow: 3)
+        while !condition(), Date() < deadline {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+        }
+    }
+
+    private func nameField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable { return field }
+        return view.subviews.lazy.compactMap { self.nameField(in: $0) }.first
     }
 }
