@@ -126,6 +126,7 @@
 "%lld sessions left, about %@" = "%lld sessions left, about %@";
 "Counts the estimated focus sessions of your open tasks and the breaks between them" = "Counts the estimated focus sessions of your open tasks and the breaks between them";
 "not set" = "not set";
+"Move to top" = "Move to top";
 "Move up" = "Move up";
 "Move down" = "Move down";
 "Start break" = "Start break";

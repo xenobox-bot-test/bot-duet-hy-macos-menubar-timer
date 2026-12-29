@@ -589,6 +589,8 @@ struct TaskRow: View {
     }
 
     @ViewBuilder private var moveButtons: some View {
+        Button(strings("Move to top")) { tracker.moveTaskToTop(task.id) }
+            .disabled(!tracker.canMoveTask(task.id, by: -1))
         Button(strings("Move up")) { tracker.moveTask(task.id, by: -1) }
             .disabled(!tracker.canMoveTask(task.id, by: -1))
         Button(strings("Move down")) { tracker.moveTask(task.id, by: 1) }
@@ -622,6 +624,9 @@ struct TaskRow: View {
         .accessibilityValue(status)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityActions {
+            if tracker.canMoveTask(task.id, by: -2) {
+                Button(strings("Move to top")) { tracker.moveTaskToTop(task.id) }
+            }
             if tracker.canMoveTask(task.id, by: -1) {
                 Button(strings("Move up")) { tracker.moveTask(task.id, by: -1) }
             }

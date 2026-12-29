@@ -1676,7 +1676,7 @@ final class AccessibilityTests: XCTestCase {
         let koreanList = list.environment(\.strings, try korean().strings)
         XCTAssertEqual(AccessibilityReader.actions(on: "First", in: list).map(\.name), ["Move down"])
         XCTAssertEqual(Set(AccessibilityReader.actions(on: "Second", in: list).map(\.name)), ["Move up", "Move down"])
-        XCTAssertEqual(AccessibilityReader.actions(on: "Third", in: koreanList).map(\.name), ["위로 옮기기"])
+        XCTAssertEqual(Set(AccessibilityReader.actions(on: "Third", in: koreanList).map(\.name)), ["맨 위로 옮기기", "위로 옮기기"])
         XCTAssertTrue(AccessibilityReader.perform("Move up", on: "Third", in: list))
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["First", "Third", "Second"])
     }
