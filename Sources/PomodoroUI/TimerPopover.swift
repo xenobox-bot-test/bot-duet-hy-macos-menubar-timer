@@ -100,6 +100,10 @@ public struct TimerPopover: View {
 
             TimerControls(controller: controller)
 
+            if let minutes = controller.minutesAway {
+                AwayTimeNotice(minutes: minutes, takeOut: controller.takeOutAwayTime, keep: controller.keepAwayTime)
+            }
+
             if let unfinished = tracker.unfinishedFocus {
                 UnfinishedFocusNotice(
                     minutes: unfinished.minutes,
@@ -229,6 +233,26 @@ struct UnfinishedFocusNotice: View {
                     .help(strings("Goes on from where focus stopped"))
             }
             Button(strings("Add to log"), action: log)
+        }
+        .buttonStyle(.link)
+    }
+}
+
+struct AwayTimeNotice: View {
+    @Environment(\.strings) private var strings
+    let minutes: Int
+    let takeOut: () -> Void
+    let keep: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(strings("Away for \(minutes) min"))
+                .foregroundStyle(.secondary)
+                .help(strings("The mouse and keyboard were not used"))
+            Spacer()
+            Button(strings("Take it out"), action: takeOut)
+                .help(strings("Focus ends that much later"))
+            Button(strings("Keep it"), action: keep)
         }
         .buttonStyle(.link)
     }

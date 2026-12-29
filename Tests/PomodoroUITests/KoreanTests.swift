@@ -111,6 +111,8 @@ final class KoreanTests: XCTestCase {
                 print("[width] \(language) missed session \(minutes): \(missed)")
                 XCTAssertLessThanOrEqual(missed, 268)
             }
+            let away = width(of: AwayTimeNotice(minutes: 179, takeOut: {}, keep: {}), strings)
+            XCTAssertLessThanOrEqual(away, 268)
             let unfinished = width(of: UnfinishedFocusNotice(minutes: 179, resume: {}, log: {}), strings)
             print("[width] \(language) unfinished \(unfinished)")
             XCTAssertLessThanOrEqual(unfinished, 268)
