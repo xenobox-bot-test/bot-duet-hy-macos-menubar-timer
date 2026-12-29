@@ -77,9 +77,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let notifier = SessionNotifier()
     private let napGuard = ActivityGuard(.userInitiatedAllowingIdleSystemSleep, reason: "A Pomodoro session is running")
     private let screenGuard = ActivityGuard(.idleDisplaySleepDisabled, reason: "Keeping the screen on during focus")
-    private lazy var breakScreen = BreakScreen(controller: model.controller) { [preferences] in
-        preferences.coversScreenOnBreaks
-    }
+    private lazy var breakScreen = BreakScreen(
+        controller: model.controller,
+        summary: { [model, goal] in
+            BreakSummary(tracker: model.tracker, goal: goal, now: model.controller.now, in: $0)
+        },
+        isOn: { [preferences] in preferences.coversScreenOnBreaks }
+    )
     private lazy var focusSound = FocusSound(controller: model.controller) { [preferences] in
         preferences.playsFocusSound
     }

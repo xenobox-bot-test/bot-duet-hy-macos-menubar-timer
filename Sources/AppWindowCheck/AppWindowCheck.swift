@@ -179,11 +179,16 @@ struct AppWindowCheck {
         try require("TextEdit in front") { frontApp == "TextEdit" ? true : nil }
         let area = try steadyFrame(of: text)
         let timer = try require("small timer") { smallTimerFrame }
-        press(0, [.maskCommand])
-        pause(0.2)
+        try require("selected text in TextEdit") { () -> Bool? in
+            press(0, [.maskCommand])
+            pause(0.2)
+            return attribute(kAXSelectedTextAttribute, of: text) == "Dropped note" ? true : nil
+        }
         let start = CGPoint(x: area.minX + 20, y: area.minY + 8)
         Self.report("dragging text from \(start) in \(area) to the small timer at \(timer)")
-        drag(from: start, by: CGVector(dx: timer.minX + 60 - start.x, dy: timer.midY - start.y))
+        drag(from: start, by: CGVector(dx: timer.minX + 60 - start.x, dy: timer.midY - start.y), holding: 0.8)
+        let selected: String? = attribute(kAXSelectedTextAttribute, of: text)
+        Self.report("text selected in TextEdit after the drag: \(selected ?? "none")")
         try require("task dropped on the small timer") {
             (try? store.load())?.tasks.map(\.title) == original + ["Dropped note"] ? true : nil
         }
@@ -454,6 +459,13 @@ struct AppWindowCheck {
         try skip(to: "Break")
         try expect("screen before the break starts", coverFrame == nil)
         try startBreakFromFinder()
+        let data = try TrackerStore.applicationSupport().load()
+        if let next = data.tasks.first(where: { $0.id == data.activeTaskID && !$0.isDone })?.title {
+            _ = try named("Up next: \(next)")
+            Self.report("\(next) is up next on the screen that covers everything")
+        } else {
+            Self.report("no task is picked, so none is up next on the screen that covers everything")
+        }
         press(53, [])
         try require("screen that comes back with Escape") { coverFrame == nil ? true : nil }
         try expect("break that goes on with \(frontApp) in front", isCounting && frontApp == "Finder" && coverFrame == nil)
@@ -563,7 +575,7 @@ struct AppWindowCheck {
         try require("title of \(names(section)) that folds it") { isDone() ? true : nil }
     }
 
-    private func drag(from start: CGPoint, by distance: CGVector) {
+    private func drag(from start: CGPoint, by distance: CGVector, holding hold: TimeInterval = 0.3) {
         let steps = 20
         let points = (0...steps).map { step -> CGPoint in
             let part = CGFloat(step) / CGFloat(steps)
@@ -577,7 +589,7 @@ struct AppWindowCheck {
             let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
             event?.flags = []
             event?.post(tap: .cghidEventTap)
-            pause(type == .leftMouseDown ? 0.3 : 0.03)
+            pause(type == .leftMouseDown ? hold : 0.03)
         }
     }
 

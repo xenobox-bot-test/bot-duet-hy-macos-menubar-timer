@@ -213,6 +213,8 @@
 "Cover the screen during breaks" = "Cover the screen during breaks";
 "Escape hides it and the break goes on" = "Escape hides it and the break goes on";
 "Look into the distance and stretch" = "Look into the distance and stretch";
+"Up next: %@" = "Up next: %@";
+"Today: %@" = "Today: %@";
 "Hide this screen" = "Hide this screen";
 "Skip the break" = "Skip the break";
 "Find by task or note" = "Find by task or note";

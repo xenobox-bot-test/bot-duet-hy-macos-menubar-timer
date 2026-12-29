@@ -7,24 +7,31 @@ import SwiftUI
 public final class BreakScreen {
     private let controller: TimerController
     private let isOn: () -> Bool
+    private let summary: @MainActor (Strings) -> BreakSummary
     private let screens: () -> [CGRect]
     private let level: NSWindow.Level
     private(set) var panels: [NSPanel] = []
     private var coveredFrames: [CGRect] = []
     private var isHiddenForThisBreak = false
 
-    public convenience init(controller: TimerController, isOn: @escaping () -> Bool) {
-        self.init(controller: controller, isOn: isOn, screens: { NSScreen.screens.map(\.frame) })
+    public convenience init(
+        controller: TimerController,
+        summary: @escaping @MainActor (Strings) -> BreakSummary,
+        isOn: @escaping () -> Bool
+    ) {
+        self.init(controller: controller, isOn: isOn, summary: summary, screens: { NSScreen.screens.map(\.frame) })
     }
 
     init(
         controller: TimerController,
         isOn: @escaping () -> Bool,
+        summary: @escaping @MainActor (Strings) -> BreakSummary = { _ in .empty },
         screens: @escaping () -> [CGRect],
         level: NSWindow.Level = .screenSaver
     ) {
         self.controller = controller
         self.isOn = isOn
+        self.summary = summary
         self.screens = screens
         self.level = level
     }
@@ -60,6 +67,7 @@ public final class BreakScreen {
             panel.onEscape = { [weak self] in self?.hide() }
             panel.contentView = ClickThroughHostingView(rootView: BreakScreenView(
                 controller: controller,
+                summary: summary,
                 hide: { [weak self] in self?.hide() },
                 skip: { [weak self] in self?.skip() },
                 postpone: { [weak self] in self?.postpone() }
@@ -97,6 +105,7 @@ struct BreakScreenView: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     let controller: TimerController
+    var summary: @MainActor (Strings) -> BreakSummary = { _ in .empty }
     let hide: () -> Void
     let skip: () -> Void
     var postpone: () -> Void = {}
@@ -104,6 +113,7 @@ struct BreakScreenView: View {
     private var phase: SessionPhase { controller.timer.phase }
 
     var body: some View {
+        let next = summary(strings)
         VStack(spacing: 16) {
             Label(phase.title(in: strings), systemImage: phase.symbolName)
                 .font(.title)
@@ -117,6 +127,25 @@ struct BreakScreenView: View {
             Text(strings("Look into the distance and stretch"))
                 .font(.title3)
                 .foregroundStyle(.white.opacity(0.8))
+            if next != .empty {
+                VStack(spacing: 6) {
+                    if let task = next.task {
+                        Text(strings("Up next: \(task)"))
+                            .font(.title2)
+                    }
+                    if let step = next.step {
+                        Label(step, systemImage: "square")
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+                    if let today = next.today {
+                        Text(strings("Today: \(today)"))
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+                }
+                .lineLimit(1)
+                .frame(maxWidth: 640)
+                .padding(.top, 8)
+            }
             HStack(spacing: 12) {
                 Button(strings("Hide this screen"), action: hide)
                     .keyboardShortcut(.cancelAction)

@@ -1568,6 +1568,26 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(pressed, ["hide", "skip", "hide"])
     }
 
+    func testBreakScreenShowsWhatComesNext() throws {
+        let view = BreakScreenView(
+            controller: controller,
+            summary: { [tracker, goal, date] in BreakSummary(tracker: tracker, goal: goal, now: date, in: $0) },
+            hide: {},
+            skip: {}
+        )
+        .frame(width: 900, height: 600)
+        controller.skip()
+        controller.toggle()
+        XCTAssertFalse(read("break screen alone", view, in: english).contains { $0.contains("Up next") || $0.contains("Today") })
+        let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        tracker.setNote("- [x] Outline\n- First draft", for: id)
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 60))
+        goal.setTarget(4)
+        assertReads(read("break screen next en", view, in: english), ["Up next: Write report", "First draft", "Today: 1 of 4 sessions"])
+        assertReads(read("break screen next ko", view, in: try korean()), ["다음 할 일: Write report", "First draft", "오늘 4회 중 1회"])
+        assertShows(try ScreenReader.read("break screen next", view), ["Up next: Write report", "First draft", "Today: 1 of 4 sessions"])
+    }
+
     func testBreakCanBePostponedRightAfterFocus() throws {
         controller.onCompletion = tracker.record
         controller.toggle()

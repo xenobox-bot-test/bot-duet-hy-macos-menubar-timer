@@ -213,6 +213,8 @@
 "Cover the screen during breaks" = "휴식하는 동안 화면 가리기";
 "Escape hides it and the break goes on" = "Escape를 누르면 화면만 돌아오고 휴식은 이어져요";
 "Look into the distance and stretch" = "먼 곳을 보고 몸을 펴 보세요";
+"Up next: %@" = "다음 할 일: %@";
+"Today: %@" = "오늘 %@";
 "Hide this screen" = "이 화면 숨기기";
 "Skip the break" = "휴식 넘기기";
 "Find by task or note" = "작업이나 메모로 찾기";
