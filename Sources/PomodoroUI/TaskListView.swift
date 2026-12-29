@@ -361,14 +361,14 @@ struct TaskListView: View {
 
     private func addPastedLines(_ text: String) {
         guard text.contains(where: \.isNewline) else { return }
-        let titles = TaskLines.titles(in: text)
-        if titles.count > 1 {
-            tracker.addTasks(titled: titles, today: today)
+        let tasks = TaskLines.tasks(in: text)
+        if tasks.count > 1 || tasks.first?.note != nil {
+            tracker.addTasks(tasks, today: today)
             showsDueOnly = false
             chosenTag = nil
             newTitle = ""
         } else {
-            newTitle = titles.first ?? ""
+            newTitle = tasks.first?.title ?? ""
         }
     }
 

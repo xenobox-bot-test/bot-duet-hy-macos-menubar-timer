@@ -93,7 +93,7 @@ final class FloatingTimerTests: XCTestCase {
         func titles(_ contents: [NSPasteboard.PasteboardType: String]) -> [String] {
             pasteboard.clearContents()
             for (type, text) in contents { pasteboard.setString(text, forType: type) }
-            return DroppedTasks.titles(on: pasteboard)
+            return DroppedTasks.tasks(on: pasteboard).map(\.title)
         }
         XCTAssertEqual(titles([:]), [])
         XCTAssertEqual(titles([.string: " \n "]), [])
@@ -102,6 +102,8 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(titles([.URL: link, .string: link]), [link])
         XCTAssertEqual(titles([.URL: link, .string: link, DroppedTasks.linkName: "Report\n"]), ["Report \(link)"])
         XCTAssertEqual(titles([.URL: link, DroppedTasks.linkName: link]), [link])
+        XCTAssertEqual(titles([.string: "- Move\n  - Pack books"]), ["Move"])
+        XCTAssertEqual(DroppedTasks.tasks(on: pasteboard).first?.note, "- [ ] Pack books")
         XCTAssertEqual(titles([.URL: "file:///tmp/report.pdf", .string: "report.pdf"]), ["report.pdf"])
     }
 

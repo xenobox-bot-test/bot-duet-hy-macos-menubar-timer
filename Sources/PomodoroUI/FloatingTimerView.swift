@@ -23,9 +23,9 @@ public struct FloatingTimerView: View {
         SmallTimerMenu.actions(controller: controller, tracker: tracker, preferences: preferences, strings: strings)
     }
 
-    @MainActor private func add(_ titles: [String]) {
-        tracker.addTasks(titled: titles)
-        added = titles.count == 1 ? strings("Added \(titles[0])") : strings("Added \(titles.count) tasks")
+    @MainActor private func add(_ tasks: [TaskLines.Line]) {
+        tracker.addTasks(tasks)
+        added = tasks.count == 1 ? strings("Added \(tasks[0].title)") : strings("Added \(tasks.count) tasks")
     }
 
     public var body: some View {

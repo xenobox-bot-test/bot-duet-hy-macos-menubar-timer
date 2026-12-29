@@ -12,18 +12,42 @@ final class TaskLinesTests: XCTestCase {
         try? FileManager.default.removeItem(at: folder)
     }
 
+    private func titles(in text: String) -> [String] { TaskLines.tasks(in: text).map(\.title) }
+
     func testEveryLineIsATaskWithoutItsListMark() {
-        let text = "- Write report\r\n  * 메일 쓰기\n\n• Read book\n1. Call bank\n12) Buy milk\n- [ ] Clean desk\n[x] Pay rent\n   \n- "
-        XCTAssertEqual(TaskLines.titles(in: text), [
+        let text = "- Write report\r\n* 메일 쓰기\n\n• Read book\n1. Call bank\n12) Buy milk\n- [ ] Clean desk\n[x] Pay rent\n   \n- "
+        XCTAssertEqual(titles(in: text), [
             "Write report", "메일 쓰기", "Read book", "Call bank", "Buy milk", "Clean desk", "Pay rent"
         ])
     }
 
+    func testIndentedListLinesAreStepsOfTheTaskAbove() {
+        let text = "- [ ] Move /2\n  - [x] Pack books\n\t* 열쇠 돌려주기\n    1. Clean\n- Call Mina\nShopping:\n  - Milk\n  bread"
+        XCTAssertEqual(TaskLines.tasks(in: text), [
+            TaskLines.Line(title: "Move /2", note: "- [x] Pack books\n- [ ] 열쇠 돌려주기\n- [ ] Clean"),
+            TaskLines.Line(title: "Call Mina"),
+            TaskLines.Line(title: "Shopping:", note: "- [ ] Milk"),
+            TaskLines.Line(title: "bread")
+        ])
+        XCTAssertEqual(titles(in: "  - Write report\n  - Read book\n- Call bank"), ["Write report", "Read book", "Call bank"])
+        XCTAssertEqual(TaskLines.tasks(in: "  - Write report\n  - Read book").compactMap(\.note), [])
+    }
+
+    func testTasksAreAddedWithTheirSteps() throws {
+        tracker.addTasks(TaskLines.tasks(in: "- Move /2\n  - Pack books\n- Call Mina"))
+        let tasks = try store.load().tasks
+        XCTAssertEqual(tasks.map(\.title), ["Move", "Call Mina"])
+        XCTAssertEqual(tasks.map(\.estimatedFocuses), [2, nil])
+        XCTAssertEqual(tasks.map(\.note), ["- [ ] Pack books", nil])
+        tracker.takeBackAddedTasks()
+        XCTAssertEqual(try store.load().tasks, [])
+    }
+
     func testMarksInsideATitleStay() {
-        XCTAssertEqual(TaskLines.titles(in: "-5 degrees\n2026. plan\n3 calls\nRe-read [draft] - part 1. intro"), [
+        XCTAssertEqual(titles(in: "-5 degrees\n2026. plan\n3 calls\nRe-read [draft] - part 1. intro"), [
             "-5 degrees", "2026. plan", "3 calls", "Re-read [draft] - part 1. intro"
         ])
-        XCTAssertEqual(TaskLines.titles(in: "\n \n"), [])
+        XCTAssertEqual(titles(in: "\n \n"), [])
     }
 
     func testANumberAfterASlashAtTheEndIsTheEstimate() throws {

@@ -5,12 +5,12 @@ enum DroppedTasks {
     static let types: [NSPasteboard.PasteboardType] = [.URL, .string]
     static let linkName = NSPasteboard.PasteboardType("public.url-name")
 
-    static func titles(on pasteboard: NSPasteboard) -> [String] {
+    static func tasks(on pasteboard: NSPasteboard) -> [TaskLines.Line] {
         if let url = NSURL(from: pasteboard) as URL?, !url.isFileURL {
-            let name = pasteboard.string(forType: linkName).flatMap { TaskLines.titles(in: $0).first }
-            guard let name, name != url.absoluteString else { return [url.absoluteString] }
-            return ["\(name) \(url.absoluteString)"]
+            let name = pasteboard.string(forType: linkName).flatMap { TaskLines.tasks(in: $0).first?.title }
+            guard let name, name != url.absoluteString else { return [TaskLines.Line(title: url.absoluteString)] }
+            return [TaskLines.Line(title: "\(name) \(url.absoluteString)")]
         }
-        return TaskLines.titles(in: pasteboard.string(forType: .string) ?? "")
+        return TaskLines.tasks(in: pasteboard.string(forType: .string) ?? "")
     }
 }
