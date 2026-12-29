@@ -32,6 +32,7 @@ struct AppWindowCheck {
         case "close-settings": try check.closeAndReopen()
         case "shortcut": try check.useShortcut()
         case "chart": try check.openDayFromChart()
+        case "period": try check.pickPeriod()
         case "small-timer": try check.useSmallTimer()
         case "lock": try check.lockTheScreen()
         case "paste": try check.pasteTasks()
@@ -42,7 +43,7 @@ struct AppWindowCheck {
         case "break-screen": try check.coverTheScreen()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|files <folder>")
         }
     }
 
@@ -223,9 +224,9 @@ struct AppWindowCheck {
     private func pickDueDate(for title: String, in store: TrackerStore) throws {
         try click(try named("Edit \(title)"))
         try click(try named("Due date"))
-        try click(try require("Tomorrow in the menu") {
-            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Tomorrow") }
-        })
+        let choice = try menuItem("Tomorrow")
+        try rest(on: choice)
+        try click(choice)
         let tomorrow = DueDay(.now).adding(days: 1)
         try require("saved due date") {
             (try? store.load())?.tasks.last { $0.title == title }?.dueDay == tomorrow ? true : nil
@@ -405,12 +406,53 @@ struct AppWindowCheck {
         }
         let title = names(choice).first { $0.hasSuffix(" min") } ?? ""
         let time = title.components(separatedBy: ", ")[0]
+        try rest(on: choice)
         try click(choice)
         _ = try named("Ends at \(time)")
         try require("menu bar without a pause") { menuBarText.contains { $0.contains("Paused") } ? nil : true }
         try expect("focus that ends at the picked time", isCounting)
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func pickPeriod() throws {
+        try openPopover()
+        let section = try named("Focus by task")
+        try scroll(to: section, above: try named("Restart Cycle"))
+        let row = try steadyFrame(of: section).height
+        try toggle(section, row: row) { periodMenu("Today") != nil }
+        let period = try require("period of the focus by task") { periodMenu("Today") }
+        try scroll(to: period, above: try named("Restart Cycle"))
+        try click(period)
+        let week = try menuItem("Last 7 days")
+        try rest(on: week)
+        try click(week)
+        try require("picked period") { periodMenu("Last 7 days") }
+        Self.report("period picked from the menu")
+        try scroll(to: section, below: 40)
+        try toggle(section, row: row) { popoverIsOpen && periodMenu("Last 7 days") == nil }
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func periodMenu(_ choice: String) -> AXUIElement? {
+        find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains(choice) }
+    }
+
+    private func toggle(_ section: AXUIElement, row: CGFloat, until isDone: () -> Bool) throws {
+        let steady = try steadyFrame(of: section)
+        let popover = try require("open popover") { popoverFrame }
+        let y = steady.minY + min(row, steady.height) / 2
+        Self.report("\(names(section)) is at \(steady) in the popover at \(popover)")
+        let ways: [(String, () -> Void)] = [
+            ("its arrow", { click(at: CGPoint(x: popover.minX + 22, y: y)) }),
+            ("its press action", { _ = AXUIElementPerformAction(section, kAXPressAction as CFString) })
+        ]
+        for (way, act) in ways {
+            act()
+            if wait(upTo: 1.5, isDone) { return Self.report("\(names(section)) toggles with \(way)") }
+        }
+        throw CheckFailure(description: "nothing toggles \(names(section))")
     }
 
     private func drag(from start: CGPoint, by distance: CGVector) {
@@ -477,10 +519,19 @@ struct AppWindowCheck {
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
+    private func scroll(to element: AXUIElement, below margin: CGFloat) throws {
+        try require("visible \(names(element))") { () -> Bool? in
+            guard let target = frame(of: element), let popover = popoverFrame else { return nil }
+            if target.minY >= popover.minY + margin { return true }
+            turnWheel(by: 40, at: CGPoint(x: target.midX, y: popover.midY))
+            return nil
+        }
+    }
+
     private func scroll(to element: AXUIElement, above footer: AXUIElement) throws {
         try require("visible \(names(element))") { () -> Bool? in
             guard let target = frame(of: element), let edge = frame(of: footer)?.minY else { return nil }
-            if target.maxY < edge { return true }
+            if target.maxY < edge - 24 { return true }
             turnWheel(by: -40, at: CGPoint(x: target.midX, y: edge - 60))
             return nil
         }
@@ -750,6 +801,10 @@ struct AppWindowCheck {
         }
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
+        click(at: point, with: button, times: times)
+    }
+
+    private func click(at point: CGPoint, with button: CGMouseButton = .left, times: Int = 1) {
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
         let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
         for (type, count) in steps {

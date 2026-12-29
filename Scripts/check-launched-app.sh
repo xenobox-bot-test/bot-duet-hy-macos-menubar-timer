@@ -103,6 +103,7 @@ show settings-window
 check_windows close-settings
 check_windows shortcut
 check_windows chart
+check_windows period
 check_windows small-timer
 check_windows lock
 check_windows paste
