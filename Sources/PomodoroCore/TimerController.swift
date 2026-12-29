@@ -7,6 +7,7 @@ public final class TimerController {
     static let warningTime: TimeInterval = 60
     static let longestWait = 60
     static let longestPauseShown: TimeInterval = 12 * 3600
+    static let shortestAwayTime: TimeInterval = 5 * 60
 
     public private(set) var timer: PomodoroTimer {
         didSet {
@@ -17,6 +18,7 @@ public final class TimerController {
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
     public private(set) var stoppedFocus: PomodoroTimer?
+    private var awayTime: TimeInterval = 0
 
     @ObservationIgnored public var onTimerChange: ((PomodoroTimer) -> Void)?
     @ObservationIgnored public var onPhaseStart: ((SessionPhase) -> Void)?
@@ -25,6 +27,7 @@ public final class TimerController {
     @ObservationIgnored public var onUnfinishedFocus: ((PomodoroTimer.Completion) -> Void)?
     @ObservationIgnored public var onFocusEndingSoon: (() -> Void)?
     @ObservationIgnored private var pausedAt: Date?
+    @ObservationIgnored private var idleTime: TimeInterval = 0
     @ObservationIgnored private let timeSource: TimeSource
     @ObservationIgnored private var lastUptime: TimeInterval
 
@@ -72,6 +75,38 @@ public final class TimerController {
         let length = now.timeIntervalSince(pausedAt)
         return (0...Self.longestPauseShown).contains(length) ? pausedAt : nil
     }
+
+    public var minutesAway: Int? {
+        guard timer.phase == .focus, timer.isRunning, awayTime >= Self.shortestAwayTime else { return nil }
+        return Int(awayTime / 60)
+    }
+
+    public func takeOutAwayTime() {
+        refresh()
+        guard minutesAway != nil else { return }
+        timer.shiftEnd(by: min(awayTime, elapsed))
+        awayTime = 0
+    }
+
+    public func keepAwayTime() {
+        awayTime = 0
+    }
+
+    func noteIdleTime(_ idle: TimeInterval) {
+        guard timer.phase == .focus, timer.isRunning else {
+            idleTime = 0
+            if awayTime != 0, timer.phase != .focus || timer.status == .idle { awayTime = 0 }
+            return
+        }
+        if idle >= Self.shortestAwayTime {
+            idleTime = idle
+        } else if idleTime > 0 {
+            awayTime = min(awayTime + idleTime, elapsed)
+            idleTime = 0
+        }
+    }
+
+    private var elapsed: TimeInterval { timer.phaseDuration - timer.remaining(at: now) }
 
     var isFocusEndingSoon: Bool {
         timer.phase == .focus && timer.status != .idle && timer.remaining(at: now) <= Self.warningTime

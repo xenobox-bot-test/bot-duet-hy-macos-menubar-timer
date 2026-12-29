@@ -1473,6 +1473,31 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(controller.timer.isRunning)
     }
 
+    func testTimeAwayIsOfferedAndTakenOut() throws {
+        var idle: TimeInterval = 0
+        let model = AppModel(
+            controller: controller,
+            tracker: tracker,
+            saveTimer: { _ in },
+            postAlert: { _ in },
+            setKeepAwake: { _ in },
+            idleTime: { idle }
+        )
+        controller.toggle()
+        date += 600
+        idle = 600
+        model.tick()
+        XCTAssertFalse(read("still away", popover(), in: english).contains { $0.contains("Away for") })
+        date += 1
+        idle = 0
+        model.tick()
+        assertReads(read("away ko", popover(), in: try korean()), ["10분 자리를 비웠어요", "빼기", "그대로 두기"])
+        assertShows(try ScreenReader.read("away", popover()), ["Away for 10 min", "Take it out", "Keep it"])
+        let after = read("away en", popover(), in: english, after: [.press("Take it out")])
+        XCTAssertFalse(after.contains { $0.contains("Away for") })
+        XCTAssertEqual(controller.timer.remaining(at: date), 1499)
+    }
+
     func testBreakScreenShowsTheTimeAndHidesOrSkips() throws {
         var pressed: [String] = []
         let view = BreakScreenView(

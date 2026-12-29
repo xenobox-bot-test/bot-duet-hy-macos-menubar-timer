@@ -248,6 +248,11 @@
 "Repeats on weekdays" = "Repeats on weekdays";
 "Every %@" = "Every %@";
 "Repeats every %@" = "Repeats every %@";
+"Away for %lld min" = "Away for %lld min";
+"The mouse and keyboard were not used" = "The mouse and keyboard were not used";
+"Take it out" = "Take it out";
+"Focus ends that much later" = "Focus ends that much later";
+"Keep it" = "Keep it";
 "Kept focusing?" = "Kept focusing?";
 "Add %lld min" = "Add %lld min";
 "Makes the last focus session longer" = "Makes the last focus session longer";

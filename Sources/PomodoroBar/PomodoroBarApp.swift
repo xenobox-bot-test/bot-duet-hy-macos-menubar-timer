@@ -47,7 +47,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         remindsWhenPaused: { [preferences] in preferences.remindsWhenPaused },
         dailyGoal: { [goal] in goal.target },
         keepsScreenOn: { [preferences] in preferences.keepsScreenOn },
-        setScreenOn: screenGuard.setActive
+        setScreenOn: screenGuard.setActive,
+        idleTime: {
+            CGEventType(rawValue: ~0).map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) } ?? 0
+        }
     )
     lazy var backup = BackupManager(
         controller: model.controller,

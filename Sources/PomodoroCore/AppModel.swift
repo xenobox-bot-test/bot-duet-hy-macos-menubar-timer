@@ -15,6 +15,7 @@ public final class AppModel {
     private let remindsWhenPaused: () -> Bool
     private let keepsScreenOn: () -> Bool
     private let setScreenOn: (Bool) -> Void
+    private let idleTime: () -> TimeInterval
     private var isScreenKeptOn = false
     private var missedStart: StartOffer?
     private var isWaitingForResume = false
@@ -30,7 +31,8 @@ public final class AppModel {
         remindsWhenPaused: @escaping () -> Bool = { false },
         dailyGoal: @escaping () -> Int = { 0 },
         keepsScreenOn: @escaping () -> Bool = { false },
-        setScreenOn: @escaping (Bool) -> Void = { _ in }
+        setScreenOn: @escaping (Bool) -> Void = { _ in },
+        idleTime: @escaping () -> TimeInterval = { 0 }
     ) {
         self.controller = controller
         self.tracker = tracker
@@ -40,6 +42,7 @@ public final class AppModel {
         self.remindsWhenPaused = remindsWhenPaused
         self.keepsScreenOn = keepsScreenOn
         self.setScreenOn = setScreenOn
+        self.idleTime = idleTime
         controller.onTimerChange = saveTimer
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = { [weak self, unowned controller] isRunning in
@@ -110,6 +113,7 @@ public final class AppModel {
 
     public func tick() {
         controller.refresh()
+        controller.noteIdleTime(idleTime())
         tracker.reopenDailyTasks(at: controller.now)
         remindOfMissedStart()
         remindOfPause()
