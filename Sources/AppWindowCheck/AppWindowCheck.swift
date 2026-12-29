@@ -352,7 +352,7 @@ struct AppWindowCheck {
     private func coverTheScreen() throws {
         try set("Cover the screen during breaks", isOn: true)
         try openPopover()
-        try skip(to: "break")
+        try skip(to: "Break")
         try expect("screen before the break starts", coverFrame == nil)
         try startBreakFromFinder()
         press(53, [])
@@ -360,7 +360,7 @@ struct AppWindowCheck {
         try expect("break that goes on with \(frontApp) in front", isCounting && frontApp == "Finder" && coverFrame == nil)
         try openPopover()
         try skip(to: "Focus")
-        try skip(to: "break")
+        try skip(to: "Break")
         try startBreakFromFinder()
         try click(try button("Skip the break"))
         try require("screen that comes back without the break") {

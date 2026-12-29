@@ -1485,12 +1485,12 @@ final class AccessibilityTests: XCTestCase {
         controller.toggle()
         pass(61)
         assertReads(read("break screen en", view, in: english), [
-            "Short break", "Time left, 3 minutes, 59 seconds", "Look into the distance and stretch", "Hide this screen", "Skip the break"
+            "Short Break", "Time left, 3 minutes, 59 seconds", "Look into the distance and stretch", "Hide this screen", "Skip the break"
         ])
         assertReads(read("break screen ko", view, in: try korean()), [
             "짧은 휴식", "남은 시간, 3분 59초", "먼 곳을 보고 몸을 펴 보세요", "이 화면 숨기기", "휴식 넘기기"
         ])
-        assertShows(try ScreenReader.read("break screen", view), ["Short break", "3:59", "Look into the distance", "Hide this screen", "Skip the break"])
+        assertShows(try ScreenReader.read("break screen", view), ["Short Break", "3:59", "Look into the distance", "Hide this screen", "Skip the break"])
         _ = read("break screen pressed", view, in: english, after: [.press("Hide this screen"), .press("Skip the break")])
         XCTAssertEqual(pressed, ["hide", "skip"])
         XCTAssertTrue(AccessibilityReader.press(53, 0x1B, [], in: view))
