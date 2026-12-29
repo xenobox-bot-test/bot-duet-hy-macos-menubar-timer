@@ -60,6 +60,18 @@ final class PostponedBreakTests: XCTestCase {
         XCTAssertEqual(model.tracker.data.sessions.map(\.endedAt), [end + 300])
     }
 
+    func testThePostponedBreakCanBePostponedAgain() {
+        finishFocus()
+        controller.postponeBreak()
+        pass(300)
+        XCTAssertEqual(alerts.last?.offersPostponement, true)
+        controller.postponeBreak()
+        XCTAssertEqual(controller.postponedUntil, date + 300)
+        pass(300)
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertEqual(model.tracker.data.sessions.map(\.duration), [2100])
+    }
+
     func testABreakThatJustStartedGoesBackToItsFullLength() {
         finishFocus()
         controller.toggle()

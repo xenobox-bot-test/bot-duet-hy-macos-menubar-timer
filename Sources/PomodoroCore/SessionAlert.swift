@@ -6,6 +6,7 @@ public struct SessionAlert: Equatable, Sendable {
     public let startOffer: StartOffer?
     public let offersMoreTime: Bool
     public private(set) var offersResume = false
+    public private(set) var offersPostponement = false
 
     public init(focusEndingSoonOn taskTitle: String?, offersMoreTime: Bool = false, strings: Strings = .main) {
         title = strings("1 minute of focus left")
@@ -48,6 +49,7 @@ public struct SessionAlert: Equatable, Sendable {
     ) {
         self.startOffer = startOffer
         offersMoreTime = false
+        offersPostponement = completed == .focus && next.isBreak
         switch completed {
         case .focus:
             title = reachedGoal.map { goal in
