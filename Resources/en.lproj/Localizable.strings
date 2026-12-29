@@ -289,6 +289,9 @@
 "As in the settings" = "As in the settings";
 "Remind me after a 10-minute pause" = "Remind me after a 10-minute pause";
 "Once for each pause" = "Once for each pause";
+"Remind me at 9 AM of tasks due" = "Remind me at 9 AM of tasks due";
+"Once a day, for tasks due today or overdue" = "Once a day, for tasks due today or overdue";
+"Tasks due by today: %lld" = "Tasks due by today: %lld";
 "Focus has been paused for %lld minutes" = "Focus has been paused for %lld minutes";
 "Resume focus" = "Resume focus";
 "Tag" = "Tag";

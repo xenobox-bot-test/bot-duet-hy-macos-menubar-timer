@@ -46,6 +46,7 @@ public final class BackupManager {
                 warnsBeforeEnd: preferences.warnsBeforeEnd,
                 remindsAfterBreak: preferences.remindsAfterBreak,
                 remindsWhenPaused: preferences.remindsWhenPaused,
+                remindsOfDueTasks: preferences.remindsOfDueTasks,
                 pausesWhenLocked: preferences.pausesWhenLocked,
                 keepsScreenOn: preferences.keepsScreenOn,
                 coversScreenOnBreaks: preferences.coversScreenOnBreaks,
@@ -91,6 +92,7 @@ public final class BackupManager {
         if let warns = backup.settings.warnsBeforeEnd { preferences.setWarnsBeforeEnd(warns) }
         if let reminds = backup.settings.remindsAfterBreak { preferences.setRemindsAfterBreak(reminds) }
         if let reminds = backup.settings.remindsWhenPaused { preferences.setRemindsWhenPaused(reminds) }
+        if let reminds = backup.settings.remindsOfDueTasks { preferences.setRemindsOfDueTasks(reminds) }
         if let pauses = backup.settings.pausesWhenLocked { preferences.setPausesWhenLocked(pauses) }
         if let keeps = backup.settings.keepsScreenOn { preferences.setKeepsScreenOn(keeps) }
         if let covers = backup.settings.coversScreenOnBreaks { preferences.setCoversScreenOnBreaks(covers) }

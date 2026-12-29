@@ -9,6 +9,7 @@ public struct RestorePreview: Equatable, Sendable {
         case warningBeforeEnd
         case reminderAfterBreak
         case reminderWhenPaused
+        case reminderOfDueTasks
         case pauseWhenLocked
         case screenOn
         case breakScreen
@@ -25,6 +26,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .warningBeforeEnd: return strings("Alert 1 minute before focus ends")
             case .reminderAfterBreak: return strings("Remind me 5 minutes after a break")
             case .reminderWhenPaused: return strings("Remind me after a 10-minute pause")
+            case .reminderOfDueTasks: return strings("Remind me at 9 AM of tasks due")
             case .pauseWhenLocked: return strings("Pause focus when the screen locks")
             case .screenOn: return strings("Keep the screen on during focus")
             case .breakScreen: return strings("Cover the screen during breaks")
@@ -71,6 +73,7 @@ public struct RestorePreview: Equatable, Sendable {
             before.warnsBeforeEnd == after.warnsBeforeEnd ?? before.warnsBeforeEnd ? nil : .warningBeforeEnd,
             before.remindsAfterBreak == after.remindsAfterBreak ?? before.remindsAfterBreak ? nil : .reminderAfterBreak,
             before.remindsWhenPaused == after.remindsWhenPaused ?? before.remindsWhenPaused ? nil : .reminderWhenPaused,
+            before.remindsOfDueTasks == after.remindsOfDueTasks ?? before.remindsOfDueTasks ? nil : .reminderOfDueTasks,
             before.pausesWhenLocked == after.pausesWhenLocked ?? before.pausesWhenLocked ? nil : .pauseWhenLocked,
             before.keepsScreenOn == after.keepsScreenOn ?? before.keepsScreenOn ? nil : .screenOn,
             before.coversScreenOnBreaks == after.coversScreenOnBreaks ?? before.coversScreenOnBreaks ? nil : .breakScreen,

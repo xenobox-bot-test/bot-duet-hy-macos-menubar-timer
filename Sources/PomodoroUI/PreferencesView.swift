@@ -31,6 +31,11 @@ struct PreferencesView: View {
                 set: { preferences.setRemindsWhenPaused($0) }
             ))
             .help(strings("Once for each pause"))
+            Toggle(strings("Remind me at 9 AM of tasks due"), isOn: Binding(
+                get: { preferences.remindsOfDueTasks },
+                set: { preferences.setRemindsOfDueTasks($0) }
+            ))
+            .help(strings("Once a day, for tasks due today or overdue"))
             Toggle(strings("Pause focus when the screen locks"), isOn: Binding(
                 get: { preferences.pausesWhenLocked },
                 set: { preferences.setPausesWhenLocked($0) }

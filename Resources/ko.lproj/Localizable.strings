@@ -289,6 +289,9 @@
 "As in the settings" = "설정한 길이대로";
 "Remind me after a 10-minute pause" = "집중을 멈춘 지 10분이 지나면 알리기";
 "Once for each pause" = "멈출 때마다 한 번만 알려요";
+"Remind me at 9 AM of tasks due" = "마감인 작업을 오전 9시에 알리기";
+"Once a day, for tasks due today or overdue" = "오늘까지이거나 지난 작업을 하루에 한 번 알려요";
+"Tasks due by today: %lld" = "오늘까지인 작업 %lld개";
 "Focus has been paused for %lld minutes" = "집중을 멈춘 지 %lld분이 지났어요";
 "Resume focus" = "집중 이어서 하기";
 "Tag" = "태그";
