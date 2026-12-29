@@ -211,6 +211,7 @@ struct AppWindowCheck {
         try pickDueDate(for: "Stay here", in: store)
         try pickFocusLength(for: "Stay here", in: store)
         try writeNote(for: "Stay here", in: store)
+        try rename("Drag me", in: store)
         for title in ["Drag me", "Stay here"] { try click(try named("Delete \(title)")) }
         try require("tasks from before") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
@@ -233,22 +234,52 @@ struct AppWindowCheck {
 
     private func pickFocusLength(for title: String, in store: TrackerStore) throws {
         try click(try named(title), with: .right)
-        for item in ["Focus length", "50 min"] {
-            try click(try require("\(item) in the menu") {
-                find(in: root) { role($0) == kAXMenuItemRole && names($0).contains(item) && frame(of: $0)?.isEmpty == false }
-            })
-        }
+        try click(try menuItem("Focus length"))
+        let length = try menuItem("50 min")
+        try rest(on: length)
+        try click(length)
         try require("saved focus length") {
             (try? store.load())?.tasks.last { $0.title == title }?.focusMinutes == 50 ? true : nil
         }
         Self.report("focus length picked with a right click")
     }
 
+    private func menuItem(_ name: String) throws -> AXUIElement {
+        try require("\(name) in the menu") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains(name) && frame(of: $0)?.isEmpty == false }
+        }
+    }
+
+    private func rest(on item: AXUIElement) throws {
+        let steady = try steadyFrame(of: item)
+        try require("menu on screen around \(names(item)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
+        var moves = 0
+        let isHighlighted = wait(upTo: 1) {
+            let event = CGEvent(
+                mouseEventSource: nil,
+                mouseType: .mouseMoved,
+                mouseCursorPosition: CGPoint(x: steady.midX + CGFloat(moves % 2), y: steady.midY),
+                mouseButton: .left
+            )
+            event?.flags = []
+            event?.post(tap: .cghidEventTap)
+            moves += 1
+            pause(0.05)
+            return attribute(kAXSelectedAttribute, of: item) == true
+        }
+        Self.report("\(names(item)) highlighted: \(isHighlighted) after \(moves) moves")
+        for tenth in 1...15 {
+            pause(0.1)
+            guard menuIsOnScreen(around: steady) else {
+                throw CheckFailure(description: "menu around \(names(item)) closed by itself after \(tenth) tenths of a second")
+            }
+        }
+        try expect("menu that stays open under the pointer", menuIsOnScreen(around: steady))
+    }
+
     private func writeNote(for title: String, in store: TrackerStore) throws {
         try click(try named(title), with: .right)
-        try click(try require("note in the menu") {
-            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Write a note") && frame(of: $0)?.isEmpty == false }
-        })
+        try click(try menuItem("Write a note"))
         _ = try named("Note for \(title)")
         try require("focus in the note") { focused.map(names)?.contains("Note") == true ? true : nil }
         type("Ask Mina")
@@ -265,6 +296,26 @@ struct AppWindowCheck {
             (try? store.load())?.tasks.last { $0.title == title }?.note == "Ask Mina at 3" ? true : nil
         }
         Self.report("note written with the keyboard")
+    }
+
+    private func rename(_ title: String, in store: TrackerStore) throws {
+        let before = try store.load().activeTaskID
+        try click(try named(title), times: 2)
+        try require("focus in the task name") { focusedValue == title ? true : nil }
+        type("New name")
+        press(36, [])
+        let renamed = try require("renamed task") { (try? store.load())?.tasks.first { $0.title.contains("New name") } }
+        try expect("task that is renamed and picked by a double click", try store.load().activeTaskID == renamed.id)
+        try click(try named("Edit \(renamed.title)"))
+        try require("focus in the new name") { focusedValue == renamed.title ? true : nil }
+        press(0, [.maskCommand])
+        type(title)
+        press(36, [])
+        try require("earlier name") { (try? store.load())?.tasks.contains { $0.title == title } == true ? true : nil }
+        if let before, let earlier = try store.load().tasks.first(where: { $0.id == before })?.title {
+            try click(try named(earlier))
+            try require("task that was picked before renaming") { (try? store.load())?.activeTaskID == before ? true : nil }
+        }
     }
 
     private func addTaskFromAnotherApp() throws {
@@ -627,7 +678,7 @@ struct AppWindowCheck {
         }
     }
 
-    private func click(_ element: AXUIElement, with button: CGMouseButton = .left) throws {
+    private func click(_ element: AXUIElement, with button: CGMouseButton = .left, times: Int = 1) throws {
         let steady = try steadyFrame(of: element)
         if role(element) == kAXMenuItemRole {
             try require("menu on screen around \(names(element)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
@@ -635,9 +686,11 @@ struct AppWindowCheck {
         let point = CGPoint(x: steady.midX, y: steady.midY)
         Self.report("clicking \(names(element)) at \(point), app windows \(windowsOnScreen)")
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
-        for type in [.mouseMoved] + presses {
+        let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
+        for (type, count) in steps {
             let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
             event?.flags = []
+            event?.setIntegerValueField(.mouseEventClickState, value: Int64(count))
             event?.post(tap: .cghidEventTap)
             pause(0.05)
         }
@@ -681,8 +734,8 @@ struct AppWindowCheck {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    private func wait(_ condition: () -> Bool) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: 5)
+    private func wait(upTo seconds: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date(timeIntervalSinceNow: seconds)
         while !condition() {
             guard Date() < deadline else { return false }
             pause(0.05)

@@ -336,6 +336,7 @@ struct TaskListView: View {
                         copyList: copyList,
                         editNote: { editedNote = task.id }
                     )
+                    .equatable()
                 }
             }
         }
@@ -423,6 +424,7 @@ struct TaskRow: View {
     let startFocus: (() -> Void)?
     let copyList: (() -> Void)?
     let editNote: (() -> Void)?
+    let shown: Shown
     @State private var draft: String?
     @State private var isDropTarget = false
 
@@ -445,6 +447,16 @@ struct TaskRow: View {
         self.startFocus = startFocus
         self.copyList = copyList
         self.editNote = editNote
+        shown = Shown(
+            task: task,
+            isActive: isActive,
+            tracker: ObjectIdentifier(tracker),
+            today: today,
+            number: number,
+            canStart: startFocus != nil,
+            canCopy: copyList != nil,
+            canNote: editNote != nil
+        )
         _draft = State(initialValue: draft)
     }
 
@@ -457,7 +469,7 @@ struct TaskRow: View {
             }
             .accessibilityLabel(task.isDone ? strings("Mark \(task.title) as not done") : strings("Mark \(task.title) as done"))
             if draft != nil {
-                TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
+                TextField(strings("Task name"), text: Binding(get: { draft ?? "" }, set: { if draft != nil { draft = $0 } }))
                     .textFieldStyle(.roundedBorder)
                     .takesCursorOnAppear()
                     .onSubmit(finishRenaming)
@@ -579,12 +591,18 @@ struct TaskRow: View {
             .contentShape(Rectangle())
     }
 
+    func pick(clicks: Int) {
+        guard clicks == 2 else { return tracker.selectTask(task.id) }
+        if tracker.data.activeTaskID != task.id { tracker.selectTask(task.id) }
+        draft = task.title
+    }
+
     private var title: some View {
         Group {
             if task.isDone {
                 name.foregroundStyle(.secondary)
             } else {
-                Button { tracker.selectTask(task.id) } label: { name }
+                Button { pick(clicks: MouseClicks.current) } label: { name }
                     .buttonStyle(DraggableButtonStyle())
             }
         }
@@ -742,5 +760,22 @@ struct TaskRow: View {
     private func finishRenaming() {
         if let draft { tracker.renameTask(task.id, to: draft) }
         draft = nil
+    }
+}
+
+extension TaskRow: Equatable {
+    struct Shown: Equatable, Sendable {
+        let task: TaskItem
+        let isActive: Bool
+        let tracker: ObjectIdentifier
+        let today: DueDay
+        let number: Int?
+        let canStart: Bool
+        let canCopy: Bool
+        let canNote: Bool
+    }
+
+    nonisolated static func == (first: TaskRow, second: TaskRow) -> Bool {
+        first.shown == second.shown
     }
 }
