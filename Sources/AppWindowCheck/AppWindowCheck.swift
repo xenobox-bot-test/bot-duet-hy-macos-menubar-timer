@@ -126,9 +126,36 @@ struct AppWindowCheck {
         try click(try button("Pause"))
         pause(0.5)
         try expect("small timer with \(frontApp) in front", frontApp == "Finder" && isStill)
+        try extendFromSmallTimer()
         try click(try button("Hide the small timer"))
         try require("hidden small timer") { smallTimerFrame == nil ? true : nil }
         Self.report("small timer is hidden again")
+    }
+
+    private func extendFromSmallTimer() throws {
+        let timer = try require("small timer") { smallTimerFrame }
+        let before = menuBarText
+        let corner = CGPoint(x: timer.minX + 60, y: timer.midY)
+        click(at: corner, with: .right)
+        try require("menu of the small timer") { smallTimerMenuFrame }
+        pause(0.5)
+        let menu = smallTimerMenuFrame
+        pause(1.5)
+        try expect("menu of the small timer that stays open", menu != nil && smallTimerMenuFrame == menu)
+        let item = find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Extend by 5 minutes") }
+            .flatMap { frame(of: $0) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        let point = item.map { CGPoint(x: $0.midX, y: $0.midY) } ?? CGPoint(x: corner.x + 40, y: corner.y + 16)
+        Self.report("menu of the small timer at \(menu ?? .zero), opened at \(corner), its first item at \(item ?? .zero), clicking \(point)")
+        click(at: point)
+        try require("longer time in the menu bar") { menuBarText != before ? true : nil }
+        try require("closed menu of the small timer") { smallTimerMenuFrame == nil ? true : nil }
+        Self.report("small timer went from \(before) to \(menuBarText)")
+        try expect("longer time from the small timer", frontApp == "Finder" && isStill)
+    }
+
+    private var smallTimerMenuFrame: CGRect? {
+        appWindows.first { (101...102).contains($0.layer) && $0.bounds.width > 40 && $0.bounds.height > 40 }?.bounds
     }
 
     private func lockTheScreen() throws {

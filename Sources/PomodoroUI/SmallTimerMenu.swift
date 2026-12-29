@@ -1,0 +1,63 @@
+import AppKit
+import PomodoroCore
+
+struct MenuAction: Identifiable {
+    let title: String
+    var isEnabled = true
+    let run: @MainActor () -> Void
+    var id: String { title }
+}
+
+@MainActor
+enum SmallTimerMenu {
+    static let step = 5
+    static let longestTitle = 40
+
+    static func actions(
+        controller: TimerController,
+        tracker: Tracker,
+        preferences: AppPreferences,
+        strings: Strings
+    ) -> [MenuAction] {
+        var actions = [
+            MenuAction(
+                title: strings("Extend by \(step) minutes"),
+                isEnabled: controller.canChangeLength(byMinutes: step)
+            ) { controller.changeLength(byMinutes: step) },
+            MenuAction(title: strings("Skip to the next phase"), run: controller.skip)
+        ]
+        if controller.timer.phase == .focus, let task = tracker.activeTask {
+            let title = task.title.count > longestTitle ? String(task.title.prefix(longestTitle)) + "…" : task.title
+            actions.append(MenuAction(title: strings("Finish \(title)")) { tracker.toggleDone(task.id) })
+        }
+        actions.append(MenuAction(title: strings("Hide the small timer")) { preferences.setShowsFloatingTimer(false) })
+        return actions
+    }
+}
+
+final class ActionMenu: NSMenu {
+    init(_ actions: [MenuAction]) {
+        super.init(title: "")
+        autoenablesItems = false
+        items = actions.map { ActionItem($0) }
+    }
+
+    @available(*, unavailable)
+    required init(coder: NSCoder) { fatalError("not made from a file") }
+}
+
+private final class ActionItem: NSMenuItem {
+    private let run: @MainActor () -> Void
+
+    init(_ action: MenuAction) {
+        run = action.run
+        super.init(title: action.title, action: #selector(choose), keyEquivalent: "")
+        target = self
+        isEnabled = action.isEnabled
+    }
+
+    @available(*, unavailable)
+    required init(coder: NSCoder) { fatalError("not made from a file") }
+
+    @objc private func choose() { run() }
+}
