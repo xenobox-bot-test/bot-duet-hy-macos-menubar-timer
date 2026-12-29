@@ -414,6 +414,31 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Call bank")
     }
 
+    func testAFinishedTaskIsOfferedWhileTyping() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Weekly report /3 /50m")).id
+        tracker.setNote("- [x] Numbers\n- Send", for: id)
+        tracker.toggleDone(id)
+        tracker.forgetFinish()
+        tracker.addTask(titled: "Read book")
+        let typed = TaskListView(tracker: tracker, controller: controller, newTitle: "week")
+            .frame(width: 268, height: 300, alignment: .top)
+        assertReads(read("suggested ko", typed, in: try korean()), ["Weekly report 다시 더하기"])
+        assertShows(try ScreenReader.read("suggested", typed), ["Weekly report"])
+        let other = TaskListView(tracker: tracker, controller: controller, newTitle: "milk").frame(width: 268)
+        XCTAssertFalse(read("not suggested", other, in: english).contains { $0.contains("again") })
+        let detailed = TaskListView(tracker: tracker, controller: controller, newTitle: "week /2").frame(width: 268)
+        XCTAssertFalse(read("suggested with details", detailed, in: english).contains { $0.contains("again") })
+        let added = read("suggested pressed", typed, in: english, after: [.press("Add Weekly report again")])
+        assertReads(added, ["Added Weekly report", "Mark Weekly report as done"])
+        XCTAssertFalse(added.contains { $0.contains("again") })
+        let task = try XCTUnwrap(tracker.data.tasks.last)
+        XCTAssertEqual(task.title, "Weekly report")
+        XCTAssertEqual(task.estimatedFocuses, 3)
+        XCTAssertEqual(task.focusMinutes, 50)
+        XCTAssertEqual(task.note, "- [ ] Numbers\n- Send")
+        XCTAssertFalse(task.isDone)
+    }
+
     func testTheTaskListIsCopiedWithAShortcut() throws {
         var copied: [String] = []
         let list = TaskListView(tracker: tracker) { copied.append($0) }
