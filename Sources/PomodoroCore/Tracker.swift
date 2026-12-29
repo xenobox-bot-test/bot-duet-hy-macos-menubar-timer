@@ -345,6 +345,17 @@ public final class Tracker {
         removeTasks { $0.id == id }
     }
 
+    public func doneTasks(before day: DueDay, timeZone: TimeZone = .autoupdatingCurrent) -> [TaskItem] {
+        doneTasks.filter { task in
+            !task.isDaily && task.doneAt.map { DueDay($0, timeZone: timeZone).isBefore(day) } ?? true
+        }
+    }
+
+    public func removeDoneTasks(before day: DueDay, timeZone: TimeZone = .autoupdatingCurrent) {
+        let ids = Set(doneTasks(before: day, timeZone: timeZone).map(\.id))
+        removeTasks { ids.contains($0.id) }
+    }
+
     public func removeDoneTasks() {
         removeTasks { $0.isDone && !$0.isDaily }
     }

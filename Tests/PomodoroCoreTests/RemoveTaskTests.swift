@@ -25,6 +25,25 @@ final class RemoveTaskTests: XCTestCase {
         try titles.map { try XCTUnwrap(tracker.addTask(titled: $0)).id }
     }
 
+    func testOnlyTasksFinishedBeforeTheDayAreDeleted() throws {
+        let zone = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+        let ids = try add("Old", "Last night", "This morning", "Open", "Repeating")
+        let midnight = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-29T00:00:00+09:00"))
+        tracker.setRepetition(.everyDay, for: ids[4])
+        for (id, hours) in zip(ids, [-50.0, -0.01, 0]) { tracker.toggleDone(id, at: midnight + hours * 3600) }
+        tracker.toggleDone(ids[4], at: midnight - 7200)
+        let day = DueDay(year: 2026, month: 12, day: 29)
+        XCTAssertEqual(tracker.doneTasks(before: day, timeZone: zone).map(\.title), ["Old", "Last night"])
+        let before = tracker.data.tasks
+        tracker.removeDoneTasks(before: day, timeZone: zone)
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["This morning", "Open", "Repeating"])
+        XCTAssertEqual(tracker.removedTasks.count, 2)
+        tracker.restoreRemovedTasks()
+        XCTAssertEqual(tracker.data.tasks, before)
+        tracker.removeDoneTasks(before: DueDay(year: 2026, month: 12, day: 1), timeZone: zone)
+        XCTAssertEqual(tracker.data.tasks, before)
+    }
+
     func testAFinishedTaskIsBroughtBackUntilTheNextFocus() throws {
         let ids = try add("Write report", "Read book", "Call bank")
         let before = tracker.data

@@ -687,6 +687,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(elsewhere.contains { $0.contains("Ask Mina") })
     }
 
+    func testOlderCompletedTasksAreDeletedApartFromThoseOfToday() throws {
+        let ids = try ["Read book", "Call bank", "Write report"].map { try XCTUnwrap(tracker.addTask(titled: $0)).id }
+        for (id, daysAgo) in zip(ids, [3.0, 1, 0]) { tracker.toggleDone(id, at: date - daysAgo * 24 * 3600) }
+        tracker.forgetFinish()
+        let list = TaskListView(tracker: tracker, today: DueDay(date), showsDone: true).frame(width: 268)
+        assertReads(read("older done ko", list, in: try korean()), ["어제까지 끝낸 작업 지우기", "완료한 작업 모두 지우기"])
+        let button = "Delete those finished before today"
+        let deleted = read("older done deleted", list, in: english, after: [.press(button)])
+        assertReads(deleted, ["Deleted 2 tasks", "Undo", "Completed tasks: 1", "Write report"])
+        XCTAssertFalse(deleted.contains { $0.contains(button) })
+        XCTAssertEqual(tracker.doneTasks.map(\.id), [ids[2]])
+    }
+
     func testCompletedTaskCanBeDoneAgain() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Pay rent /2")).id
         let list = TaskListView(tracker: tracker, showsDone: true).frame(width: 268)
