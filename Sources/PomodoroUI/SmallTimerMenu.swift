@@ -30,6 +30,10 @@ enum SmallTimerMenu {
             MenuAction(title: strings("Skip to the next phase"), run: controller.skip)
         ]
         if controller.timer.phase == .focus, let task = tracker.activeTask {
+            if let step = task.nextStep {
+                let title = shortened(step.title)
+                actions.append(MenuAction(title: strings("Mark \(title) as done")) { tracker.toggleStep(step.id, for: task.id) })
+            }
             let title = shortened(task.title)
             actions.append(MenuAction(title: strings("Finish \(title)")) { tracker.toggleDone(task.id) })
         }

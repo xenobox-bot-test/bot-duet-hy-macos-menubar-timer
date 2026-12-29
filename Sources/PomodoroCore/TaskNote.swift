@@ -57,3 +57,9 @@ public struct TaskNote: Equatable, Sendable {
         return title.isEmpty ? nil : Step(id: index, title: title, isDone: box == "[x]")
     }
 }
+
+extension TaskItem {
+    public var nextStep: TaskNote.Step? {
+        note.flatMap { TaskNote($0).steps.first { !$0.isDone } }
+    }
+}

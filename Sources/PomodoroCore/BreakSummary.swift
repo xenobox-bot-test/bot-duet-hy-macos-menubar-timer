@@ -18,7 +18,7 @@ public struct BreakSummary: Equatable, Sendable {
         let next = tracker.activeTask.flatMap { $0.isDone ? nil : $0 }
         let day = DailyStatistics(sessions: tracker.data.sessions, day: now)
         task = next?.title
-        step = next?.note.flatMap { TaskNote($0).steps.first { !$0.isDone }?.title }
+        step = next?.nextStep?.title
         today = day.focusCount > 0 ? goal.progress(on: day)?.summary(in: strings) ?? day.summary(in: strings) : nil
     }
 }
