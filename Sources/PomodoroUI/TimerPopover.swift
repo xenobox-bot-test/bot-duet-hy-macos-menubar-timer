@@ -73,6 +73,10 @@ public struct TimerPopover: View {
                 minutesWaiting: controller.minutesWaiting,
                 pausedSince: controller.pausedSince
             )
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) {
+                if phase == .focus, let preferences { FocusSoundButton(preferences: preferences) }
+            }
 
             Text(controller.remainingText)
                 .font(.system(size: 48, weight: .semibold, design: .rounded))

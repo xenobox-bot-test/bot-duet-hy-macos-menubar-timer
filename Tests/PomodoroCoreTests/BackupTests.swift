@@ -97,6 +97,7 @@ final class BackupTests: XCTestCase {
         app.preferences.setPausesWhenLocked(true)
         app.preferences.setKeepsScreenOn(true)
         app.preferences.setCoversScreenOnBreaks(true)
+        app.preferences.setPlaysFocusSound(true)
         app.preferences.setKeepsStreakOverWeekends(true)
         app.preferences.setShowsFloatingTimer(true)
         app.preferences.setUsesGlobalShortcut(false)
@@ -130,6 +131,7 @@ final class BackupTests: XCTestCase {
             XCTAssertTrue(app.preferences.remindsOfDueTasks)
             XCTAssertTrue(app.preferences.keepsScreenOn)
             XCTAssertTrue(app.preferences.coversScreenOnBreaks)
+            XCTAssertTrue(app.preferences.playsFocusSound)
             XCTAssertTrue(app.preferences.keepsStreakOverWeekends)
             XCTAssertTrue(app.preferences.showsFloatingTimer)
             XCTAssertFalse(app.preferences.usesGlobalShortcut)
@@ -152,13 +154,13 @@ final class BackupTests: XCTestCase {
         let preview = try app.backup.preview(of: contents)
         XCTAssertFalse(preview.isUnchanged)
         XCTAssertEqual(preview.backup.records.tasks.map(\.id), [kept.id])
-        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd, .reminderAfterBreak, .reminderWhenPaused, .reminderOfDueTasks, .pauseWhenLocked, .screenOn, .breakScreen, .streakOverWeekends, .floatingTimer, .globalShortcut])
+        XCTAssertEqual(preview.changedSettings, [.timer, .dailyGoal, .menuBar, .alertSound, .warningBeforeEnd, .reminderAfterBreak, .reminderWhenPaused, .reminderOfDueTasks, .pauseWhenLocked, .screenOn, .breakScreen, .focusSound, .streakOverWeekends, .floatingTimer, .globalShortcut])
         let lines = preview.summary(locale: Locale(identifier: "en_US"))
         XCTAssertEqual(Array(lines[1...]), [
             "Tasks: 2 now, 1 in the file",
             "Sessions: 3 now, 1 in the file",
             "Only here now and will be removed: tasks 1, sessions 2",
-            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Remind me after a 10-minute pause, Remind me at 9 AM of tasks due, Pause focus when the screen locks, Keep the screen on during focus, Cover the screen during breaks, Keep the streak over weekends, Keep a small timer on screen, Use ⌃⌥⌘P and ⌃⌥⌘N in any app",
+            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Remind me after a 10-minute pause, Remind me at 9 AM of tasks due, Pause focus when the screen locks, Keep the screen on during focus, Cover the screen during breaks, Soft noise during focus, Keep the streak over weekends, Keep a small timer on screen, Use ⌃⌥⌘P and ⌃⌥⌘N in any app",
             "Your current records and settings are kept in a separate file, so you can undo this."
         ])
         XCTAssertEqual(app.backup.currentBackup(), before)
@@ -183,6 +185,7 @@ final class BackupTests: XCTestCase {
         app.preferences.setPausesWhenLocked(true)
         app.preferences.setKeepsScreenOn(true)
         app.preferences.setCoversScreenOnBreaks(true)
+        app.preferences.setPlaysFocusSound(true)
         app.preferences.setKeepsStreakOverWeekends(true)
         app.preferences.setShowsFloatingTimer(true)
         app.preferences.setUsesGlobalShortcut(false)
@@ -196,6 +199,7 @@ final class BackupTests: XCTestCase {
         XCTAssertTrue(app.preferences.remindsOfDueTasks)
         XCTAssertTrue(app.preferences.keepsScreenOn)
         XCTAssertTrue(app.preferences.coversScreenOnBreaks)
+        XCTAssertTrue(app.preferences.playsFocusSound)
         XCTAssertTrue(app.preferences.keepsStreakOverWeekends)
         XCTAssertTrue(app.preferences.showsFloatingTimer)
         XCTAssertFalse(app.preferences.usesGlobalShortcut)

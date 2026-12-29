@@ -310,3 +310,5 @@
 "Note for the picked task" = "고른 작업에 메모 쓰기";
 "Icon, time left, and today" = "아이콘, 남은 시간, 오늘 횟수";
 "Delete those finished before today" = "어제까지 끝낸 작업 지우기";
+"Soft noise during focus" = "집중하는 동안 잔잔한 소리 내기";
+"Plays a soft noise while focus runs" = "집중이 도는 동안 잔잔한 소리를 내요";
