@@ -687,6 +687,15 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(elsewhere.contains { $0.contains("Ask Mina") })
     }
 
+    func testFoldingSectionsAreStillReadWithTheirState() throws {
+        for (isOpen, state) in [(false, "0"), (true, "1")] {
+            let section = FoldingSection(title: "Session log", isOpen: .constant(isOpen)) { Text("Inside") }.frame(width: 268)
+            let lines = read("folding section \(state)", section, in: english)
+            assertReads(lines, ["DisclosureTriangle: Session log, \(state)"])
+            XCTAssertEqual(lines.contains { $0.contains("Inside") }, isOpen)
+        }
+    }
+
     func testOlderCompletedTasksAreDeletedApartFromThoseOfToday() throws {
         let ids = try ["Read book", "Call bank", "Write report"].map { try XCTUnwrap(tracker.addTask(titled: $0)).id }
         for (id, daysAgo) in zip(ids, [3.0, 1, 0]) { tracker.toggleDone(id, at: date - daysAgo * 24 * 3600) }
