@@ -5,16 +5,16 @@ import XCTest
 @MainActor
 final class BreakSummaryTests: XCTestCase {
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
-    private let name = "BreakSummaryTests-\(UUID().uuidString)"
-    private lazy var file = FileManager.default.temporaryDirectory.appending(path: "\(name).json")
+    private let suite = "BreakSummaryTests-\(UUID().uuidString)"
+    private lazy var file = FileManager.default.temporaryDirectory.appending(path: "\(suite).json")
     private lazy var tracker = Tracker(store: TrackerStore(fileURL: file))
-    private lazy var defaults = UserDefaults(suiteName: name)!
+    private lazy var defaults = UserDefaults(suiteName: suite)!
     private lazy var goal = DailyGoal(defaults: defaults)
     private var summary: BreakSummary { BreakSummary(tracker: tracker, goal: goal, now: now) }
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: file)
-        defaults.removePersistentDomain(forName: name)
+        defaults.removePersistentDomain(forName: suite)
     }
 
     func testNothingToShowWithoutTasksAndFocus() {
