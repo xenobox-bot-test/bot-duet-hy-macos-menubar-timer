@@ -80,6 +80,30 @@ final class BreakScreenTests: XCTestCase {
         XCTAssertEqual(breakScreen.panels.count, 2)
     }
 
+    func testCoversTheNextBreakEvenWhenFocusWasSkippedAtOnce() {
+        startBreak()
+        breakScreen.hide()
+        controller.skip()
+        controller.skip()
+        breakScreen.update()
+        XCTAssertTrue(breakScreen.panels.isEmpty)
+        controller.toggle()
+        breakScreen.update()
+        XCTAssertEqual(breakScreen.panels.count, 2)
+    }
+
+    func testEscapeAndAFirstClickReachTheScreen() throws {
+        startBreak()
+        let panel = try XCTUnwrap(breakScreen.panels.last)
+        XCTAssertTrue(try XCTUnwrap(panel.contentView).acceptsFirstMouse(for: nil))
+        panel.keyDown(with: try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber,
+            context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53
+        )))
+        XCTAssertTrue(breakScreen.panels.isEmpty)
+        XCTAssertTrue(controller.timer.isRunning)
+    }
+
     func testSkippingEndsTheBreak() {
         startBreak()
         breakScreen.skip()

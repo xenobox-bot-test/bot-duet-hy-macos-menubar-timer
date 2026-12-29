@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import PomodoroCore
 import SwiftUI
 
@@ -30,7 +31,7 @@ public final class BreakScreen {
 
     public func update() {
         let timer = controller.timer
-        if !timer.phase.isBreak { isHiddenForThisBreak = false }
+        if !timer.phase.isBreak || timer.status == .idle { isHiddenForThisBreak = false }
         guard isOn(), timer.phase.isBreak, timer.isRunning, !isHiddenForThisBreak else { return close() }
         let frames = screens()
         if coveredFrames != frames { open(on: frames) }
@@ -50,8 +51,9 @@ public final class BreakScreen {
         close()
         coveredFrames = frames
         panels = frames.map { frame in
-            let panel = KeyPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-            panel.contentView = NSHostingView(rootView: BreakScreenView(
+            let panel = CoverPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            panel.onEscape = { [weak self] in self?.hide() }
+            panel.contentView = ClickThroughHostingView(rootView: BreakScreenView(
                 controller: controller,
                 hide: { [weak self] in self?.hide() },
                 skip: { [weak self] in self?.skip() }
@@ -74,6 +76,14 @@ public final class BreakScreen {
         panels = []
         coveredFrames = []
         closing.forEach { $0.close() }
+    }
+}
+
+private final class CoverPanel: KeyPanel {
+    var onEscape: () -> Void = {}
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == UInt16(kVK_Escape) { onEscape() } else { super.keyDown(with: event) }
     }
 }
 

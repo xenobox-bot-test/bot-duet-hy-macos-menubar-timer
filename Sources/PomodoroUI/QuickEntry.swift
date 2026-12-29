@@ -74,7 +74,7 @@ public final class QuickEntry {
     }
 }
 
-final class KeyPanel: NSPanel {
+class KeyPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
