@@ -267,8 +267,14 @@ struct AppWindowCheck {
             pause(0.05)
             return attribute(kAXSelectedAttribute, of: item) == true
         }
-        pause(0.3)
         Self.report("\(names(item)) highlighted: \(isHighlighted) after \(moves) moves")
+        for tenth in 1...15 {
+            pause(0.1)
+            guard menuIsOnScreen(around: steady) else {
+                throw CheckFailure(description: "menu around \(names(item)) closed by itself after \(tenth) tenths of a second")
+            }
+        }
+        try expect("menu that stays open under the pointer", menuIsOnScreen(around: steady))
     }
 
     private func writeNote(for title: String, in store: TrackerStore) throws {
