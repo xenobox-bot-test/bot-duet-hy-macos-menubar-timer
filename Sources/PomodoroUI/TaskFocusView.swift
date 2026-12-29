@@ -6,9 +6,10 @@ struct TaskFocusView: View {
     let data: TrackerData
     let now: Date
     let onOpen: (TaskFocus.ID) -> Void
+    @State private var isOpen = false
 
     var body: some View {
-        DisclosureGroup(strings("Focus by task")) {
+        FoldingSection(title: strings("Focus by task"), isOpen: $isOpen) {
             TaskFocusDetails(data: data, now: now, onOpen: onOpen)
                 .padding(.top, 6)
         }

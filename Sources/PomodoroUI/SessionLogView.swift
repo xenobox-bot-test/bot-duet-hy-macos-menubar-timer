@@ -9,7 +9,7 @@ struct SessionLogView: View {
     @Bindable var selection: SessionLogSelection
 
     var body: some View {
-        DisclosureGroup(strings("Session log"), isExpanded: $selection.isOpen) {
+        FoldingSection(title: strings("Session log"), isOpen: $selection.isOpen) {
             SessionLog(tracker: tracker, now: now, focusDuration: focusDuration, selection: selection)
                 .padding(.top, 6)
         }

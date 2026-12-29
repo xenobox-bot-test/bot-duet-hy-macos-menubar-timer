@@ -48,7 +48,7 @@ struct ShortcutList: View {
     }
 
     var body: some View {
-        DisclosureGroup(strings("Keyboard shortcuts"), isExpanded: $isOpen) {
+        FoldingSection(title: strings("Keyboard shortcuts"), isOpen: $isOpen) {
             VStack(spacing: 4) {
                 ForEach(shortcuts, id: \.keys) { shortcut in
                     HStack {

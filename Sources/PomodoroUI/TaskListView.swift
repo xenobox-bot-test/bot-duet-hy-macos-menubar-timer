@@ -275,7 +275,7 @@ struct TaskListView: View {
         Group {
             rows(tracker.openTasks)
             if !tracker.doneTasks.isEmpty {
-                DisclosureGroup(strings("Completed tasks: \(tracker.doneTasks.count)"), isExpanded: $showsDone) {
+                FoldingSection(title: strings("Completed tasks: \(tracker.doneTasks.count)"), isOpen: $showsDone) {
                     VStack(alignment: .trailing, spacing: 6) {
                         if let review = EstimateReview(tasks: tracker.doneTasks) {
                             Text(review.text(in: strings))
