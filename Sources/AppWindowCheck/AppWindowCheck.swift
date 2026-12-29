@@ -445,7 +445,6 @@ struct AppWindowCheck {
         let y = steady.minY + min(row, steady.height) / 2
         Self.report("\(names(section)) is at \(steady) in the popover at \(popover)")
         let ways: [(String, () -> Void)] = [
-            ("its title", { click(at: CGPoint(x: popover.minX + 76, y: y)) }),
             ("its arrow", { click(at: CGPoint(x: popover.minX + 22, y: y)) }),
             ("its press action", { _ = AXUIElementPerformAction(section, kAXPressAction as CFString) })
         ]
@@ -532,7 +531,7 @@ struct AppWindowCheck {
     private func scroll(to element: AXUIElement, above footer: AXUIElement) throws {
         try require("visible \(names(element))") { () -> Bool? in
             guard let target = frame(of: element), let edge = frame(of: footer)?.minY else { return nil }
-            if target.maxY < edge { return true }
+            if target.maxY < edge - 24 { return true }
             turnWheel(by: -40, at: CGPoint(x: target.midX, y: edge - 60))
             return nil
         }
