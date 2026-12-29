@@ -1550,6 +1550,24 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(pressed, ["hide", "skip", "hide"])
     }
 
+    func testBreakCanBePostponedRightAfterFocus() throws {
+        controller.onCompletion = tracker.record
+        controller.toggle()
+        pass(1500)
+        var pressed = 0
+        let screen = BreakScreenView(controller: controller, hide: {}, skip: {}, postpone: { pressed += 1 })
+            .frame(width: 900, height: 600)
+        assertShows(try ScreenReader.read("break screen postpone", screen), ["5 more minutes of focus", "Skip the break"])
+        _ = read("break screen postponed", screen, in: english, after: [.press("5 more minutes of focus")])
+        XCTAssertEqual(pressed, 1)
+        assertReads(read("postpone ko", popover(), in: try korean()), ["5분만 더 집중하기"])
+        let after = read("postpone en", popover(), in: english, after: [.press("5 more minutes of focus")])
+        assertReads(after, ["Break at"])
+        XCTAssertFalse(after.contains { $0.contains("more minutes of focus") })
+        XCTAssertEqual(controller.postponedUntil, date + 300)
+        assertReads(read("postponed ko", popover(), in: try korean()), ["에 쉬어요"])
+    }
+
     func testSmallTimerNamesTheTaskOnlyDuringFocus() throws {
         let view = FloatingTimerView(controller: controller, tracker: tracker, preferences: preferences)
         let size = NSHostingView(rootView: view).fittingSize

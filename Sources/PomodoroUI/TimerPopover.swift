@@ -71,7 +71,8 @@ public struct TimerPopover: View {
             PhaseHeader(
                 timer: controller.timer,
                 minutesWaiting: controller.minutesWaiting,
-                pausedSince: controller.pausedSince
+                pausedSince: controller.pausedSince,
+                breakStart: controller.postponedUntil
             )
             .frame(maxWidth: .infinity)
             .overlay(alignment: .trailing) {
@@ -100,6 +101,15 @@ public struct TimerPopover: View {
                     }
                 }
                 if phase.isBreak { SwitchBreakButton(controller: controller) }
+                if controller.canPostponeBreak {
+                    Button(
+                        strings("\(TimerController.postponedMinutes) more minutes of focus"),
+                        action: controller.postponeBreak
+                    )
+                    .buttonStyle(.link)
+                    .font(.caption)
+                    .help(strings("The break starts by itself after that, and the time is added to your focus"))
+                }
             }
 
             TimerControls(controller: controller)
@@ -170,6 +180,7 @@ struct PhaseHeader: View {
     let timer: PomodoroTimer
     var minutesWaiting: Int?
     var pausedSince: Date?
+    var breakStart: Date?
 
     var body: some View {
         HStack {
@@ -187,6 +198,7 @@ struct PhaseHeader: View {
 
     private var note: String? {
         if let end = timer.endsAt.map(text) { return strings("Ends at \(end)") }
+        if let start = breakStart.map(text) { return strings("Break at \(start)") }
         if let pause = pausedSince.map(text) { return strings("Paused at \(pause)") }
         return minutesWaiting.map { minutes in
             timer.phase.isBreak

@@ -53,6 +53,11 @@ public final class AppModel {
             self?.isWaitingForResume = waits
             setKeepAwake(isRunning || waits)
         }
+        controller.onPostponeChange = { [unowned controller] in setKeepAwake($0 || controller.timer.isRunning) }
+        controller.onPostponedBreak = { [unowned controller] in
+            FocusOvertime(controller: controller, tracker: tracker)?.add()
+            postAlert(SessionAlert(completed: .focus, next: controller.timer.phase, nextHasStarted: true))
+        }
         controller.onUnfinishedFocus = tracker.offerUnfinishedFocus
         controller.onFocusEndingSoon = { [unowned controller] in
             guard warnsBeforeEnd() else { return }

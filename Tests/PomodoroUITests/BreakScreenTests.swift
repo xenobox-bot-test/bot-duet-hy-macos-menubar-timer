@@ -113,6 +113,21 @@ final class BreakScreenTests: XCTestCase {
         XCTAssertTrue(breakScreen.panels.isEmpty)
     }
 
+    func testComesBackAfterFiveMoreMinutesOfFocus() {
+        controller.toggle()
+        pass(1500)
+        controller.toggle()
+        breakScreen.update()
+        XCTAssertEqual(breakScreen.panels.count, 2)
+        breakScreen.postpone()
+        XCTAssertTrue(breakScreen.panels.isEmpty)
+        pass(299)
+        XCTAssertTrue(breakScreen.panels.isEmpty)
+        pass(1)
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertEqual(breakScreen.panels.count, 2)
+    }
+
     func testFollowsTheScreensAndTheSetting() {
         startBreak()
         screens.removeLast()
