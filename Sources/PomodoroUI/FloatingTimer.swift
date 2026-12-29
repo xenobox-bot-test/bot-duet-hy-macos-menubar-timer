@@ -69,6 +69,6 @@ struct WindowDragArea: NSViewRepresentable {
     }
 }
 
-private final class ClickThroughHostingView<Content: View>: NSHostingView<Content> {
+final class ClickThroughHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

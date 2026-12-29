@@ -340,7 +340,7 @@ final class AccessibilityTests: XCTestCase {
 
     func testPreferencesAreRead() throws {
         let view = PreferencesView(preferences: preferences).frame(width: 268)
-        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Remind me after a 10-minute pause, 0", "Pause focus when the screen locks, 0", "Keep the screen on during focus, 0", "Keep the streak over weekends, 0", "Use ⌃⌥⌘P and ⌃⌥⌘N in any app, 1"])
+        assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Remind me after a 10-minute pause, 0", "Pause focus when the screen locks, 0", "Keep the screen on during focus, 0", "Cover the screen during breaks, 0", "Keep the streak over weekends, 0", "Use ⌃⌥⌘P and ⌃⌥⌘N in any app, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
@@ -1471,6 +1471,30 @@ final class AccessibilityTests: XCTestCase {
         _ = read("small timer hidden", view, in: english, after: [.press("Hide the small timer")])
         XCTAssertFalse(preferences.showsFloatingTimer)
         XCTAssertTrue(controller.timer.isRunning)
+    }
+
+    func testBreakScreenShowsTheTimeAndHidesOrSkips() throws {
+        var pressed: [String] = []
+        let view = BreakScreenView(
+            controller: controller,
+            hide: { pressed.append("hide") },
+            skip: { pressed.append("skip") }
+        )
+        .frame(width: 900, height: 600)
+        controller.skip()
+        controller.toggle()
+        pass(61)
+        assertReads(read("break screen en", view, in: english), [
+            "Short Break", "Time left, 3 minutes, 59 seconds", "Look into the distance and stretch", "Hide this screen", "Skip the break"
+        ])
+        assertReads(read("break screen ko", view, in: try korean()), [
+            "짧은 휴식", "남은 시간, 3분 59초", "먼 곳을 보고 몸을 펴 보세요", "이 화면 숨기기", "휴식 넘기기"
+        ])
+        assertShows(try ScreenReader.read("break screen", view), ["Short Break", "3:59", "Look into the distance", "Hide this screen", "Skip the break"])
+        _ = read("break screen pressed", view, in: english, after: [.press("Hide this screen"), .press("Skip the break")])
+        XCTAssertEqual(pressed, ["hide", "skip"])
+        XCTAssertTrue(AccessibilityReader.press(53, 0x1B, [], in: view))
+        XCTAssertEqual(pressed, ["hide", "skip", "hide"])
     }
 
     func testSmallTimerNamesTheTaskOnlyDuringFocus() throws {

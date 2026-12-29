@@ -39,9 +39,10 @@ struct AppWindowCheck {
         case "end-time": try check.pickEndTime()
         case "quick-entry": try check.addTaskFromAnotherApp()
         case "links": try check.openLinks()
+        case "break-screen": try check.coverTheScreen()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|links|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|files <folder>")
         }
     }
 
@@ -348,6 +349,43 @@ struct AppWindowCheck {
         try expect("timer and task from links with \(frontApp) in front", isCounting && frontApp == "Finder")
     }
 
+    private func coverTheScreen() throws {
+        try set("Cover the screen during breaks", isOn: true)
+        try openPopover()
+        try skip(to: "Break")
+        try expect("screen before the break starts", coverFrame == nil)
+        try startBreakFromFinder()
+        press(53, [])
+        try require("screen that comes back with Escape") { coverFrame == nil ? true : nil }
+        try expect("break that goes on with \(frontApp) in front", isCounting && frontApp == "Finder" && coverFrame == nil)
+        try openPopover()
+        try skip(to: "Focus")
+        try skip(to: "Break")
+        try startBreakFromFinder()
+        try click(try button("Skip the break"))
+        try require("screen that comes back without the break") {
+            coverFrame == nil && menuBarText.contains { $0.contains("Focus") } ? true : nil
+        }
+        Self.report("break is skipped from the screen that covers everything")
+    }
+
+    private func skip(to phase: String) throws {
+        try click(try button("Skip"))
+        try require("\(phase) in the menu bar") { menuBarText.contains { $0.contains(phase) } ? true : nil }
+    }
+
+    private func startBreakFromFinder() throws {
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
+        try bringFinderForward()
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        let screen = NSScreen.screens.first?.frame.size ?? .zero
+        let first = try require("covered screen") { coverFrame }
+        let isWhole = wait { coverFrame == CGRect(origin: .zero, size: screen) }
+        Self.report("cover opened at \(first), then \(coverFrame ?? .zero) on a screen of \(screen)")
+        try expect("cover over the whole screen", isWhole)
+    }
+
     private func open(_ link: String) throws {
         guard let url = URL(string: link) else { throw CheckFailure(description: "wrong link \(link)") }
         let configuration = NSWorkspace.OpenConfiguration()
@@ -622,6 +660,8 @@ struct AppWindowCheck {
     private var popoverFrame: CGRect? { windowFrame(onLayer: 101) }
 
     private var smallTimerFrame: CGRect? { windowFrame(onLayer: 3) }
+
+    private var coverFrame: CGRect? { windowFrame(onLayer: 1000) }
 
     private func windowFrame(onLayer layer: Int) -> CGRect? {
         windowList

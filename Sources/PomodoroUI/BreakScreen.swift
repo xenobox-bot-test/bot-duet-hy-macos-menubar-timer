@@ -1,0 +1,127 @@
+import AppKit
+import Carbon.HIToolbox
+import PomodoroCore
+import SwiftUI
+
+@MainActor
+public final class BreakScreen {
+    private let controller: TimerController
+    private let isOn: () -> Bool
+    private let screens: () -> [CGRect]
+    private let level: NSWindow.Level
+    private(set) var panels: [NSPanel] = []
+    private var coveredFrames: [CGRect] = []
+    private var isHiddenForThisBreak = false
+
+    public convenience init(controller: TimerController, isOn: @escaping () -> Bool) {
+        self.init(controller: controller, isOn: isOn, screens: { NSScreen.screens.map(\.frame) })
+    }
+
+    init(
+        controller: TimerController,
+        isOn: @escaping () -> Bool,
+        screens: @escaping () -> [CGRect],
+        level: NSWindow.Level = .screenSaver
+    ) {
+        self.controller = controller
+        self.isOn = isOn
+        self.screens = screens
+        self.level = level
+    }
+
+    public func update() {
+        let timer = controller.timer
+        if !timer.phase.isBreak || timer.status == .idle { isHiddenForThisBreak = false }
+        guard isOn(), timer.phase.isBreak, timer.isRunning, !isHiddenForThisBreak else { return close() }
+        let frames = screens()
+        if coveredFrames != frames { open(on: frames) }
+    }
+
+    func hide() {
+        isHiddenForThisBreak = true
+        close()
+    }
+
+    func skip() {
+        close()
+        controller.skip()
+    }
+
+    private func open(on frames: [CGRect]) {
+        close()
+        coveredFrames = frames
+        panels = frames.map { frame in
+            let panel = CoverPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            panel.onEscape = { [weak self] in self?.hide() }
+            panel.contentView = ClickThroughHostingView(rootView: BreakScreenView(
+                controller: controller,
+                hide: { [weak self] in self?.hide() },
+                skip: { [weak self] in self?.skip() }
+            ))
+            panel.isOpaque = false
+            panel.backgroundColor = .clear
+            panel.level = level
+            panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+            panel.hidesOnDeactivate = false
+            panel.isReleasedWhenClosed = false
+            panel.setFrame(frame, display: true)
+            panel.orderFrontRegardless()
+            return panel
+        }
+        panels.first?.makeKey()
+    }
+
+    private func close() {
+        let closing = panels
+        panels = []
+        coveredFrames = []
+        closing.forEach { $0.close() }
+    }
+}
+
+private final class CoverPanel: KeyPanel {
+    var onEscape: () -> Void = {}
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == UInt16(kVK_Escape) { onEscape() } else { super.keyDown(with: event) }
+    }
+}
+
+struct BreakScreenView: View {
+    @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
+    let controller: TimerController
+    let hide: () -> Void
+    let skip: () -> Void
+
+    private var phase: SessionPhase { controller.timer.phase }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Label(phase.title(in: strings), systemImage: phase.symbolName)
+                .font(.title)
+                .foregroundStyle(phase.tint)
+            Text(controller.remainingText)
+                .font(.system(size: 96, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .accessibilityLabel(strings("Time left"))
+                .accessibilityValue(controller.spokenRemaining(locale: locale))
+                .accessibilityAddTraits(.updatesFrequently)
+            Text(strings("Look into the distance and stretch"))
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.8))
+            HStack(spacing: 12) {
+                Button(strings("Hide this screen"), action: hide)
+                    .keyboardShortcut(.cancelAction)
+                Button(strings("Skip the break"), action: skip)
+            }
+            .controlSize(.large)
+            .padding(.top, 8)
+        }
+        .foregroundStyle(.white)
+        .padding(40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black.opacity(0.88))
+        .environment(\.colorScheme, .dark)
+    }
+}

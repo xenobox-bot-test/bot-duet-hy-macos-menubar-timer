@@ -41,6 +41,11 @@ struct PreferencesView: View {
                 set: { preferences.setKeepsScreenOn($0) }
             ))
             .help(strings("During breaks the screen turns off as usual"))
+            Toggle(strings("Cover the screen during breaks"), isOn: Binding(
+                get: { preferences.coversScreenOnBreaks },
+                set: { preferences.setCoversScreenOnBreaks($0) }
+            ))
+            .help(strings("Escape hides it and the break goes on"))
             Toggle(strings("Keep the streak over weekends"), isOn: Binding(
                 get: { preferences.keepsStreakOverWeekends },
                 set: { preferences.setKeepsStreakOverWeekends($0) }
