@@ -234,22 +234,46 @@ struct AppWindowCheck {
 
     private func pickFocusLength(for title: String, in store: TrackerStore) throws {
         try click(try named(title), with: .right)
-        for item in ["Focus length", "50 min"] {
-            try click(try require("\(item) in the menu") {
-                find(in: root) { role($0) == kAXMenuItemRole && names($0).contains(item) && frame(of: $0)?.isEmpty == false }
-            })
-        }
+        try click(try menuItem("Focus length"))
+        let length = try menuItem("50 min")
+        try rest(on: length)
+        try click(length)
         try require("saved focus length") {
             (try? store.load())?.tasks.last { $0.title == title }?.focusMinutes == 50 ? true : nil
         }
         Self.report("focus length picked with a right click")
     }
 
+    private func menuItem(_ name: String) throws -> AXUIElement {
+        try require("\(name) in the menu") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains(name) && frame(of: $0)?.isEmpty == false }
+        }
+    }
+
+    private func rest(on item: AXUIElement) throws {
+        let steady = try steadyFrame(of: item)
+        try require("menu on screen around \(names(item)) at \(steady)") { menuIsOnScreen(around: steady) ? true : nil }
+        var moves = 0
+        let isHighlighted = wait(upTo: 1) {
+            let event = CGEvent(
+                mouseEventSource: nil,
+                mouseType: .mouseMoved,
+                mouseCursorPosition: CGPoint(x: steady.midX + CGFloat(moves % 2), y: steady.midY),
+                mouseButton: .left
+            )
+            event?.flags = []
+            event?.post(tap: .cghidEventTap)
+            moves += 1
+            pause(0.05)
+            return attribute(kAXSelectedAttribute, of: item) == true
+        }
+        pause(0.3)
+        Self.report("\(names(item)) highlighted: \(isHighlighted) after \(moves) moves")
+    }
+
     private func writeNote(for title: String, in store: TrackerStore) throws {
         try click(try named(title), with: .right)
-        try click(try require("note in the menu") {
-            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains("Write a note") && frame(of: $0)?.isEmpty == false }
-        })
+        try click(try menuItem("Write a note"))
         _ = try named("Note for \(title)")
         try require("focus in the note") { focused.map(names)?.contains("Note") == true ? true : nil }
         type("Ask Mina")
@@ -704,8 +728,8 @@ struct AppWindowCheck {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    private func wait(_ condition: () -> Bool) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: 5)
+    private func wait(upTo seconds: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date(timeIntervalSinceNow: seconds)
         while !condition() {
             guard Date() < deadline else { return false }
             pause(0.05)
