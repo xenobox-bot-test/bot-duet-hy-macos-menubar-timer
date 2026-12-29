@@ -38,9 +38,10 @@ struct AppWindowCheck {
         case "drag": try check.dragTasks()
         case "end-time": try check.pickEndTime()
         case "quick-entry": try check.addTaskFromAnotherApp()
+        case "links": try check.openLinks()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|small-timer|lock|paste|drag|end-time|quick-entry|links|files <folder>")
         }
     }
 
@@ -331,6 +332,30 @@ struct AppWindowCheck {
         }
         try require("closed quick entry") { smallTimerFrame == nil ? true : nil }
         try expect("task added with \(frontApp) in front", frontApp == "Finder")
+    }
+
+    private func openLinks() throws {
+        let store = TrackerStore.applicationSupport()
+        try bringFinderForward()
+        try open("pomodorobar://pause")
+        try require("timer that a link paused") { menuBarText.contains { $0.contains("Paused") } ? true : nil }
+        try open("pomodorobar://start")
+        try require("timer that a link started") { menuBarText.contains { $0.contains("Paused") } ? nil : true }
+        try open("pomodorobar://add?title=From%20a%20link%20/2")
+        try require("task that a link added") {
+            (try? store.load())?.tasks.last.map { $0.title == "From a link" && $0.estimatedFocuses == 2 } == true ? true : nil
+        }
+        try expect("timer and task from links with \(frontApp) in front", isCounting && frontApp == "Finder")
+    }
+
+    private func open(_ link: String) throws {
+        guard let url = URL(string: link) else { throw CheckFailure(description: "wrong link \(link)") }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        NSWorkspace.shared.open(url, configuration: configuration) { _, error in
+            if let error { print("[window check] \(link) did not open: \(error)") }
+        }
+        pause(0.1)
     }
 
     private func pickEndTime() throws {

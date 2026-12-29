@@ -108,6 +108,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach(model.open)
+    }
+
     private func useHotKeys(_ isOn: Bool) {
         let modifiers = controlKey | optionKey | cmdKey
         hotKeys = isOn

@@ -110,4 +110,5 @@ check_windows drag
 check_windows files "$files"
 check_windows end-time
 check_windows quick-entry
+check_windows links
 quit

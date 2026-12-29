@@ -99,6 +99,15 @@ public final class AppModel {
         if controller.timer.phase == .focus, controller.timer.isPaused { controller.toggle() }
     }
 
+    public func open(_ url: URL) {
+        switch AppLink(url) {
+        case .start: controller.startFocus()
+        case .pause: controller.pauseFocus()
+        case .add(let title): tracker.addTask(titled: title)
+        case nil: break
+        }
+    }
+
     public func tick() {
         controller.refresh()
         tracker.reopenDailyTasks(at: controller.now)
