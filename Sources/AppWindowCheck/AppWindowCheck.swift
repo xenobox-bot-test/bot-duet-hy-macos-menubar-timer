@@ -41,9 +41,10 @@ struct AppWindowCheck {
         case "quick-entry": try check.addTaskFromAnotherApp()
         case "links": try check.openLinks()
         case "break-screen": try check.coverTheScreen()
+        case "sound": try check.playDuringFocus()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|files <folder>")
         }
     }
 
@@ -368,6 +369,21 @@ struct AppWindowCheck {
             coverFrame == nil && menuBarText.contains { $0.contains("Focus") } ? true : nil
         }
         Self.report("break is skipped from the screen that covers everything")
+    }
+
+    private func playDuringFocus() throws {
+        try openPopover()
+        try click(try named("Soft noise during focus"))
+        try expect("quiet timer before focus starts", SoundOutput.isRunning(for: app.processIdentifier) != true)
+        press(35, [.maskCommand])
+        try require("running focus") { isCounting ? true : nil }
+        guard SoundOutput.hasDevice, SoundOutput.isRunning(for: app.processIdentifier) != nil else {
+            return Self.report("sound is not checked, this Mac has no sound output")
+        }
+        try require("sound during focus") { SoundOutput.isRunning(for: app.processIdentifier) == true ? true : nil }
+        press(35, [.maskCommand])
+        try require("silence during a pause") { SoundOutput.isRunning(for: app.processIdentifier) == false ? true : nil }
+        try expect("sound that follows focus", isStill)
     }
 
     private func skip(to phase: String) throws {

@@ -80,6 +80,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var breakScreen = BreakScreen(controller: model.controller) { [preferences] in
         preferences.coversScreenOnBreaks
     }
+    private lazy var focusSound = FocusSound(controller: model.controller) { [preferences] in
+        preferences.playsFocusSound
+    }
     private lazy var quickEntry = QuickEntry(tracker: model.tracker)
     private var hotKeys: [GlobalHotKey] = []
     private var wakeObserver: NSObjectProtocol?
@@ -98,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ticker.start { [weak self] in
             self?.model.tick()
             self?.breakScreen.update()
+            self?.focusSound.update()
         }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,

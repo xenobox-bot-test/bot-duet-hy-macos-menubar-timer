@@ -50,6 +50,7 @@ public final class BackupManager {
                 pausesWhenLocked: preferences.pausesWhenLocked,
                 keepsScreenOn: preferences.keepsScreenOn,
                 coversScreenOnBreaks: preferences.coversScreenOnBreaks,
+                playsFocusSound: preferences.playsFocusSound,
                 keepsStreakOverWeekends: preferences.keepsStreakOverWeekends,
                 showsFloatingTimer: preferences.showsFloatingTimer,
                 usesGlobalShortcut: preferences.usesGlobalShortcut
@@ -96,6 +97,7 @@ public final class BackupManager {
         if let pauses = backup.settings.pausesWhenLocked { preferences.setPausesWhenLocked(pauses) }
         if let keeps = backup.settings.keepsScreenOn { preferences.setKeepsScreenOn(keeps) }
         if let covers = backup.settings.coversScreenOnBreaks { preferences.setCoversScreenOnBreaks(covers) }
+        if let plays = backup.settings.playsFocusSound { preferences.setPlaysFocusSound(plays) }
         if let keeps = backup.settings.keepsStreakOverWeekends { preferences.setKeepsStreakOverWeekends(keeps) }
         if let shows = backup.settings.showsFloatingTimer { preferences.setShowsFloatingTimer(shows) }
         if let uses = backup.settings.usesGlobalShortcut { preferences.setUsesGlobalShortcut(uses) }
