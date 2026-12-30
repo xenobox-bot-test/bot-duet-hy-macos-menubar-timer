@@ -174,7 +174,11 @@ struct AppWindowCheck {
 
     private func chooseFromMenuBar(_ title: String) throws {
         try click(try require("menu bar item") { menuBarItem }, with: .right)
-        try click(try menuItem(title))
+        let item = try menuItem(title)
+        try require("time left in the menu of the menu bar icon") {
+            find(in: root) { role($0) == kAXMenuItemRole && names($0).contains { $0.hasPrefix("Focus · ") } }
+        }
+        try click(item)
         try require("closed menu of the menu bar icon") { smallTimerMenuFrame == nil ? true : nil }
     }
 

@@ -7,7 +7,10 @@ public final class MenuBarMenu {
 
     private let controller: TimerController
     private let tracker: Tracker
+    private let goal: DailyGoal
     private let strings: Strings
+    private let locale: Locale
+    private let timeZone: TimeZone
     private let addTask: @MainActor () -> Void
     private let openSettings: @MainActor () -> Void
     private var monitor: Any?
@@ -15,13 +18,19 @@ public final class MenuBarMenu {
     public init(
         controller: TimerController,
         tracker: Tracker,
+        goal: DailyGoal,
         strings: Strings = .main,
+        locale: Locale = .autoupdatingCurrent,
+        timeZone: TimeZone = .autoupdatingCurrent,
         addTask: @escaping @MainActor () -> Void,
         openSettings: @escaping @MainActor () -> Void
     ) {
         self.controller = controller
         self.tracker = tracker
+        self.goal = goal
         self.strings = strings
+        self.locale = locale
+        self.timeZone = timeZone
         self.addTask = addTask
         self.openSettings = openSettings
     }
@@ -41,13 +50,29 @@ public final class MenuBarMenu {
 
     var actions: [MenuAction] {
         let timer = MenuAction(title: controller.timer.isRunning ? strings("Pause") : strings("Start"), run: controller.toggle)
-        return [timer]
+        return facts.map { MenuAction(title: $0, isEnabled: false) {} } + [timer]
             + SmallTimerMenu.sharedActions(controller: controller, tracker: tracker, strings: strings)
             + [
                 MenuAction(title: strings("Add a task"), run: addTask),
                 MenuAction(title: strings("Settings"), run: openSettings),
                 MenuAction(title: strings("Quit")) { NSApplication.shared.terminate(nil) }
             ]
+    }
+
+    private var facts: [String] {
+        let until = controller.timer.endsAt.map { end in
+            let time = end.formatted(
+                Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
+            )
+            return strings("Until \(time)")
+        }
+        let time = [
+            controller.timer.phase.title(in: strings),
+            strings("\(controller.minutesLeft) min"),
+            controller.timer.isPaused ? strings("Paused") : until
+        ]
+        let today = BreakSummary(tracker: tracker, goal: goal, now: controller.now, in: strings).today
+        return [time.compactMap { $0 }.joined(separator: " · "), today.map { strings("Today: \($0)") }].compactMap { $0 }
     }
 
     private func open(under button: NSStatusBarButton) {
