@@ -149,29 +149,12 @@ struct TaskListView: View {
     }
 
     private var typedDetails: String? {
-        guard let typed = TypedTask(newTitle, today: today) else { return nil }
-        let details = [
-            typed.estimate.map { estimate in strings("Estimated focus sessions: \(estimate)") },
-            typed.focusMinutes.map { minutes in strings("\(minutes) min focus") },
-            typed.dueDay?.fullText(today: today, locale: locale, in: strings)
-        ].compactMap { $0 }
-        return details.isEmpty ? nil : details.joined(separator: ", ")
+        TypedTask(newTitle, today: today)?.details(today: today, locale: locale, in: strings)
     }
 
     @ViewBuilder private var tagChoices: some View {
         let names = TagCompletion.names(finishing: newTitle, in: tracker.data.tasks)
-        if !names.isEmpty {
-            HStack(spacing: 10) {
-                ForEach(names, id: \.self) { name in
-                    Button { newTitle = TagCompletion.finish(newTitle, with: name) } label: {
-                        Text(verbatim: "#\(name)").lineLimit(1)
-                    }
-                    .buttonStyle(.link)
-                    .help(strings("Finish the tag"))
-                }
-            }
-            .font(.callout)
-        }
+        if !names.isEmpty { TagChoices(names: names, text: $newTitle).font(.callout) }
     }
 
     @ViewBuilder private var suggestions: some View {
