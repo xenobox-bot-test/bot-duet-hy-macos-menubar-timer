@@ -112,6 +112,7 @@ check_windows files "$files"
 check_windows end-time
 check_windows quick-entry
 check_windows links
+check_windows service
 check_windows break-screen
 check_windows sound
 quit

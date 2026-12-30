@@ -97,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         openSettings: { [weak self] in self?.settingsWindow.open() }
     )
     private lazy var quickEntry = QuickEntry(tracker: model.tracker, controller: model.controller)
+    private lazy var taskService = TaskService(tracker: model.tracker)
     private var hotKeys: [GlobalHotKey] = []
     private var wakeObserver: NSObjectProtocol?
     private var lockObserver: NSObjectProtocol?
@@ -116,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.onPostpone = { [weak self] in self?.model.controller.postponeBreak() }
         notifier.requestAuthorization()
         menuBarMenu.start()
+        taskService.start()
         ticker.start { [weak self] in
             self?.model.tick()
             self?.breakScreen.update()

@@ -40,6 +40,7 @@ struct AppWindowCheck {
         case "end-time": try check.pickEndTime()
         case "quick-entry": try check.addTaskFromAnotherApp()
         case "links": try check.openLinks()
+        case "service": try check.addFromTheServicesMenu()
         case "break-screen": try check.coverTheScreen()
         case "sound": try check.playDuringFocus()
         case "files" where arguments.count == 2:
@@ -590,6 +591,29 @@ struct AppWindowCheck {
             try click(try require("menu bar item") { menuBarItem })
             try require("popover that closed after picking") { popoverIsOpen ? nil : true }
         }
+    }
+
+    private func addFromTheServicesMenu() throws {
+        let store = TrackerStore.applicationSupport()
+        let original = try store.load().tasks.map(\.title)
+        try bringFinderForward()
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        pasteboard.setString("- Read the contract\n- Send the invoice\n", forType: .string)
+        NSUpdateDynamicServices()
+        let started = Date()
+        try expect("item in the Services menu", wait(upTo: 20) { NSPerformService("Add to PomodoroBar Tasks", pasteboard) })
+        Self.report("the Services menu took \(Date().timeIntervalSince(started)) s to find the app")
+        try require("tasks added by the Services menu") {
+            (try? store.load())?.tasks.map(\.title) == original + ["Read the contract", "Send the invoice"] ? true : nil
+        }
+        try expect("selected text sent with \(frontApp) in front", frontApp == "Finder")
+        try openPopover()
+        try click(try named("Undo"))
+        try require("tasks from before the Services menu") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
     private func openLinks() throws {
