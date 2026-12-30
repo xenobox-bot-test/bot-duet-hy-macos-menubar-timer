@@ -88,6 +88,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var focusSound = FocusSound(controller: model.controller) { [preferences] in
         preferences.playsFocusSound
     }
+    private lazy var menuBarMenu = MenuBarMenu(
+        controller: model.controller,
+        tracker: model.tracker,
+        openSettings: { [weak self] in self?.settingsWindow.open() }
+    )
     private lazy var quickEntry = QuickEntry(tracker: model.tracker)
     private var hotKeys: [GlobalHotKey] = []
     private var wakeObserver: NSObjectProtocol?
@@ -104,6 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.onResume = { [weak self] in self?.model.resumeFocus() }
         notifier.onPostpone = { [weak self] in self?.model.controller.postponeBreak() }
         notifier.requestAuthorization()
+        menuBarMenu.start()
         ticker.start { [weak self] in
             self?.model.tick()
             self?.breakScreen.update()
