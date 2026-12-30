@@ -41,14 +41,19 @@ final class MenuBarMenuTests: XCTestCase {
     }
 
     func testTheMenuRunsTheTimerAndOpensTheSettings() throws {
+        var added = 0
         var opened = 0
-        let menu = MenuBarMenu(controller: controller, tracker: tracker) { opened += 1 }
-        let titles = ["Start", "Extend by 5 minutes", "Skip to the next phase", "Settings", "Quit"]
+        let menu = MenuBarMenu(controller: controller, tracker: tracker, addTask: { added += 1 }, openSettings: { opened += 1 })
+        let titles = ["Start", "Extend by 5 minutes", "Skip to the next phase", "Add a task", "Settings", "Quit"]
         XCTAssertEqual(menu.actions.map(\.title), titles)
         menu.actions.first?.run()
         XCTAssertTrue(controller.timer.isRunning)
         XCTAssertEqual(menu.actions.first?.title, "Pause")
         menu.actions.first { $0.title == "Settings" }?.run()
+        XCTAssertEqual(opened, 1)
+        XCTAssertEqual(added, 0)
+        menu.actions.first { $0.title == "Add a task" }?.run()
+        XCTAssertEqual(added, 1)
         XCTAssertEqual(opened, 1)
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")

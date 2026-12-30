@@ -32,6 +32,16 @@ final class QuickEntryTests: XCTestCase {
         entry.toggle()
     }
 
+    func testShowingItTwiceKeepsTheSameWindow() throws {
+        let entry = QuickEntry(tracker: tracker, controller: controller)
+        entry.show()
+        let panel = try XCTUnwrap(entry.panel)
+        entry.show()
+        XCTAssertTrue(entry.panel === panel)
+        XCTAssertTrue(panel.isVisible)
+        entry.toggle()
+    }
+
     func testTheFieldHasTheFocusAsSoonAsItOpens() throws {
         let entry = QuickEntry(tracker: tracker, controller: controller)
         entry.toggle()

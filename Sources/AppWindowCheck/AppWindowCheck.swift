@@ -488,7 +488,7 @@ struct AppWindowCheck {
         let original = try store.load().tasks.map(\.title)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString("- Plan trip\n  - Book hotel\n- Water plants\n", forType: .string)
-        press(45, [.maskControl, .maskAlternate, .maskCommand])
+        try chooseFromMenuBar("Add a task")
         try require("quick entry for a list") { smallTimerFrame }
         try require("focus in the quick entry for a list") { focused.flatMap(role) == kAXTextFieldRole ? true : nil }
         press(9, [.maskCommand])

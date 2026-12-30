@@ -18,6 +18,10 @@ public final class QuickEntry {
         if panel == nil { open() } else { close() }
     }
 
+    public func show() {
+        if panel == nil { open() }
+    }
+
     private func open() {
         let content = NSHostingView(rootView: QuickEntryView(tracker: tracker, controller: controller) { [weak self] in
             self?.close()
