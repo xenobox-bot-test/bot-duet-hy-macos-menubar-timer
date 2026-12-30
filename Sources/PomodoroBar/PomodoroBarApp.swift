@@ -82,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         summary: { [model, goal] in
             BreakSummary(tracker: model.tracker, goal: goal, now: model.controller.now, in: $0)
         },
+        finishStep: { [model] in model.tracker.finishNextStep() },
         isOn: { [preferences] in preferences.coversScreenOnBreaks }
     )
     private lazy var focusSound = FocusSound(controller: model.controller) { [preferences] in

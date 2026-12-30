@@ -140,6 +140,11 @@ public final class Tracker {
         setNote(TaskNote.toggling(step, in: note), for: id)
     }
 
+    public func finishNextStep() {
+        guard let task = activeTask, !task.isDone, let step = task.nextStep else { return }
+        toggleStep(step.id, for: task.id)
+    }
+
     public func addSteps(_ text: String, to id: UUID) {
         guard
             let task = data.tasks.first(where: { $0.id == id }),

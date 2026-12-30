@@ -504,12 +504,19 @@ struct AppWindowCheck {
     private func coverTheScreen() throws {
         try set("Cover the screen during breaks", isOn: true)
         try openPopover()
+        let store = TrackerStore.applicationSupport()
+        let data = try store.load()
+        let next = data.tasks.first { $0.id == data.activeTaskID && !$0.isDone }?.title
+        if let next { try addStepFromMenu("Proofread", to: next, in: store) }
         try skip(to: "Break")
         try expect("screen before the break starts", coverFrame == nil)
         try startBreakFromFinder()
-        let data = try TrackerStore.applicationSupport().load()
-        if let next = data.tasks.first(where: { $0.id == data.activeTaskID && !$0.isDone })?.title {
+        if let next {
             _ = try named("Up next: \(next)")
+            try click(try named("Mark Proofread as done"))
+            try require("step ticked on the screen that covers everything") {
+                note(of: next, in: store) == "- [x] Proofread" ? true : nil
+            }
             Self.report("\(next) is up next on the screen that covers everything")
         } else {
             Self.report("no task is picked, so none is up next on the screen that covers everything")
@@ -526,6 +533,23 @@ struct AppWindowCheck {
             coverFrame == nil && menuBarText.contains { $0.contains("Focus") } ? true : nil
         }
         Self.report("break is skipped from the screen that covers everything")
+    }
+
+    private func addStepFromMenu(_ step: String, to title: String, in store: TrackerStore) throws {
+        let row = try named(title)
+        try scroll(to: row, above: try named("Restart Cycle"))
+        try click(row, with: .right)
+        try click(try menuItem("Add steps"))
+        try require("field for the first step") { isInEmptyStepField(of: title) ? true : nil }
+        type(step)
+        press(36, [])
+        try require("first step of a task") { note(of: title, in: store) == "- [ ] \(step)" ? true : nil }
+        try require("empty field after the first step") { isInEmptyStepField(of: title) ? true : nil }
+        press(36, [])
+        _ = try named("Add steps to \(title)")
+        try click(try require("menu bar item") { menuBarItem })
+        try require("closed popover") { popoverIsOpen ? nil : true }
+        try openPopover()
     }
 
     private func playDuringFocus() throws {
