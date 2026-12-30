@@ -117,6 +117,8 @@ struct TaskListView: View {
                     .keyboardShortcut("n")
                 Button(strings("Edit note")) { edit(noteOf: tracker.data.activeTaskID) }
                     .keyboardShortcut("n", modifiers: [.command, .option])
+                Button(strings("Undo"), action: undo)
+                    .keyboardShortcut("z")
                 Button(strings("Finish task"), action: finishTask)
                     .keyboardShortcut("d")
                 moveButton(strings("Move up"), by: -1, key: .upArrow)
@@ -302,6 +304,14 @@ struct TaskListView: View {
         guard let checklist else { return }
         copy(checklist.text)
         copiedCount = checklist.count
+    }
+
+    private func undo() {
+        if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, !editor.string.isEmpty {
+            editor.undoManager?.undo()
+        } else {
+            tracker.undoLastChange()
+        }
     }
 
     private func finishTask() {

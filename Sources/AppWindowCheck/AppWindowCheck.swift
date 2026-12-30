@@ -334,6 +334,19 @@ struct AppWindowCheck {
         type("today")
         try add("Pack #travel today")
         Self.report("tag finished with a click, and the cursor stayed after it")
+        let tagged = original + ["Book trip #travel", "Pack #travel today"]
+        try click(try named("Delete Pack #travel today"))
+        try require("deleted task") { (try? store.load())?.tasks.map(\.title) == Array(tagged.dropLast()) ? true : nil }
+        press(6, [.maskCommand])
+        try require("deleted task brought back with Command-Z") { (try? store.load())?.tasks.map(\.title) == tagged ? true : nil }
+        try click(try named("Add a task"))
+        type("Half")
+        try require("typed text") { find(in: root) { attribute(kAXValueAttribute, of: $0) == "Half" } }
+        press(6, [.maskCommand])
+        try require("typed text taken back with Command-Z") {
+            find(in: root) { attribute(kAXValueAttribute, of: $0) == "Half" } == nil ? true : nil
+        }
+        try expect("tasks left alone while text is taken back", try store.load().tasks.map(\.title) == tagged)
         for title in ["Book trip #travel", "Pack #travel today"] { try click(try named("Delete \(title)")) }
         try require("tasks from before the tag") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
     }

@@ -287,6 +287,13 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(controller.timer.phase, .shortBreak)
     }
 
+    func testCommandZBringsADeletedTaskBack() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        tracker.removeTask(id)
+        XCTAssertTrue(AccessibilityReader.press(6, 0x7A, .command, in: popover()))
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report"])
+    }
+
     func testMenuBarLabelReadsPhaseAndTimeLeft() throws {
         let label = MenuBarLabel(controller: controller, tracker: tracker, preferences: preferences)
         tracker.addTask(titled: "Write the quarterly report for the board")
