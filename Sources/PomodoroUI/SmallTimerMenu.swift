@@ -22,6 +22,11 @@ enum SmallTimerMenu {
         preferences: AppPreferences,
         strings: Strings
     ) -> [MenuAction] {
+        sharedActions(controller: controller, tracker: tracker, strings: strings)
+            + [MenuAction(title: strings("Hide the small timer")) { preferences.setShowsFloatingTimer(false) }]
+    }
+
+    static func sharedActions(controller: TimerController, tracker: Tracker, strings: Strings) -> [MenuAction] {
         var actions = [
             MenuAction(
                 title: strings("Extend by \(step) minutes"),
@@ -46,7 +51,6 @@ enum SmallTimerMenu {
             }
             actions.append(MenuAction(title: strings("Pick a task"), choices: choices) {})
         }
-        actions.append(MenuAction(title: strings("Hide the small timer")) { preferences.setShowsFloatingTimer(false) })
         return actions
     }
 

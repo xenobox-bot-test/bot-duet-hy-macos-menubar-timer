@@ -128,6 +128,7 @@ struct AppWindowCheck {
         try expect("small timer with \(frontApp) in front", frontApp == "Finder" && isStill)
         try extendFromSmallTimer()
         try dropTextOnSmallTimer()
+        try useMenuBarMenu()
         try click(try button("Hide the small timer"))
         try require("hidden small timer") { smallTimerFrame == nil ? true : nil }
         Self.report("small timer is hidden again")
@@ -153,6 +154,20 @@ struct AppWindowCheck {
         try require("closed menu of the small timer") { smallTimerMenuFrame == nil ? true : nil }
         Self.report("small timer went from \(before) to \(menuBarText)")
         try expect("longer time from the small timer", frontApp == "Finder" && isStill)
+    }
+
+    private func useMenuBarMenu() throws {
+        try bringFinderForward()
+        try chooseFromMenuBar("Start")
+        try require("timer started from the menu bar icon") { isCounting ? true : nil }
+        try chooseFromMenuBar("Pause")
+        try expect("timer paused from the menu bar icon with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
+    }
+
+    private func chooseFromMenuBar(_ title: String) throws {
+        try click(try require("menu bar item") { menuBarItem }, with: .right)
+        try click(try menuItem(title))
+        try require("closed menu of the menu bar icon") { smallTimerMenuFrame == nil ? true : nil }
     }
 
     private func dropTextOnSmallTimer() throws {
@@ -950,7 +965,10 @@ struct AppWindowCheck {
     private func role(_ element: AXUIElement) -> String? { attribute(kAXRoleAttribute, of: element) }
 
     private func names(_ element: AXUIElement) -> [String] {
-        [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute, kAXPlaceholderValueAttribute].compactMap { attribute($0, of: element) }
+        let attributes = [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute, kAXPlaceholderValueAttribute]
+        var values: CFArray?
+        AXUIElementCopyMultipleAttributeValues(element, attributes as CFArray, AXCopyMultipleAttributeOptions(), &values)
+        return (values as? [Any] ?? []).compactMap { $0 as? String }
     }
 
     private func find(in element: AXUIElement, where matches: (AXUIElement) -> Bool) -> AXUIElement? {
