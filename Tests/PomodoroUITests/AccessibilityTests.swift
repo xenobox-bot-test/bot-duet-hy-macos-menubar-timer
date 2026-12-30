@@ -497,6 +497,8 @@ final class AccessibilityTests: XCTestCase {
         let due = TaskListView(tracker: tracker, today: today, newTitle: "Read book /3 @fri").frame(width: 268)
         assertReads(read("typed due en", due, in: english), ["Estimated focus sessions: 3, Due Fri, Jan 1"])
         assertReads(read("typed due ko", due, in: try korean()), ["예상 집중 횟수 3회, 1월 1일"])
+        let dated = TaskListView(tracker: tracker, today: today, newTitle: "Pay rent @1/15").frame(width: 268)
+        assertReads(read("typed date en", dated, in: english), ["Due Fri, Jan 15"])
         let added = read("typed added", typed, in: english, after: [.press("Add this task and start focus")])
         assertReads(added, ["Read book, 0 of 3 focus sessions done"])
         XCTAssertFalse(added.contains { $0.contains("Estimated") })

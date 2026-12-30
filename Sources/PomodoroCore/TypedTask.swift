@@ -65,8 +65,20 @@ public struct TypedTask: Equatable, Sendable {
         case "tomorrow", "내일": return today.adding(days: 1)
         case "모레": return today.adding(days: 2)
         default:
+            if let date = date(named: name, from: today) { return date }
             guard let weekday = dayNames.firstIndex(where: { $0.contains(name) }) else { return nil }
             return (1...7).map(today.adding).first { $0.weekday == weekday + 1 }
         }
+    }
+
+    private static func date(named name: String, from today: DueDay) -> DueDay? {
+        if let match = name.wholeMatch(of: #/(?<month>[0-9]{1,2})(?:/|월)(?<day>[0-9]{1,2})일?/#) {
+            guard let month = Int(match.month), let day = Int(match.day) else { return nil }
+            return today.next(month: month, day: day)
+        }
+        if let match = name.wholeMatch(of: #/(?<day>[0-9]{1,2})일/#) {
+            return Int(match.day).flatMap { today.next(day: $0) }
+        }
+        return nil
     }
 }
