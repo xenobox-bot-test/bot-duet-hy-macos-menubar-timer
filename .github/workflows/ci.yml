@@ -20,7 +20,7 @@ jobs:
       - name: Build app
         run: swift build
       - name: Run tests
-        run: swift test
+        run: Scripts/run-tests.sh
       - name: Package app
         if: ${{ !cancelled() }}
         run: Scripts/package-app.sh
