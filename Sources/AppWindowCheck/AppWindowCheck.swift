@@ -965,7 +965,10 @@ struct AppWindowCheck {
     private func role(_ element: AXUIElement) -> String? { attribute(kAXRoleAttribute, of: element) }
 
     private func names(_ element: AXUIElement) -> [String] {
-        [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute, kAXPlaceholderValueAttribute].compactMap { attribute($0, of: element) }
+        let attributes = [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute, kAXPlaceholderValueAttribute]
+        var values: CFArray?
+        AXUIElementCopyMultipleAttributeValues(element, attributes as CFArray, AXCopyMultipleAttributeOptions(), &values)
+        return (values as? [Any] ?? []).compactMap { $0 as? String }
     }
 
     private func find(in element: AXUIElement, where matches: (AXUIElement) -> Bool) -> AXUIElement? {
