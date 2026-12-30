@@ -96,11 +96,12 @@ final class FloatingTimerTests: XCTestCase {
         }
         let controller = TimerController()
         let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
-        func submenu() -> NSMenu? {
+        func item() -> NSMenuItem? {
             ActionMenu(SmallTimerMenu.actions(
                 controller: controller, tracker: tracker, preferences: AppPreferences(defaults: defaults), strings: .main
-            )).item(withTitle: "Pick a task")?.submenu
+            )).item(withTitle: "Pick a task")
         }
+        func submenu() -> NSMenu? { item()?.submenu }
         XCTAssertNil(submenu())
         tracker.addTask(titled: "Write report")
         XCTAssertNil(submenu())
@@ -108,6 +109,7 @@ final class FloatingTimerTests: XCTestCase {
         let menu = try XCTUnwrap(submenu())
         XCTAssertEqual(menu.items.prefix(3).map(\.title), ["Write report", "Read book", "Task 1"])
         XCTAssertEqual(menu.items.count, 9)
+        XCTAssertNil(try XCTUnwrap(item()).target)
         XCTAssertEqual(menu.items.prefix(2).map(\.state), [.on, .off])
         menu.performActionForItem(at: 0)
         XCTAssertEqual(tracker.activeTask?.title, "Write report")

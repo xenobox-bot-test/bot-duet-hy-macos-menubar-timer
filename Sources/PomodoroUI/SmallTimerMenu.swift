@@ -67,11 +67,11 @@ private final class ActionItem: NSMenuItem {
 
     init(_ action: MenuAction) {
         run = action.run
-        super.init(title: action.title, action: #selector(choose), keyEquivalent: "")
-        target = self
+        let opensMenu = !action.choices.isEmpty
+        super.init(title: action.title, action: opensMenu ? nil : #selector(choose), keyEquivalent: "")
         isEnabled = action.isEnabled
         state = action.isOn ? .on : .off
-        if !action.choices.isEmpty { submenu = ActionMenu(action.choices) }
+        if opensMenu { submenu = ActionMenu(action.choices) } else { target = self }
     }
 
     @available(*, unavailable)
