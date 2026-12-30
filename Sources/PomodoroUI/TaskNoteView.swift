@@ -5,22 +5,32 @@ struct TaskNoteView: View {
     @Environment(\.strings) private var strings
     let task: TaskItem
     let isEditing: Bool
+    let isAddingSteps: Bool
     let edit: () -> Void
     let toggle: (TaskNote.Step.ID) -> Void
+    let addSteps: (String) -> Void
+    let setAddingSteps: (Bool) -> Void
     let finish: (String?) -> Void
     @State private var draft: String
+    @State private var step = ""
 
     init(
         task: TaskItem,
         isEditing: Bool,
+        isAddingSteps: Bool = false,
         edit: @escaping () -> Void,
         toggle: @escaping (TaskNote.Step.ID) -> Void = { _ in },
+        addSteps: @escaping (String) -> Void = { _ in },
+        setAddingSteps: @escaping (Bool) -> Void = { _ in },
         finish: @escaping (String?) -> Void
     ) {
         self.task = task
         self.isEditing = isEditing
+        self.isAddingSteps = isAddingSteps
         self.edit = edit
         self.toggle = toggle
+        self.addSteps = addSteps
+        self.setAddingSteps = setAddingSteps
         self.finish = finish
         _draft = State(initialValue: task.note ?? "")
     }
@@ -51,13 +61,53 @@ struct TaskNoteView: View {
                 }
                 .buttonStyle(.link)
             }
-        } else if let note = task.note {
-            let parts = TaskNote(note)
+        } else {
             VStack(alignment: .leading, spacing: 4) {
-                editButton(note, shown: parts.text ?? parts.progress(in: strings) ?? note)
-                if !parts.steps.isEmpty { list(parts.steps) }
+                if let note = task.note {
+                    let parts = TaskNote(note)
+                    HStack(alignment: .firstTextBaseline) {
+                        editButton(note, shown: parts.text ?? parts.progress(in: strings) ?? note)
+                        if !isAddingSteps { addButton }
+                    }
+                    if !parts.steps.isEmpty { list(parts.steps) }
+                }
+                if isAddingSteps {
+                    stepField
+                        .id(task.note.map { TaskNote($0).steps.count } ?? 0)
+                }
             }
         }
+    }
+
+    private var addButton: some View {
+        Button { setAddingSteps(true) } label: {
+            Image(systemName: "plus")
+                .frame(width: 16, height: 16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .help(strings("Add steps"))
+        .accessibilityLabel(strings("Add steps to \(task.title)"))
+    }
+
+    private var stepField: some View {
+        HStack {
+            TextField(strings("Next step of \(task.title)"), text: $step)
+                .textFieldStyle(.roundedBorder)
+                .takesCursorOnAppear()
+                .accessibilityLabel(strings("Next step of \(task.title)"))
+                .onSubmit {
+                    if step.contains(where: { !$0.isWhitespace }) { addSteps(step) } else { setAddingSteps(false) }
+                }
+                .onExitCommand { setAddingSteps(false) }
+            Button(strings("Done")) {
+                addSteps(step)
+                setAddingSteps(false)
+            }
+            .buttonStyle(.link)
+        }
+        .onAppear { step = "" }
     }
 
     private func editButton(_ note: String, shown: String) -> some View {

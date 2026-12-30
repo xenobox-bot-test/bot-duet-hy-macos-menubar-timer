@@ -321,3 +321,7 @@
 "Break at %@" = "%@에 쉬어요";
 "%lld of %lld steps done" = "단계 %2$lld개 중 %1$lld개 끝냄";
 "Start a line with - to make a step. ⌥Return starts a new line." = "줄을 - 로 시작하면 단계가 돼요. 줄은 ⌥Return으로 바꿔요.";
+"Add steps" = "단계 더하기";
+"Add steps to %@" = "%@ 단계 더하기";
+"Next step of %@" = "%@의 다음 단계";
+"Done" = "완료";

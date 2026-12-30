@@ -140,6 +140,14 @@ public final class Tracker {
         setNote(TaskNote.toggling(step, in: note), for: id)
     }
 
+    public func addSteps(_ text: String, to id: UUID) {
+        guard
+            let task = data.tasks.first(where: { $0.id == id }),
+            let note = TaskNote.adding(text, to: task.note)
+        else { return }
+        setNote(note, for: id)
+    }
+
     public func setEstimate(_ focuses: Int, for id: UUID) {
         guard let index = data.tasks.firstIndex(where: { $0.id == id }) else { return }
         let range = TaskItem.estimateRange

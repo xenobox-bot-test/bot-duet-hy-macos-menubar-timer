@@ -67,6 +67,30 @@ final class TaskRowTests: XCTestCase {
         }
     }
 
+    func testStepsAreTypedOneAfterAnother() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        let host = NSHostingView(rootView: StepsForm(tracker: tracker).frame(width: 268))
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        window.orderFrontRegardless()
+        defer { window.close() }
+        for (step, note) in [("Pack books", "- [ ] Pack books"), ("Call Mina", "- [ ] Pack books\n- [ ] Call Mina")] {
+            wait { (window.firstResponder as? NSTextView)?.string == "" }
+            let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+            XCTAssertEqual(editor.string, "")
+            editor.insertText(step, replacementRange: editor.selectedRange())
+            editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+            wait { self.tracker.data.tasks.first?.note == note }
+            XCTAssertEqual(tracker.data.tasks.first?.note, note)
+        }
+        wait { (window.firstResponder as? NSTextView)?.string == "" }
+        (window.firstResponder as? NSTextView)?.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        wait { self.nameField(in: host) == nil }
+        XCTAssertNil(nameField(in: host))
+        XCTAssertEqual(tracker.data.tasks.map(\.id), [id])
+    }
+
     private func wait(_ condition: () -> Bool) {
         let deadline = Date(timeIntervalSinceNow: 3)
         while !condition(), Date() < deadline {
@@ -77,5 +101,24 @@ final class TaskRowTests: XCTestCase {
     private func nameField(in view: NSView) -> NSTextField? {
         if let field = view as? NSTextField, field.isEditable { return field }
         return view.subviews.lazy.compactMap { self.nameField(in: $0) }.first
+    }
+}
+
+private struct StepsForm: View {
+    let tracker: Tracker
+    @State private var isAdding = true
+
+    var body: some View {
+        if let task = tracker.data.tasks.first {
+            TaskNoteView(
+                task: task,
+                isEditing: false,
+                isAddingSteps: isAdding,
+                edit: {},
+                addSteps: { tracker.addSteps($0, to: task.id) },
+                setAddingSteps: { isAdding = $0 },
+                finish: { _ in }
+            )
+        }
     }
 }

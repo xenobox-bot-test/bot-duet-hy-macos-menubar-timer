@@ -739,6 +739,20 @@ final class AccessibilityTests: XCTestCase {
         assertReads(editing, ["Note, Ring twice", "Start a line with - to make a step"])
     }
 
+    func testStepsAreAddedBelowTheList() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        tracker.setNote("- Pack books", for: id)
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let adding = read("adding steps en", list, in: english, after: [.press("Add steps to Move")])
+        assertReads(adding, ["Next step of Move", "Done", "Mark Pack books as done"])
+        XCTAssertFalse(adding.contains { $0.contains("Add steps to Move") })
+        assertReads(read("adding steps ko", list, in: try korean()), ["Move 단계 더하기"])
+        let done = read("adding steps done", list, in: english, after: [.press("Add steps to Move"), .press("Done")])
+        assertReads(done, ["Add steps to Move"])
+        XCTAssertFalse(done.contains { $0.contains("Next step of Move") })
+        XCTAssertEqual(tracker.activeTask?.note, "- Pack books")
+    }
+
     func testOlderCompletedTasksAreDeletedApartFromThoseOfToday() throws {
         let ids = try ["Read book", "Call bank", "Write report"].map { try XCTUnwrap(tracker.addTask(titled: $0)).id }
         for (id, daysAgo) in zip(ids, [3.0, 1, 0]) { tracker.toggleDone(id, at: date - daysAgo * 24 * 3600) }

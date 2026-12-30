@@ -18,6 +18,7 @@ struct TaskListView: View {
     @State private var showsDueOnly = false
     @State private var chosenTag: String?
     @State private var editedNote: UUID?
+    @State private var taskGettingSteps: UUID?
     @FocusState private var isAdding: Bool
 
     init(
@@ -85,8 +86,11 @@ struct TaskListView: View {
                 TaskNoteView(
                     task: task,
                     isEditing: task.id == editedNote,
-                    edit: { editedNote = task.id },
-                    toggle: { tracker.toggleStep($0, for: task.id) }
+                    isAddingSteps: task.id == taskGettingSteps,
+                    edit: { edit(noteOf: task.id) },
+                    toggle: { tracker.toggleStep($0, for: task.id) },
+                    addSteps: { tracker.addSteps($0, to: task.id) },
+                    setAddingSteps: { taskGettingSteps = $0 ? task.id : nil }
                 ) { note in
                     if let note { tracker.setNote(note, for: task.id) }
                     editedNote = nil
@@ -110,7 +114,7 @@ struct TaskListView: View {
                     .keyboardShortcut("s", modifiers: [.command, .option])
                 Button(strings("Add a task")) { isAdding = true }
                     .keyboardShortcut("n")
-                Button(strings("Edit note")) { editedNote = tracker.data.activeTaskID }
+                Button(strings("Edit note")) { edit(noteOf: tracker.data.activeTaskID) }
                     .keyboardShortcut("n", modifiers: [.command, .option])
                 Button(strings("Finish task"), action: finishTask)
                     .keyboardShortcut("d")
@@ -127,8 +131,20 @@ struct TaskListView: View {
     }
 
     private var notedTask: TaskItem? {
-        if let edited = tracker.data.tasks.first(where: { $0.id == editedNote }) { return edited }
+        for id in [editedNote, taskGettingSteps] {
+            if let id, let task = tracker.data.tasks.first(where: { $0.id == id }) { return task }
+        }
         return tracker.activeTask.flatMap { $0.note == nil ? nil : $0 }
+    }
+
+    private func edit(noteOf id: UUID?) {
+        taskGettingSteps = nil
+        editedNote = id
+    }
+
+    private func addSteps(to id: UUID) {
+        editedNote = nil
+        taskGettingSteps = id
     }
 
     private var typedDetails: String? {
@@ -385,7 +401,8 @@ struct TaskListView: View {
                         number: numbers[task.id],
                         startFocus: startAction(for: task),
                         copyList: copyList,
-                        editNote: { editedNote = task.id }
+                        editNote: { edit(noteOf: task.id) },
+                        addSteps: task.isDone ? nil : { addSteps(to: task.id) }
                     )
                     .equatable()
                 }
@@ -475,6 +492,7 @@ struct TaskRow: View {
     let startFocus: (() -> Void)?
     let copyList: (() -> Void)?
     let editNote: (() -> Void)?
+    let addSteps: (() -> Void)?
     let shown: Shown
     @State private var draft: String?
     @State private var isDropTarget = false
@@ -488,6 +506,7 @@ struct TaskRow: View {
         startFocus: (() -> Void)? = nil,
         copyList: (() -> Void)? = nil,
         editNote: (() -> Void)? = nil,
+        addSteps: (() -> Void)? = nil,
         draft: String? = nil
     ) {
         self.task = task
@@ -498,6 +517,7 @@ struct TaskRow: View {
         self.startFocus = startFocus
         self.copyList = copyList
         self.editNote = editNote
+        self.addSteps = addSteps
         shown = Shown(
             task: task,
             isActive: isActive,
@@ -618,6 +638,7 @@ struct TaskRow: View {
             if !task.isDaily { duePicker }
             lengthPicker
             if let editNote { Button(task.note == nil ? strings("Write a note") : strings("Edit note"), action: editNote) }
+            if let addSteps { Button(strings("Add steps"), action: addSteps) }
             if task.isDone, !task.isDaily { Button(strings("Do it again")) { tracker.addAgain(task.id) } }
             if !task.isDone { Button(strings("Sort by due date"), action: tracker.sortByDueDay) }
             if let copyList { Button(strings("Copy the task list"), action: copyList) }

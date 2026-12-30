@@ -408,11 +408,29 @@ struct AppWindowCheck {
         try click(step)
         try require("ticked step") { note(of: title, in: store) == "Ask Mina at 3\n- [x] Pack" ? true : nil }
         Self.report("step ticked with a click")
+        try click(try named("Add steps to \(title)"))
+        var expected = "Ask Mina at 3\n- [x] Pack"
+        for step in ["Seal", "Ship"] {
+            try require("empty field for a step") { isInEmptyStepField(of: title) ? true : nil }
+            type(step)
+            press(36, [])
+            expected += "\n- [ ] \(step)"
+            try require("added step \(step)") { note(of: title, in: store) == expected ? true : nil }
+        }
+        try require("empty field after the last step") { isInEmptyStepField(of: title) ? true : nil }
+        press(36, [])
+        _ = try named("Add steps to \(title)")
+        Self.report("steps typed one after another")
         guard let before, let earlier = try store.load().tasks.first(where: { $0.id == before })?.title else { return }
         let row = try named(earlier)
         try scroll(to: row, below: 40)
         try click(row)
         try require("task that was picked before the step") { (try? store.load())?.activeTaskID == before ? true : nil }
+    }
+
+    private func isInEmptyStepField(of title: String) -> Bool {
+        guard let focused, names(focused).contains("Next step of \(title)") else { return false }
+        return (focusedValue ?? "").isEmpty
     }
 
     private func note(of title: String, in store: TrackerStore) -> String? {
