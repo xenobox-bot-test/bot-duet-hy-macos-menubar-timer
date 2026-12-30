@@ -62,6 +62,7 @@ struct TaskListView: View {
                     .accessibilityLabel(strings("Add this task and start focus"))
                 }
             }
+            tagChoices
             if let typedDetails {
                 Text(typedDetails)
                     .font(.caption)
@@ -155,6 +156,22 @@ struct TaskListView: View {
             typed.dueDay?.fullText(today: today, locale: locale, in: strings)
         ].compactMap { $0 }
         return details.isEmpty ? nil : details.joined(separator: ", ")
+    }
+
+    @ViewBuilder private var tagChoices: some View {
+        let names = TagCompletion.names(finishing: newTitle, in: tracker.data.tasks)
+        if !names.isEmpty {
+            HStack(spacing: 10) {
+                ForEach(names, id: \.self) { name in
+                    Button { newTitle = TagCompletion.finish(newTitle, with: name) } label: {
+                        Text(verbatim: "#\(name)").lineLimit(1)
+                    }
+                    .buttonStyle(.link)
+                    .help(strings("Finish the tag"))
+                }
+            }
+            .font(.callout)
+        }
     }
 
     @ViewBuilder private var suggestions: some View {

@@ -418,6 +418,19 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, "Call bank")
     }
 
+    func testATagIsFinishedWithOnePress() throws {
+        for title in ["Write #work", "Plan #workshop", "Read #book"] { tracker.addTask(titled: title) }
+        let typed = TaskListView(tracker: tracker, controller: controller, newTitle: "Call bank #w")
+            .frame(width: 268, height: 300, alignment: .top)
+        let offered = read("tags offered", typed, in: english)
+        assertReads(offered, ["#work", "#workshop"])
+        XCTAssertFalse(offered.contains { $0.hasSuffix("#book") && !$0.contains("Read") })
+        let finished = read("tag finished", typed, in: english, after: [.press("#work")])
+        assertReads(finished, ["Call bank #work"])
+        _ = read("tag added", typed, in: english, after: [.press("#work"), .press("Add this task and start focus")])
+        XCTAssertEqual(tracker.data.tasks.last?.title, "Call bank #work")
+    }
+
     func testAFinishedTaskIsOfferedWhileTyping() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Weekly report /3 /50m")).id
         tracker.setNote("- [x] Numbers\n- Send", for: id)
