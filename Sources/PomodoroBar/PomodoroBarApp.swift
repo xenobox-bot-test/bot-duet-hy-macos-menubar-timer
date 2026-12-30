@@ -91,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var menuBarMenu = MenuBarMenu(
         controller: model.controller,
         tracker: model.tracker,
+        addTask: { [weak self] in self?.quickEntry.show() },
         openSettings: { [weak self] in self?.settingsWindow.open() }
     )
     private lazy var quickEntry = QuickEntry(tracker: model.tracker, controller: model.controller)

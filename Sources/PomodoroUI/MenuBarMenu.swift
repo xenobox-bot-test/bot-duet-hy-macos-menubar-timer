@@ -8,6 +8,7 @@ public final class MenuBarMenu {
     private let controller: TimerController
     private let tracker: Tracker
     private let strings: Strings
+    private let addTask: @MainActor () -> Void
     private let openSettings: @MainActor () -> Void
     private var monitor: Any?
 
@@ -15,11 +16,13 @@ public final class MenuBarMenu {
         controller: TimerController,
         tracker: Tracker,
         strings: Strings = .main,
+        addTask: @escaping @MainActor () -> Void,
         openSettings: @escaping @MainActor () -> Void
     ) {
         self.controller = controller
         self.tracker = tracker
         self.strings = strings
+        self.addTask = addTask
         self.openSettings = openSettings
     }
 
@@ -41,6 +44,7 @@ public final class MenuBarMenu {
         return [timer]
             + SmallTimerMenu.sharedActions(controller: controller, tracker: tracker, strings: strings)
             + [
+                MenuAction(title: strings("Add a task"), run: addTask),
                 MenuAction(title: strings("Settings"), run: openSettings),
                 MenuAction(title: strings("Quit")) { NSApplication.shared.terminate(nil) }
             ]
