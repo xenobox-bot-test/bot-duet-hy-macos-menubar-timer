@@ -183,6 +183,12 @@ final class KoreanTests: XCTestCase {
                     let paused = width(of: header, strings)
                     print("[width] \(language) paused \(phase): \(paused)")
                     XCTAssertLessThanOrEqual(paused, phase == .focus ? 268 - 2 * 24 : 268)
+                    let ready = PhaseHeader(timer: timer, now: Date(timeIntervalSinceReferenceDate: 800_020_000))
+                        .environment(\.locale, Locale(identifier: language))
+                    let planned = width(of: ready, strings)
+                    print("[width] \(language) ready \(phase): \(planned)")
+                    XCTAssertGreaterThan(planned, width(of: PhaseHeader(timer: timer), strings))
+                    XCTAssertLessThanOrEqual(planned, phase == .focus ? 268 - 2 * 24 : 268)
                     let next = width(of: HStack {
                         NextPhaseText(timer: timer)
                         if phase == .focus { FocusEndMenu(now: controller.now) { _ in } }

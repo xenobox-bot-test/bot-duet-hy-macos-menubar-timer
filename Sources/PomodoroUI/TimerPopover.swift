@@ -72,7 +72,8 @@ public struct TimerPopover: View {
                 timer: controller.timer,
                 minutesWaiting: controller.minutesWaiting,
                 pausedSince: controller.pausedSince,
-                breakStart: controller.postponedUntil
+                breakStart: controller.postponedUntil,
+                now: controller.now
             )
             .frame(maxWidth: .infinity)
             .overlay(alignment: .trailing) {
@@ -181,6 +182,7 @@ struct PhaseHeader: View {
     var minutesWaiting: Int?
     var pausedSince: Date?
     var breakStart: Date?
+    var now: Date?
 
     var body: some View {
         HStack {
@@ -200,11 +202,14 @@ struct PhaseHeader: View {
         if let end = timer.endsAt.map(text) { return strings("Ends at \(end)") }
         if let start = breakStart.map(text) { return strings("Break at \(start)") }
         if let pause = pausedSince.map(text) { return strings("Paused at \(pause)") }
-        return minutesWaiting.map { minutes in
-            timer.phase.isBreak
+        if let minutes = minutesWaiting {
+            return timer.phase.isBreak
                 ? strings("Focus ended \(minutes) min ago")
                 : strings("Break ended \(minutes) min ago")
         }
+        guard timer.status == .idle, let now else { return nil }
+        let end = text(for: now + timer.remaining(at: now))
+        return strings("Would end at \(end)")
     }
 
     private func text(for time: Date) -> String {
