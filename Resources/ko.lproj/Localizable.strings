@@ -18,6 +18,7 @@
 "Counts an interruption in this focus" = "이번 집중에서 방해받은 횟수를 세요";
 "Take back 1 interruption" = "방해받은 횟수 하나 빼기";
 "Count an interruption" = "방해받은 횟수 세기";
+"Count an interruption (%lld so far)" = "방해받은 횟수 세기 (지금 %lld회)";
 "Focus until…" = "끝낼 시각 고르기";
 "Starts focus that ends at the time you pick" = "고른 시각에 끝나는 집중을 시작해요";
 "%@, %lld min" = "%@, %lld분";

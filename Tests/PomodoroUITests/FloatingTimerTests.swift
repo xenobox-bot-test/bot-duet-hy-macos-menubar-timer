@@ -189,6 +189,31 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(titles(), ["Extend by 5 minutes", "Skip to the next phase", "Hide the small timer"])
     }
 
+    func testMenuCountsInterruptionsOnlyInAStartedFocus() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let controller = TimerController()
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        func actions() -> [MenuAction] {
+            SmallTimerMenu.sharedActions(controller: controller, tracker: tracker, strings: .main)
+        }
+        let usual = ["Extend by 5 minutes", "Skip to the next phase"]
+        XCTAssertEqual(actions().map(\.title), usual)
+        controller.toggle()
+        XCTAssertEqual(actions().map(\.title), usual + ["Count an interruption"])
+        actions().last?.run()
+        XCTAssertEqual(tracker.data.interruptions, 1)
+        XCTAssertEqual(actions().map(\.title), usual + ["Count an interruption (1 so far)", "Take back 1 interruption"])
+        controller.toggle()
+        actions().first { $0.title == "Count an interruption (1 so far)" }?.run()
+        XCTAssertEqual(tracker.data.interruptions, 2)
+        actions().last?.run()
+        actions().last?.run()
+        XCTAssertNil(tracker.data.interruptions)
+        controller.skip()
+        XCTAssertEqual(actions().map(\.title), usual)
+    }
+
     func testChoiceIsOffAtFirstKeptAndReported() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
         defer { defaults.removePersistentDomain(forName: frameName) }

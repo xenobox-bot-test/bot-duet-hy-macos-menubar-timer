@@ -18,6 +18,7 @@
 "Counts an interruption in this focus" = "Counts an interruption in this focus";
 "Take back 1 interruption" = "Take back 1 interruption";
 "Count an interruption" = "Count an interruption";
+"Count an interruption (%lld so far)" = "Count an interruption (%lld so far)";
 "Focus until…" = "Focus until…";
 "Starts focus that ends at the time you pick" = "Starts focus that ends at the time you pick";
 "%@, %lld min" = "%@, %lld min";

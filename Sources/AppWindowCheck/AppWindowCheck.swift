@@ -160,6 +160,14 @@ struct AppWindowCheck {
         try bringFinderForward()
         try chooseFromMenuBar("Start")
         try require("timer started from the menu bar icon") { isCounting ? true : nil }
+        let store = TrackerStore.applicationSupport()
+        try chooseFromMenuBar("Count an interruption")
+        try require("interruption counted from the menu bar icon") { (try? store.load())?.interruptions == 1 ? true : nil }
+        try chooseFromMenuBar("Take back 1 interruption")
+        try require("interruption taken back from the menu bar icon") { () -> Bool? in
+            guard let data = try? store.load() else { return nil }
+            return data.interruptions == nil ? true : nil
+        }
         try chooseFromMenuBar("Pause")
         try expect("timer paused from the menu bar icon with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
     }
