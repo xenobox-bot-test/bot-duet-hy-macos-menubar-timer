@@ -78,8 +78,16 @@ public final class Tracker {
     }
 
     public func addTasks(titled titles: [String], today: DueDay? = nil) {
+        addTasks(titles.map { TaskLines.Line(title: $0) }, today: today)
+    }
+
+    public func addTasks(_ lines: [TaskLines.Line], today: DueDay? = nil) {
         let today = today ?? currentDay
-        let tasks = titles.compactMap { TypedTask($0, today: today)?.item }
+        let tasks = lines.compactMap { line -> TaskItem? in
+            var task = TypedTask(line.title, today: today)?.item
+            task?.note = line.note
+            return task
+        }
         guard let first = tasks.first else { return }
         data.tasks += tasks
         if data.activeTaskID == nil { setActiveTask(first.id) }

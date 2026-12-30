@@ -1,4 +1,5 @@
 import AppKit
+import PomodoroCore
 import SwiftUI
 
 struct CopyTextButton: View {

@@ -10,7 +10,7 @@ public final class TimerController {
     static let shortestAwayTime: TimeInterval = 5 * 60
     static let longestPostponeOffer: TimeInterval = 60
     static let longestStartDelay: TimeInterval = 60
-    public static let postponedMinutes = 5
+    public nonisolated static let postponedMinutes = 5
 
     public private(set) var timer: PomodoroTimer {
         didSet {

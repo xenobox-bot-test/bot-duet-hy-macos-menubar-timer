@@ -31,6 +31,22 @@ final class TaskChecklistTests: XCTestCase {
             """)
     }
 
+    func testStepsAreCopiedUnderTheirTaskAndComeBackWhenPasted() throws {
+        var task = TaskItem(title: "Move")
+        task.note = "Moving day\n- Pack books\n- [x] Call Mina"
+        let list = try XCTUnwrap(checklist(open: [task, TaskItem(title: "Read book")]))
+        XCTAssertEqual(list.count, 2)
+        XCTAssertEqual(list.text, """
+            - [ ] Move
+              - [ ] Pack books
+              - [x] Call Mina
+            - [ ] Read book
+            """)
+        XCTAssertEqual(TaskLines.tasks(in: list.text), [
+            TaskLines.Line(title: "Move", note: "- [ ] Pack books\n- [x] Call Mina"), TaskLines.Line(title: "Read book")
+        ])
+    }
+
     func testNothingIsCopiedWithoutTasks() {
         XCTAssertNil(checklist(open: [], done: [TaskItem(title: "Old", isDone: true)]))
     }

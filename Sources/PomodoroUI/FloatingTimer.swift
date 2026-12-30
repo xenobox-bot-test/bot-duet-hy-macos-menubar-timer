@@ -57,7 +57,7 @@ public final class FloatingTimer {
 
 struct WindowDragArea: NSViewRepresentable {
     var actions: @MainActor () -> [MenuAction] = { [] }
-    var addTasks: @MainActor ([String]) -> Void = { _ in }
+    var addTasks: @MainActor ([TaskLines.Line]) -> Void = { _ in }
     var isTarget: @MainActor (Bool) -> Void = { _ in }
 
     func makeNSView(context: Context) -> DragView {
@@ -74,13 +74,13 @@ struct WindowDragArea: NSViewRepresentable {
 
     final class DragView: NSView {
         var actions: @MainActor () -> [MenuAction] = { [] }
-        var addTasks: @MainActor ([String]) -> Void = { _ in }
+        var addTasks: @MainActor ([TaskLines.Line]) -> Void = { _ in }
         var isTarget: @MainActor (Bool) -> Void = { _ in }
 
         override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
             guard
                 sender.draggingSourceOperationMask.contains(.copy),
-                !DroppedTasks.titles(on: sender.draggingPasteboard).isEmpty
+                !DroppedTasks.tasks(on: sender.draggingPasteboard).isEmpty
             else { return [] }
             isTarget(true)
             return .copy
@@ -92,9 +92,9 @@ struct WindowDragArea: NSViewRepresentable {
 
         override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
             isTarget(false)
-            let titles = DroppedTasks.titles(on: sender.draggingPasteboard)
-            guard !titles.isEmpty else { return false }
-            addTasks(titles)
+            let tasks = DroppedTasks.tasks(on: sender.draggingPasteboard)
+            guard !tasks.isEmpty else { return false }
+            addTasks(tasks)
             return true
         }
 
