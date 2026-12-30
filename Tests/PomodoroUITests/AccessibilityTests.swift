@@ -1637,6 +1637,25 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.note, "- [x] Outline\n- [x] First draft\n- Send it")
     }
 
+    func testBreakScreenAsksWhatTheFocusWasSpentOn() throws {
+        controller.onCompletion = tracker.record
+        let view = BreakScreenView(controller: controller, tracker: tracker, hide: {}, skip: {}).frame(width: 900, height: 600)
+        controller.skip()
+        XCTAssertFalse(read("break screen without focus", view, in: english).contains { $0.contains("TextField") })
+        controller.skip()
+        controller.toggle()
+        pass(1500)
+        controller.toggle()
+        assertReads(read("break screen note en", view, in: english), ["TextField: Note", "Hide this screen"])
+        assertReads(read("break screen note ko", view, in: try korean()), ["TextField: 메모", "이 화면 숨기기"])
+        assertShows(try ScreenReader.read("break screen note", view), ["What did you just do?", "Hide this screen", "Skip the break"])
+        let focus = try XCTUnwrap(tracker.focusWithoutNote(endedAt: date))
+        var entry = SessionEntry(of: focus.session)
+        entry.note = "First draft"
+        XCTAssertTrue(tracker.updateSession(focus, to: entry, at: date))
+        XCTAssertFalse(read("break screen note given", view, in: english).contains { $0.contains("TextField") })
+    }
+
     func testBreakCanBePostponedRightAfterFocus() throws {
         controller.onCompletion = tracker.record
         controller.toggle()
