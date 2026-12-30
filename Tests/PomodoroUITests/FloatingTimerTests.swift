@@ -214,6 +214,30 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(actions().map(\.title), usual)
     }
 
+    func testMenuPostponesABreakThatJustBegan() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var date = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let controller = TimerController(timeSource: TimeSource(date: { date }, uptime: { date.timeIntervalSinceReferenceDate }))
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        func actions() -> [MenuAction] {
+            SmallTimerMenu.sharedActions(controller: controller, tracker: tracker, strings: .main)
+        }
+        let usual = ["Extend by 5 minutes", "Skip to the next phase"]
+        controller.toggle()
+        XCTAssertFalse(actions().contains { $0.title == "5 more minutes of focus" })
+        date += 1500
+        controller.refresh()
+        XCTAssertEqual(actions().map(\.title), ["5 more minutes of focus"] + usual)
+        actions().first?.run()
+        XCTAssertEqual(controller.postponedUntil, date + 300)
+        XCTAssertEqual(actions().map(\.title), usual)
+        date += 300
+        controller.refresh()
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertEqual(actions().map(\.title), usual)
+    }
+
     func testChoiceIsOffAtFirstKeptAndReported() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
         defer { defaults.removePersistentDomain(forName: frameName) }

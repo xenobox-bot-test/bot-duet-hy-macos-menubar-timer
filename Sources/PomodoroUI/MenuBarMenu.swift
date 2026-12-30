@@ -60,19 +60,27 @@ public final class MenuBarMenu {
     }
 
     private var facts: [String] {
-        let until = controller.timer.endsAt.map { end in
-            let time = end.formatted(
-                Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
-            )
-            return strings("Until \(time)")
-        }
         let time = [
             controller.timer.phase.title(in: strings),
             strings("\(controller.minutesLeft) min"),
-            controller.timer.isPaused ? strings("Paused") : until
+            controller.timer.isPaused ? strings("Paused") : controller.postponedUntil.map(breakStart) ?? controller.timer.endsAt.map(until)
         ]
         let today = BreakSummary(tracker: tracker, goal: goal, now: controller.now, in: strings).today
         return [time.compactMap { $0 }.joined(separator: " · "), today.map { strings("Today: \($0)") }].compactMap { $0 }
+    }
+
+    private func until(_ end: Date) -> String {
+        let time = clock(end)
+        return strings("Until \(time)")
+    }
+
+    private func breakStart(_ start: Date) -> String {
+        let time = clock(start)
+        return strings("Break at \(time)")
+    }
+
+    private func clock(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone))
     }
 
     private func open(under button: NSStatusBarButton) {
