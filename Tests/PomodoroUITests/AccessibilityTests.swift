@@ -1291,6 +1291,21 @@ final class AccessibilityTests: XCTestCase {
         assertShows(try ScreenReader.read("last day", view), ["Write report", "Copy as text"])
     }
 
+    func testLastWeekIsCopiedForTheWeeklyReport() throws {
+        tracker.addTask(titled: "Write report")
+        let thisWeek = try XCTUnwrap(Calendar.autoupdatingCurrent.dateInterval(of: .weekOfYear, for: date)).start
+        for hours in [-200.0, -100, -20, 12] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: thisWeek + hours * 3600))
+        }
+        var copied: [String] = []
+        let view = TaskFocusDetails(data: tracker.data, now: date, period: .lastWeek) { copied.append($0) }.frame(width: 268)
+        assertReads(read("last week en", view, in: english, after: [.press("Copy as text")]), ["Last week", "2 sessions, 50 min"])
+        XCTAssertEqual(copied.first?.components(separatedBy: "\n").last, "- Write report: 2 sessions, 50 min")
+        assertReads(read("last week ko", view, in: try korean()), ["지난주"])
+        let current = TaskFocusDetails(data: tracker.data, now: date, period: .thisWeek).frame(width: 268)
+        assertReads(read("this week en", current, in: english), ["This week", "1 session, 25 min"])
+    }
+
     func testLastMonthIsCopiedForAnInvoice() throws {
         tracker.addTask(titled: "Write report")
         for daysAgo in [40.0, 38, 20, 1, 0] {

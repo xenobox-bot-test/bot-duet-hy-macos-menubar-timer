@@ -53,11 +53,36 @@ final class TaskFocusPeriodTests: XCTestCase {
     }
 
     func testOtherPeriodsEndNow() {
-        for period in [TaskFocusPeriod.today, .week, .month, .thisMonth] {
+        for period in [TaskFocusPeriod.today, .thisWeek, .week, .month, .thisMonth] {
             XCTAssertEqual(period.end(in: data([date(25)]), now: date(now), calendar: calendar), date(now))
         }
         let days = [TaskFocusPeriod.today, .lastDay, .week, .month].map { $0.days(endingAt: date(now), calendar: calendar) }
         XCTAssertEqual(days, [1, 1, 7, 30])
+    }
+
+    private func weeks(startingOn firstWeekday: Int, at now: Date) -> [[Int]] {
+        var calendar = calendar
+        calendar.firstWeekday = firstWeekday
+        let data = data((14...28).map { date($0) })
+        return [TaskFocusPeriod.thisWeek, .lastWeek].map { period in
+            let end = period.end(in: data, now: now, calendar: calendar)
+            let days = period.days(endingAt: end, calendar: calendar)
+            let focused = TaskFocus.breakdown(of: data, days: days, endingAt: end, calendar: calendar).map(\.focusCount)
+            return [calendar.component(.day, from: end), days] + focused
+        }
+    }
+
+    func testWeeksStartOnTheFirstWeekdayOfTheCalendar() {
+        XCTAssertEqual(weeks(startingOn: 2, at: date(27)), [[27, 7, 7], [20, 7, 7]])
+        XCTAssertEqual(weeks(startingOn: 2, at: date(28)), [[28, 1, 1], [27, 7, 7]])
+        XCTAssertEqual(weeks(startingOn: 1, at: date(28)), [[28, 2, 2], [26, 7, 7]])
+    }
+
+    func testWeekNames() {
+        let names = [TaskFocusPeriod.thisWeek, .lastWeek].map { period in
+            period.name(in: data([]), now: date(28), locale: Locale(identifier: "en_US"), calendar: calendar)
+        }
+        XCTAssertEqual(names, ["This week", "Last week"])
     }
 
     private func month(_ period: TaskFocusPeriod, at now: Date) -> (name: String, days: Int, end: Date) {
