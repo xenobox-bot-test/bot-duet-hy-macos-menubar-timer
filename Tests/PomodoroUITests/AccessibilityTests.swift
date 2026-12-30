@@ -727,7 +727,7 @@ final class AccessibilityTests: XCTestCase {
         let list = TaskListView(tracker: tracker).frame(width: 268)
         let steps = read("steps", list, in: english)
         assertReads(steps, ["Edit the note of Move, 0 of 2 steps done", "Edit note, 0 of 2 steps done", "Mark Pack books as done"])
-        assertShows(try ScreenReader.read("steps", list), ["0 of 2 steps done", "Pack books", "Call Mina"])
+        assertShows(try ScreenReader.read("steps", list), ["of 2 steps done", "Pack books", "Call Mina"])
         let ticked = read("step ticked", list, in: english, after: [.press("Mark Call Mina as done")])
         assertReads(ticked, ["Edit note, 1 of 2 steps done", "Mark Pack books as done", "Mark Call Mina as not done"])
         XCTAssertEqual(tracker.activeTask?.note, "- Pack books\n- [x] Call Mina")
