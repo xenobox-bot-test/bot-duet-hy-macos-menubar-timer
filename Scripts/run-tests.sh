@@ -19,7 +19,7 @@ bundle_of() {
 }
 
 run() {
-    xcrun xctest -XCTest "$(paste -sd, "$work/$1.tests")" "$(bundle_of "$2")" > "$work/$1.log" 2>&1
+    xcrun xctest -XCTest "$(paste -sd, "$work/$1.tests")" "$(bundle_of "$2")" > "$work/$1.out.log" 2> "$work/$1.log"
 }
 
 run core PomodoroCoreTests &
@@ -34,12 +34,12 @@ for job in $jobs; do
     result=0
     wait "${job#*:}" || result=$?
     echo "--- ${job%%:*}, exit code $result"
-    cat "$work/${job%%:*}.log"
+    cat "$work/${job%%:*}.out.log" "$work/${job%%:*}.log"
     [ "$result" -eq 0 ] || status=1
 done
 
 listed=$(wc -l < "$work/all" | tr -d ' ')
-passed=$(cat "$work"/*.log | grep -oE "Test Case '[^']*' passed" | wc -l | tr -d ' ')
+passed=$(cat "$work"/*.log | LC_ALL=C grep -aoE "Test Case '[^']*' passed" | wc -l | tr -d ' ')
 echo "$passed of $listed tests passed"
 [ "$passed" -eq "$listed" ] || status=1
 exit "$status"
