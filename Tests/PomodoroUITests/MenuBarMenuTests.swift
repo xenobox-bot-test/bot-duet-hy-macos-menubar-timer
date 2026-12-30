@@ -57,6 +57,8 @@ final class MenuBarMenuTests: XCTestCase {
         XCTAssertEqual(opened, 1)
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")
-        XCTAssertEqual(menu.actions.map(\.title).dropFirst(3).prefix(2), ["Finish Write report", "Pick a task"])
+        XCTAssertEqual(
+            menu.actions.map(\.title).dropFirst(3).prefix(3), ["Count an interruption", "Finish Write report", "Pick a task"]
+        )
     }
 }
