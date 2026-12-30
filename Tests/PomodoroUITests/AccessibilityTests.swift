@@ -1558,12 +1558,24 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(controller.timer.isRunning)
     }
 
+    func testSmallTimerIsMadeLargerFromItsMenu() throws {
+        tracker.addTask(titled: "Write report")
+        let view = FloatingTimerView(controller: controller, tracker: tracker, preferences: preferences)
+        XCTAssertEqual(NSHostingView(rootView: view).fittingSize, FloatingTimerView.size(isLarge: false))
+        XCTAssertTrue(AccessibilityReader.perform("Make it larger", on: "Focus", in: view))
+        XCTAssertTrue(preferences.showsLargeFloatingTimer)
+        XCTAssertEqual(NSHostingView(rootView: view).fittingSize, FloatingTimerView.size(isLarge: true))
+        assertShows(try ScreenReader.read("large small timer", view), ["25:00", "Write report"])
+        XCTAssertTrue(AccessibilityReader.perform("Back to the usual size", on: "Focus", in: view))
+        XCTAssertFalse(preferences.showsLargeFloatingTimer)
+    }
+
     func testSmallTimerMenuChangesTheTimerAndTheTask() throws {
         preferences.setShowsFloatingTimer(true)
         let view = FloatingTimerView(controller: controller, tracker: tracker, preferences: preferences)
         XCTAssertEqual(
             Set(AccessibilityReader.actions(on: "Focus", in: view).map(\.name)),
-            ["Skip to the next phase", "Hide the small timer"]
+            ["Skip to the next phase", "Make it larger", "Hide the small timer"]
         )
         tracker.addTask(titled: "Write report")
         controller.toggle()

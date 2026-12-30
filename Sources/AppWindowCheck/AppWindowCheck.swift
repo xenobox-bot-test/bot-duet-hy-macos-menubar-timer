@@ -127,6 +127,7 @@ struct AppWindowCheck {
         pause(0.5)
         try expect("small timer with \(frontApp) in front", frontApp == "Finder" && isStill)
         try extendFromSmallTimer()
+        try resizeSmallTimer()
         try dropTextOnSmallTimer()
         try useMenuBarMenu()
         try click(try button("Hide the small timer"))
@@ -180,6 +181,20 @@ struct AppWindowCheck {
         }
         try click(item)
         try require("closed menu of the menu bar icon") { smallTimerMenuFrame == nil ? true : nil }
+    }
+
+    private func resizeSmallTimer() throws {
+        let usual = try require("small timer") { smallTimerFrame }
+        let large = CGRect(x: usual.maxX - 264, y: usual.maxY - 66, width: 264, height: 66)
+        for (title, frame) in [("Make it larger", large), ("Back to the usual size", usual)] {
+            let timer = try require("small timer") { smallTimerFrame }
+            click(at: CGPoint(x: timer.minX + 60, y: timer.midY), with: .right)
+            try click(try menuItem(title))
+            try require("small timer at \(frame) after \(title)") { smallTimerFrame == frame ? true : nil }
+            try require("closed menu of the small timer") { smallTimerMenuFrame == nil ? true : nil }
+        }
+        Self.report("small timer grew from \(usual) to \(large) and back")
+        try expect("larger small timer with \(frontApp) in front", frontApp == "Finder" && isStill)
     }
 
     private func dropTextOnSmallTimer() throws {

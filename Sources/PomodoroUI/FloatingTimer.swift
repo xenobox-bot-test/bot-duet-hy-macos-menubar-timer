@@ -6,12 +6,17 @@ import SwiftUI
 public final class FloatingTimer {
     private static let margin: CGFloat = 20
 
-    private let makeContent: () -> NSView
+    private let makeContent: () -> (view: NSView, size: CGSize)
     private let frameName: String
     private(set) var panel: NSPanel?
 
     public init(_ content: some View, frameName: String = "FloatingTimer") {
-        makeContent = { ClickThroughHostingView(rootView: content) }
+        makeContent = {
+            let view = ClickThroughHostingView(rootView: content)
+            let size = view.fittingSize
+            view.sizingOptions = []
+            return (view, size)
+        }
         self.frameName = frameName
     }
 
@@ -27,9 +32,19 @@ public final class FloatingTimer {
         panel.orderFrontRegardless()
     }
 
+    public func resize(to size: CGSize) {
+        guard let panel, let area = (panel.screen ?? NSScreen.main)?.visibleFrame else { return }
+        panel.setFrame(Self.frame(panel.frame, resizedTo: size, in: area), display: true)
+    }
+
+    static func frame(_ frame: CGRect, resizedTo size: CGSize, in area: CGRect) -> CGRect {
+        let x = frame.midX > area.midX ? frame.maxX - size.width : frame.minX
+        let y = frame.midY > area.midY ? frame.maxY - size.height : frame.minY
+        return CGRect(origin: CGPoint(x: x, y: y), size: size)
+    }
+
     private func makePanel() -> NSPanel {
-        let content = makeContent()
-        let size = content.fittingSize
+        let (content, size) = makeContent()
         let panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel],

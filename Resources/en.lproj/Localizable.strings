@@ -153,6 +153,9 @@
 "Keep a small timer on screen" = "Keep a small timer on screen";
 "Stays on top of other windows. Drag it anywhere." = "Stays on top of other windows. Drag it anywhere.";
 "Hide the small timer" = "Hide the small timer";
+"Make it larger" = "Make it larger";
+"Back to the usual size" = "Back to the usual size";
+"Size of the small timer" = "Size of the small timer";
 "Keep the streak over weekends" = "Keep the streak over weekends";
 "Weekend days with focus still count" = "Weekend days with focus still count";
 "Pause focus when the screen locks" = "Pause focus when the screen locks";

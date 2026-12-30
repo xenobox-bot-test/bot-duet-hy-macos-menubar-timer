@@ -33,6 +33,7 @@ public struct Backup: Codable, Equatable, Sendable {
         public let playsFocusSound: Bool?
         public let keepsStreakOverWeekends: Bool?
         public let showsFloatingTimer: Bool?
+        public let showsLargeFloatingTimer: Bool?
         public let usesGlobalShortcut: Bool?
 
         public init(
@@ -50,6 +51,7 @@ public struct Backup: Codable, Equatable, Sendable {
             playsFocusSound: Bool? = nil,
             keepsStreakOverWeekends: Bool? = nil,
             showsFloatingTimer: Bool? = nil,
+            showsLargeFloatingTimer: Bool? = nil,
             usesGlobalShortcut: Bool? = nil
         ) {
             self.timer = timer
@@ -66,6 +68,7 @@ public struct Backup: Codable, Equatable, Sendable {
             self.playsFocusSound = playsFocusSound
             self.keepsStreakOverWeekends = keepsStreakOverWeekends
             self.showsFloatingTimer = showsFloatingTimer
+            self.showsLargeFloatingTimer = showsLargeFloatingTimer
             self.usesGlobalShortcut = usesGlobalShortcut
         }
     }

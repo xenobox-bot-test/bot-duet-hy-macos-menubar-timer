@@ -54,6 +54,50 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(nextPanel.frame, CGRect(origin: place, size: CGSize(width: 176, height: 44)))
     }
 
+    func testGrowsAwayFromTheNearestCorner() {
+        let area = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        func resized(x: CGFloat, y: CGFloat) -> CGRect {
+            FloatingTimer.frame(
+                CGRect(x: x, y: y, width: 176, height: 44), resizedTo: CGSize(width: 264, height: 66), in: area
+            )
+        }
+        XCTAssertEqual(resized(x: 804, y: 20).origin, CGPoint(x: 716, y: 20))
+        XCTAssertEqual(resized(x: 20, y: 20).origin, CGPoint(x: 20, y: 20))
+        XCTAssertEqual(resized(x: 20, y: 736).origin, CGPoint(x: 20, y: 714))
+        XCTAssertEqual(resized(x: 804, y: 736).origin, CGPoint(x: 716, y: 714))
+        XCTAssertEqual(resized(x: 804, y: 736).size, CGSize(width: 264, height: 66))
+    }
+
+    func testSizeIsKeptAndTheWindowFollowsIt() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
+        let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
+        defer {
+            defaults.removePersistentDomain(forName: frameName)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let preferences = AppPreferences(defaults: defaults)
+        let view = FloatingTimerView(
+            controller: TimerController(),
+            tracker: Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json"))),
+            preferences: preferences
+        )
+        let timer = FloatingTimer(view, frameName: frameName)
+        preferences.onFloatingTimerSizeChange = { timer.resize(to: FloatingTimerView.size(isLarge: $0)) }
+        timer.setVisible(true)
+        let panel = try XCTUnwrap(timer.panel)
+        defer { panel.close() }
+        let usual = panel.frame
+        preferences.setShowsLargeFloatingTimer(true)
+        RunLoop.main.run(until: Date() + 0.2)
+        XCTAssertEqual(panel.frame.size, CGSize(width: 264, height: 66))
+        XCTAssertEqual(panel.contentView?.frame.size, panel.frame.size)
+        XCTAssertTrue(try XCTUnwrap(NSScreen.main).visibleFrame.contains(panel.frame))
+        XCTAssertTrue(AppPreferences(defaults: defaults).showsLargeFloatingTimer)
+        preferences.setShowsLargeFloatingTimer(false)
+        RunLoop.main.run(until: Date() + 0.2)
+        XCTAssertEqual(panel.frame, usual)
+    }
+
     func testComesBackOnScreenWhenItsPlaceIsGone() throws {
         let timer = makeTimer()
         timer.setVisible(true)
@@ -186,7 +230,7 @@ final class FloatingTimerTests: XCTestCase {
         tracker.addTask(titled: String(repeating: "a", count: 60))
         XCTAssertTrue(titles().contains("Finish " + String(repeating: "a", count: 40) + "…"))
         controller.skip()
-        XCTAssertEqual(titles(), ["Extend by 5 minutes", "Skip to the next phase", "Hide the small timer"])
+        XCTAssertEqual(titles(), ["Extend by 5 minutes", "Skip to the next phase", "Make it larger", "Hide the small timer"])
     }
 
     func testMenuCountsInterruptionsOnlyInAStartedFocus() throws {

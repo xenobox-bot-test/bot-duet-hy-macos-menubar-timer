@@ -16,6 +16,7 @@ public final class AppPreferences {
     static let playsFocusSoundKey = "playsFocusSound"
     static let keepsStreakOverWeekendsKey = "keepsStreakOverWeekends"
     static let showsFloatingTimerKey = "showsFloatingTimer"
+    static let showsLargeFloatingTimerKey = "showsLargeFloatingTimer"
     static let usesGlobalShortcutKey = "usesGlobalShortcut"
 
     public private(set) var menuBarContent: MenuBarContent
@@ -30,8 +31,10 @@ public final class AppPreferences {
     public private(set) var playsFocusSound: Bool
     public private(set) var keepsStreakOverWeekends: Bool
     public private(set) var showsFloatingTimer: Bool
+    public private(set) var showsLargeFloatingTimer: Bool
     public private(set) var usesGlobalShortcut: Bool
     @ObservationIgnored public var onFloatingTimerChange: ((Bool) -> Void)?
+    @ObservationIgnored public var onFloatingTimerSizeChange: ((Bool) -> Void)?
     @ObservationIgnored public var onGlobalShortcutChange: ((Bool) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -50,6 +53,7 @@ public final class AppPreferences {
         playsFocusSound = defaults.bool(forKey: Self.playsFocusSoundKey)
         keepsStreakOverWeekends = defaults.bool(forKey: Self.keepsStreakOverWeekendsKey)
         showsFloatingTimer = defaults.bool(forKey: Self.showsFloatingTimerKey)
+        showsLargeFloatingTimer = defaults.bool(forKey: Self.showsLargeFloatingTimerKey)
         usesGlobalShortcut = defaults.object(forKey: Self.usesGlobalShortcutKey) as? Bool ?? true
     }
 
@@ -113,6 +117,13 @@ public final class AppPreferences {
         showsFloatingTimer = shows
         defaults.set(shows, forKey: Self.showsFloatingTimerKey)
         onFloatingTimerChange?(shows)
+    }
+
+    public func setShowsLargeFloatingTimer(_ isLarge: Bool) {
+        guard isLarge != showsLargeFloatingTimer else { return }
+        showsLargeFloatingTimer = isLarge
+        defaults.set(isLarge, forKey: Self.showsLargeFloatingTimerKey)
+        onFloatingTimerSizeChange?(isLarge)
     }
 
     public func setUsesGlobalShortcut(_ uses: Bool) {

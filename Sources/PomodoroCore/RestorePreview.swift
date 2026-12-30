@@ -16,6 +16,7 @@ public struct RestorePreview: Equatable, Sendable {
         case focusSound
         case streakOverWeekends
         case floatingTimer
+        case floatingTimerSize
         case globalShortcut
 
         func name(in strings: Strings) -> String {
@@ -34,6 +35,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .focusSound: return strings("Soft noise during focus")
             case .streakOverWeekends: return strings("Keep the streak over weekends")
             case .floatingTimer: return strings("Keep a small timer on screen")
+            case .floatingTimerSize: return strings("Size of the small timer")
             case .globalShortcut: return strings("Use ⌃⌥⌘P and ⌃⌥⌘N in any app")
             }
         }
@@ -83,6 +85,8 @@ public struct RestorePreview: Equatable, Sendable {
             before.keepsStreakOverWeekends == after.keepsStreakOverWeekends ?? before.keepsStreakOverWeekends
                 ? nil : .streakOverWeekends,
             before.showsFloatingTimer == after.showsFloatingTimer ?? before.showsFloatingTimer ? nil : .floatingTimer,
+            before.showsLargeFloatingTimer == after.showsLargeFloatingTimer ?? before.showsLargeFloatingTimer
+                ? nil : .floatingTimerSize,
             before.usesGlobalShortcut == after.usesGlobalShortcut ?? before.usesGlobalShortcut ? nil : .globalShortcut
         ].compactMap { $0 }
         isUnchanged = changedSettings.isEmpty
