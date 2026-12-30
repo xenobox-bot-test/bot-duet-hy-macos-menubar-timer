@@ -500,6 +500,32 @@ struct AppWindowCheck {
             "list pasted with \(frontApp) in front",
             frontApp == "Finder" && note(of: "Plan trip", in: store) == "- [ ] Book hotel"
         )
+        let picked = try store.load()
+        try open("pomodorobar://pause")
+        try require("timer paused before starting from another app") {
+            menuBarText.contains { $0.contains("Paused") } ? true : nil
+        }
+        press(45, [.maskControl, .maskAlternate, .maskCommand])
+        try require("quick entry for a task to start") { smallTimerFrame }
+        try require("focus in the quick entry for a task to start") { focused.flatMap(role) == kAXTextFieldRole ? true : nil }
+        type("Start from Finder")
+        press(36, [.maskCommand])
+        try require("task that focus started on from another app") {
+            guard let data = try? store.load(), let last = data.tasks.last else { return nil }
+            return last.title == "Start from Finder" && data.activeTaskID == last.id ? true : nil
+        }
+        try require("timer started from another app") { menuBarText.contains { $0.contains("Paused") } ? nil : true }
+        try require("quick entry that closed after starting") { smallTimerFrame == nil ? true : nil }
+        try expect("focus started with \(frontApp) in front", isCounting && frontApp == "Finder")
+        if let earlier = picked.tasks.first(where: { $0.id == picked.activeTaskID })?.title {
+            try openPopover()
+            let row = try named(earlier)
+            try scroll(to: row, above: try named("Restart Cycle"))
+            try click(row)
+            try require("task that was picked before") {
+                (try? store.load())?.activeTaskID == picked.activeTaskID ? true : nil
+            }
+        }
     }
 
     private func openLinks() throws {

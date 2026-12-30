@@ -5,11 +5,13 @@ import SwiftUI
 @MainActor
 public final class QuickEntry {
     private let tracker: Tracker
+    private let controller: TimerController
     private(set) var panel: NSPanel?
     private var resignObserver: NSObjectProtocol?
 
-    public init(tracker: Tracker) {
+    public init(tracker: Tracker, controller: TimerController) {
         self.tracker = tracker
+        self.controller = controller
     }
 
     public func toggle() {
@@ -17,7 +19,9 @@ public final class QuickEntry {
     }
 
     private func open() {
-        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker) { [weak self] in self?.close() })
+        let content = NSHostingView(rootView: QuickEntryView(tracker: tracker, controller: controller) { [weak self] in
+            self?.close()
+        })
         let panel = KeyPanel(
             contentRect: NSRect(origin: .zero, size: content.fittingSize),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -81,6 +85,7 @@ class KeyPanel: NSPanel {
 struct QuickEntryView: View {
     @Environment(\.strings) private var strings
     let tracker: Tracker
+    let controller: TimerController
     @State var title = ""
     let close: () -> Void
     @FocusState private var isFocused: Bool
@@ -96,6 +101,14 @@ struct QuickEntryView: View {
                     .onChange(of: title) { _, text in addPastedLines(text) }
                     .onExitCommand(perform: close)
                     .accessibilityLabel(strings("Add a task"))
+                Button(action: addAndStart) {
+                    Image(systemName: "play.fill")
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(TypedTask(title) == nil)
+                .help(strings("Add this task and start focus (⌘Return)"))
+                .accessibilityLabel(strings("Add this task and start focus"))
                 Button(strings("Add"), action: add)
                     .disabled(TypedTask(title) == nil)
             }
@@ -122,5 +135,11 @@ struct QuickEntryView: View {
 
     private func add() {
         if tracker.addTask(titled: title) != nil { close() }
+    }
+
+    private func addAndStart() {
+        guard let task = tracker.addTask(titled: title) else { return }
+        tracker.startFocus(on: task.id, with: controller)
+        close()
     }
 }

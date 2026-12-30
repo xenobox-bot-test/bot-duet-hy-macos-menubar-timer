@@ -9,12 +9,14 @@ final class QuickEntryTests: XCTestCase {
         .appending(path: "QuickEntryTests-\(UUID().uuidString)", directoryHint: .isDirectory)
     private lazy var tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
 
+    private lazy var controller = TimerController()
+
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
     }
 
     func testOpensOnTopReadyForTypingAndClosesAgain() throws {
-        let entry = QuickEntry(tracker: tracker)
+        let entry = QuickEntry(tracker: tracker, controller: controller)
         entry.toggle()
         let panel = try XCTUnwrap(entry.panel)
         XCTAssertTrue(panel.isVisible)
@@ -31,7 +33,7 @@ final class QuickEntryTests: XCTestCase {
     }
 
     func testTheFieldHasTheFocusAsSoonAsItOpens() throws {
-        let entry = QuickEntry(tracker: tracker)
+        let entry = QuickEntry(tracker: tracker, controller: controller)
         entry.toggle()
         let panel = try XCTUnwrap(entry.panel)
         let deadline = Date(timeIntervalSinceNow: 2)
@@ -46,7 +48,7 @@ final class QuickEntryTests: XCTestCase {
 
     func testAddsTheTypedTaskAndCloses() {
         var closed = 0
-        let view = QuickEntryView(tracker: tracker, title: "Read book /3") { closed += 1 }
+        let view = QuickEntryView(tracker: tracker, controller: controller, title: "Read book /3") { closed += 1 }
         let lines = AccessibilityReader.read("quick entry", view, after: [.press("Add")])
         XCTAssertTrue(lines.contains { $0.contains("Add a task") })
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["Read book"])
@@ -76,7 +78,7 @@ final class QuickEntryTests: XCTestCase {
     }
 
     func testPastedLinesBecomeTasksWithTheirSteps() throws {
-        let entry = QuickEntry(tracker: tracker)
+        let entry = QuickEntry(tracker: tracker, controller: controller)
         XCTAssertNil(try paste("- Move /2\n  - Pack books\n- Call Mina\n", into: entry))
         XCTAssertNil(entry.panel)
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["Move", "Call Mina"])
@@ -86,17 +88,41 @@ final class QuickEntryTests: XCTestCase {
     }
 
     func testOnePastedLineWaitsInTheField() throws {
-        let entry = QuickEntry(tracker: tracker)
+        let entry = QuickEntry(tracker: tracker, controller: controller)
         let editor = try XCTUnwrap(try paste("- Read book\n", into: entry))
         XCTAssertEqual(editor.string, "Read book")
         XCTAssertTrue(tracker.data.tasks.isEmpty)
         entry.toggle()
     }
 
+    func testAddsTheTypedTaskAndStartsFocusOnIt() {
+        var closed = 0
+        tracker.addTask(titled: "Write report")
+        let view = QuickEntryView(tracker: tracker, controller: controller, title: "Call Mina /2") { closed += 1 }
+        _ = AccessibilityReader.read("quick entry start", view, after: [.press("Add this task and start focus")])
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write report", "Call Mina"])
+        XCTAssertEqual(tracker.data.tasks.last?.estimatedFocuses, 2)
+        XCTAssertEqual(tracker.data.activeTaskID, tracker.data.tasks.last?.id)
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertEqual(controller.timer.phase, .focus)
+        XCTAssertEqual(closed, 1)
+    }
+
+    func testStartingFromTheWindowLeavesABreak() {
+        controller.skip()
+        XCTAssertTrue(controller.timer.phase.isBreak)
+        let view = QuickEntryView(tracker: tracker, controller: controller, title: "Call Mina") {}
+        _ = AccessibilityReader.read("quick entry break", view, after: [.press("Add this task and start focus")])
+        XCTAssertEqual(controller.timer.phase, .focus)
+        XCTAssertTrue(controller.timer.isRunning)
+    }
+
     func testAnEmptyTitleAddsNothing() {
         var closed = 0
-        _ = AccessibilityReader.read("quick entry empty", QuickEntryView(tracker: tracker, title: " ") { closed += 1 }, after: [.press("Add")])
+        _ = AccessibilityReader.read("quick entry empty", QuickEntryView(tracker: tracker, controller: controller, title: " ") { closed += 1 }, after: [.press("Add")])
+        _ = AccessibilityReader.read("quick entry empty start", QuickEntryView(tracker: tracker, controller: controller, title: " ") { closed += 1 }, after: [.press("Add this task and start focus")])
         XCTAssertTrue(tracker.data.tasks.isEmpty)
+        XCTAssertFalse(controller.timer.isRunning)
         XCTAssertEqual(closed, 0)
     }
 }
