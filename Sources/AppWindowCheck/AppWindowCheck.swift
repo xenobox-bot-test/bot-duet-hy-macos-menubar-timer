@@ -510,7 +510,7 @@ struct AppWindowCheck {
         try require("focus in the quick entry for a task to start") { focused.flatMap(role) == kAXTextFieldRole ? true : nil }
         type("Start from Finder")
         press(36, [.maskCommand])
-        try require("task that focus started on from another app") {
+        try require("task that focus started on from another app") { () -> Bool? in
             guard let data = try? store.load(), let last = data.tasks.last else { return nil }
             return last.title == "Start from Finder" && data.activeTaskID == last.id ? true : nil
         }
