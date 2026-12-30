@@ -96,5 +96,12 @@ final class MenuBarMenuTests: XCTestCase {
         goal.setTarget(4)
         XCTAssertEqual(try facts(), ["Focus · 24 min · Paused", "Today: 1 of 4 sessions"])
         XCTAssertEqual(try facts(korean, "ko_KR").last, "오늘 4회 중 1회")
+        controller.toggle()
+        date += 1410
+        controller.refresh()
+        XCTAssertEqual(try facts().first, "Short Break · 5 min")
+        controller.postponeBreak()
+        XCTAssertEqual(try facts().first, "Short Break · 5 min · Break at 3:43 PM")
+        XCTAssertEqual(try facts(korean, "ko_KR").first, "짧은 휴식 · 5분 · 오후 3:43에 쉬어요")
     }
 }

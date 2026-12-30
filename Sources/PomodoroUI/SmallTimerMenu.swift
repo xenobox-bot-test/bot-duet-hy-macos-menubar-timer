@@ -34,6 +34,10 @@ enum SmallTimerMenu {
             ) { controller.changeLength(byMinutes: step) },
             MenuAction(title: strings("Skip to the next phase"), run: controller.skip)
         ]
+        if controller.canPostponeBreak {
+            let title = strings("\(TimerController.postponedMinutes) more minutes of focus")
+            actions.insert(MenuAction(title: title, run: controller.postponeBreak), at: 0)
+        }
         if controller.timer.phase == .focus, controller.timer.status != .idle {
             let title = tracker.data.interruptions.map { strings("Count an interruption (\($0) so far)") }
                 ?? strings("Count an interruption")
