@@ -39,6 +39,18 @@ public struct DueDay: Codable, Hashable, Sendable {
         DueDay(date.addingTimeInterval(TimeInterval(days) * 86_400), timeZone: .gmt)
     }
 
+    func next(month: Int, day: Int) -> DueDay? {
+        [year, year + 1].map { DueDay(year: $0, month: month, day: day) }.first { $0.isReal && !$0.isBefore(self) }
+    }
+
+    func next(day: Int) -> DueDay? {
+        (0...2)
+            .map { DueDay(year: year + (month - 1 + $0) / 12, month: (month - 1 + $0) % 12 + 1, day: day) }
+            .first { $0.isReal && !$0.isBefore(self) }
+    }
+
+    private var isReal: Bool { DueDay(date, timeZone: .gmt) == self }
+
     public func isBefore(_ other: DueDay) -> Bool { date < other.date }
 
     public static func choices(from today: DueDay, keeping chosen: DueDay?) -> [DueDay] {
