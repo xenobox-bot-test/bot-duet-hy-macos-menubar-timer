@@ -31,6 +31,17 @@ public struct TaskNote: Equatable, Sendable {
         rewriting(note) { step in step.id == id ? !step.isDone : nil }
     }
 
+    static func adding(_ text: String, to note: String?) -> String? {
+        let added = TaskLines.tasks(in: text).flatMap { line in
+            ["- [ ] \(line.title)"] + (line.note.map(lines) ?? [])
+        }
+        guard !added.isEmpty else { return nil }
+        guard let note else { return added.joined(separator: "\n") }
+        var result = lines(of: note)
+        result.insert(contentsOf: added, at: TaskNote(note).steps.last.map { $0.id + 1 } ?? result.count)
+        return result.joined(separator: "\n")
+    }
+
     static func reopening(_ note: String) -> String {
         rewriting(note) { step in step.isDone ? false : nil }
     }

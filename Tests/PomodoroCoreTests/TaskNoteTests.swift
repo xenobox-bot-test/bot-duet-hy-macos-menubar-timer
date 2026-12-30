@@ -54,6 +54,21 @@ final class TaskNoteTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.note, "Moving day\n- Pack books\n- [ ] Call Mina")
     }
 
+    func testStepsAreAddedAfterTheLastStep() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        tracker.addSteps("  ", to: id)
+        XCTAssertNil(tracker.activeTask?.note)
+        tracker.addSteps(" Pack books ", to: id)
+        XCTAssertEqual(try store.load().tasks.first?.note, "- [ ] Pack books")
+        tracker.setNote("Moving day\n- [x] Pack books\nRing twice", for: id)
+        tracker.addSteps("- Call Mina", to: id)
+        XCTAssertEqual(tracker.activeTask?.note, "Moving day\n- [x] Pack books\n- [ ] Call Mina\nRing twice")
+        tracker.addSteps("Lost", to: UUID())
+        tracker.setNote("Ring twice", for: id)
+        tracker.addSteps("Return keys\n  - [x] Clean\nWave", to: id)
+        XCTAssertEqual(tracker.activeTask?.note, "Ring twice\n- [ ] Return keys\n- [x] Clean\n- [ ] Wave")
+    }
+
     func testStepsStartOverWithTheTask() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Close the shop")).id
         tracker.setNote("- [x] Lights\n- Door", for: id)

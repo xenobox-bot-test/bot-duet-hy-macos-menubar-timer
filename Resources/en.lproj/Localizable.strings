@@ -321,3 +321,7 @@
 "Break at %@" = "Break at %@";
 "%lld of %lld steps done" = "%lld of %lld steps done";
 "Start a line with - to make a step. ⌥Return starts a new line." = "Start a line with - to make a step. ⌥Return starts a new line.";
+"Add steps" = "Add steps";
+"Add steps to %@" = "Add steps to %@";
+"Next step of %@" = "Next step of %@";
+"Done" = "Done";

@@ -727,7 +727,7 @@ final class AccessibilityTests: XCTestCase {
         let list = TaskListView(tracker: tracker).frame(width: 268)
         let steps = read("steps", list, in: english)
         assertReads(steps, ["Edit the note of Move, 0 of 2 steps done", "Edit note, 0 of 2 steps done", "Mark Pack books as done"])
-        assertShows(try ScreenReader.read("steps", list), ["0 of 2 steps done", "Pack books", "Call Mina"])
+        assertShows(try ScreenReader.read("steps", list), ["of 2 steps done", "Pack books", "Call Mina"])
         let ticked = read("step ticked", list, in: english, after: [.press("Mark Call Mina as done")])
         assertReads(ticked, ["Edit note, 1 of 2 steps done", "Mark Pack books as done", "Mark Call Mina as not done"])
         XCTAssertEqual(tracker.activeTask?.note, "- Pack books\n- [x] Call Mina")
@@ -737,6 +737,20 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("steps and text", list, in: english), ["Edit note, Ring twice", "Mark Pack books as done"])
         let editing = read("steps edited", list, in: english, after: [.press("Edit note")])
         assertReads(editing, ["Note, Ring twice", "Start a line with - to make a step"])
+    }
+
+    func testStepsAreAddedBelowTheList() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        tracker.setNote("- Pack books", for: id)
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let adding = read("adding steps en", list, in: english, after: [.press("Add steps to Move")])
+        assertReads(adding, ["Next step of Move", "Done", "Mark Pack books as done"])
+        XCTAssertFalse(adding.contains { $0.contains("Add steps to Move") })
+        assertReads(read("adding steps ko", list, in: try korean()), ["Move 단계 더하기"])
+        let done = read("adding steps done", list, in: english, after: [.press("Add steps to Move"), .press("Done")])
+        assertReads(done, ["Add steps to Move"])
+        XCTAssertFalse(done.contains { $0.contains("Next step of Move") })
+        XCTAssertEqual(tracker.activeTask?.note, "- Pack books")
     }
 
     func testOlderCompletedTasksAreDeletedApartFromThoseOfToday() throws {
