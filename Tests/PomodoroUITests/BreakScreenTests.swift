@@ -128,6 +128,55 @@ final class BreakScreenTests: XCTestCase {
         XCTAssertEqual(breakScreen.panels.count, 2)
     }
 
+    private func noteEditor(in screen: BreakScreen) throws -> NSTextView {
+        let panel = try XCTUnwrap(screen.panels.first)
+        panel.contentView?.layoutSubtreeIfNeeded()
+        let field = try XCTUnwrap(panel.contentView.flatMap { textField(in: $0) })
+        XCTAssertTrue(panel.makeFirstResponder(field))
+        return try XCTUnwrap(panel.firstResponder as? NSTextView)
+    }
+
+    private func textField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable { return field }
+        return view.subviews.lazy.compactMap { self.textField(in: $0) }.first
+    }
+
+    private func settle(until isDone: () -> Bool) {
+        let deadline = Date(timeIntervalSinceNow: 2)
+        while !isDone(), Date() < deadline { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02)) }
+    }
+
+    func testTakesANoteAboutTheFocusThatJustEnded() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: suite, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        let screen = BreakScreen(controller: controller, tracker: tracker, isOn: { true }, screens: { [screens] in screens }, level: .normal)
+        controller.onCompletion = tracker.record
+        controller.toggle()
+        date += 1500
+        controller.refresh()
+        controller.toggle()
+        screen.update()
+        defer { screen.hide() }
+        var editor = try noteEditor(in: screen)
+        editor.insertText("Half a", replacementRange: editor.selectedRange())
+        editor.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        settle { screen.panels.isEmpty }
+        XCTAssertTrue(screen.panels.isEmpty)
+        XCTAssertTrue(controller.timer.isRunning)
+        XCTAssertEqual(tracker.data.sessions.map(\.note), [nil])
+
+        let again = BreakScreen(controller: controller, tracker: tracker, isOn: { true }, screens: { [screens] in screens }, level: .normal)
+        again.update()
+        defer { again.hide() }
+        editor = try noteEditor(in: again)
+        editor.insertText("First draft", replacementRange: editor.selectedRange())
+        editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        settle { tracker.data.sessions.last?.note != nil }
+        XCTAssertEqual(tracker.data.sessions.map(\.note), ["First draft"])
+        XCTAssertEqual(again.panels.count, 2)
+    }
+
     func testFollowsTheScreensAndTheSetting() {
         startBreak()
         screens.removeLast()

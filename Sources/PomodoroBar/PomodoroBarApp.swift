@@ -79,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let screenGuard = ActivityGuard(.idleDisplaySleepDisabled, reason: "Keeping the screen on during focus")
     private lazy var breakScreen = BreakScreen(
         controller: model.controller,
+        tracker: model.tracker,
         summary: { [model, goal] in
             BreakSummary(tracker: model.tracker, goal: goal, now: model.controller.now, in: $0)
         },

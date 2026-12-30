@@ -324,12 +324,14 @@ struct FocusNoteField: View {
     let tracker: Tracker
     let now: Date
     let focus: SavedSession
+    let leave: (() -> Void)?
     @State private var note: String
 
-    init(tracker: Tracker, now: Date, focus: SavedSession, note: String = "") {
+    init(tracker: Tracker, now: Date, focus: SavedSession, note: String = "", leave: (() -> Void)? = nil) {
         self.tracker = tracker
         self.now = now
         self.focus = focus
+        self.leave = leave
         _note = State(initialValue: note)
     }
 
@@ -339,6 +341,7 @@ struct FocusNoteField: View {
                 .textFieldStyle(.roundedBorder)
                 .accessibilityLabel(strings("Note"))
                 .onSubmit(save)
+                .onExitCommand(perform: leave)
             if note.contains(where: { !$0.isWhitespace }) {
                 Button(strings("Add note"), action: save)
                     .buttonStyle(.link)

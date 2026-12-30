@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 public final class BreakScreen {
     private let controller: TimerController
+    private let tracker: Tracker?
     private let isOn: () -> Bool
     private let summary: @MainActor (Strings) -> BreakSummary
     private let finishStep: @MainActor () -> Void
@@ -17,12 +18,14 @@ public final class BreakScreen {
 
     public convenience init(
         controller: TimerController,
+        tracker: Tracker,
         summary: @escaping @MainActor (Strings) -> BreakSummary,
         finishStep: @escaping @MainActor () -> Void,
         isOn: @escaping () -> Bool
     ) {
         self.init(
             controller: controller,
+            tracker: tracker,
             isOn: isOn,
             summary: summary,
             finishStep: finishStep,
@@ -32,6 +35,7 @@ public final class BreakScreen {
 
     init(
         controller: TimerController,
+        tracker: Tracker? = nil,
         isOn: @escaping () -> Bool,
         summary: @escaping @MainActor (Strings) -> BreakSummary = { _ in .empty },
         finishStep: @escaping @MainActor () -> Void = {},
@@ -39,6 +43,7 @@ public final class BreakScreen {
         level: NSWindow.Level = .screenSaver
     ) {
         self.controller = controller
+        self.tracker = tracker
         self.isOn = isOn
         self.summary = summary
         self.finishStep = finishStep
@@ -77,6 +82,7 @@ public final class BreakScreen {
             panel.onEscape = { [weak self] in self?.hide() }
             panel.contentView = ClickThroughHostingView(rootView: BreakScreenView(
                 controller: controller,
+                tracker: tracker,
                 summary: summary,
                 finishStep: finishStep,
                 hide: { [weak self] in self?.hide() },
@@ -116,6 +122,7 @@ struct BreakScreenView: View {
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     let controller: TimerController
+    var tracker: Tracker?
     var summary: @MainActor (Strings) -> BreakSummary = { _ in .empty }
     var finishStep: @MainActor () -> Void = {}
     let hide: () -> Void
@@ -163,6 +170,12 @@ struct BreakScreenView: View {
                 .lineLimit(1)
                 .frame(maxWidth: 640)
                 .padding(.top, 8)
+            }
+            if let tracker, let end = controller.lastCompletion?.endedAt, let focus = tracker.focusWithoutNote(endedAt: end) {
+                FocusNoteField(tracker: tracker, now: controller.now, focus: focus, leave: hide)
+                    .id(focus.session.startedAt)
+                    .frame(width: 360)
+                    .padding(.top, 8)
             }
             HStack(spacing: 12) {
                 Button(strings("Hide this screen"), action: hide)
