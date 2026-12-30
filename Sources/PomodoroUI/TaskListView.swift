@@ -65,6 +65,8 @@ struct TaskListView: View {
                 Text(typedDetails)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            } else {
+                suggestions
             }
             TaskChangeNotice(tracker: tracker)
             if let copiedCount {
@@ -137,6 +139,31 @@ struct TaskListView: View {
             typed.dueDay?.fullText(today: today, locale: locale, in: strings)
         ].compactMap { $0 }
         return details.isEmpty ? nil : details.joined(separator: ", ")
+    }
+
+    @ViewBuilder private var suggestions: some View {
+        let finished = TaskSuggestions.finished(matching: newTitle, in: tracker.data.tasks)
+        if !finished.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(finished) { task in
+                    Button { addAgain(task) } label: {
+                        Label {
+                            Text(verbatim: task.title)
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        } icon: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(strings("Do it again"))
+                    .accessibilityLabel(strings("Add \(task.title) again"))
+                }
+            }
+            .font(.callout)
+        }
     }
 
     private var isLong: Bool {
@@ -323,6 +350,13 @@ struct TaskListView: View {
             chosenTag = nil
         }
         return task
+    }
+
+    private func addAgain(_ task: TaskItem) {
+        guard tracker.addAgain(task.id) != nil else { return }
+        newTitle = ""
+        showsDueOnly = false
+        chosenTag = nil
     }
 
     private func addPastedLines(_ text: String) {
