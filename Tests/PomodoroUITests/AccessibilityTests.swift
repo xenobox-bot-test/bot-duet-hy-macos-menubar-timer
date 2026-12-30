@@ -1611,6 +1611,7 @@ final class AccessibilityTests: XCTestCase {
         let view = BreakScreenView(
             controller: controller,
             summary: { [tracker, goal, date] in BreakSummary(tracker: tracker, goal: goal, now: date, in: $0) },
+            finishStep: tracker.finishNextStep,
             hide: {},
             skip: {}
         )
@@ -1625,6 +1626,11 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("break screen next en", view, in: english), ["Up next: Write report", "First draft", "Today: 1 of 4 sessions"])
         assertReads(read("break screen next ko", view, in: try korean()), ["다음 할 일: Write report", "First draft", "오늘 4회 중 1회"])
         assertShows(try ScreenReader.read("break screen next", view), ["Up next: Write report", "First draft", "Today: 1 of 4 sessions"])
+        tracker.setNote("- [x] Outline\n- First draft\n- Send it", for: id)
+        let ticked = read("break screen step ticked", view, in: english, after: [.press("Mark First draft as done")])
+        assertReads(ticked, ["Up next: Write report", "Mark Send it as done"])
+        XCTAssertFalse(ticked.contains { $0.contains("First draft") })
+        XCTAssertEqual(tracker.activeTask?.note, "- [x] Outline\n- [x] First draft\n- Send it")
     }
 
     func testBreakCanBePostponedRightAfterFocus() throws {

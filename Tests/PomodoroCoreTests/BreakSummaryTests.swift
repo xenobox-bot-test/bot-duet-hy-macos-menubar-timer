@@ -33,6 +33,20 @@ final class BreakSummaryTests: XCTestCase {
         XCTAssertEqual(summary, BreakSummary(task: "Move", step: nil, today: nil))
     }
 
+    func testTheNextStepIsFinishedOneAtATime() throws {
+        tracker.finishNextStep()
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        tracker.finishNextStep()
+        XCTAssertNil(tracker.activeTask?.note)
+        tracker.setNote("Moving day\n- [x] Pack books\n- Return the keys\n- Clean", for: id)
+        tracker.finishNextStep()
+        XCTAssertEqual(tracker.activeTask?.note, "Moving day\n- [x] Pack books\n- [x] Return the keys\n- Clean")
+        XCTAssertEqual(summary.step, "Clean")
+        tracker.toggleDone(id)
+        tracker.finishNextStep()
+        XCTAssertEqual(tracker.data.tasks.first?.note, "Moving day\n- [x] Pack books\n- [x] Return the keys\n- Clean")
+    }
+
     func testAPickedTaskThatIsDoneIsNotNext() throws {
         let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
         tracker.toggleDone(id)

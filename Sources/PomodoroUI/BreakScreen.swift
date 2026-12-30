@@ -8,6 +8,7 @@ public final class BreakScreen {
     private let controller: TimerController
     private let isOn: () -> Bool
     private let summary: @MainActor (Strings) -> BreakSummary
+    private let finishStep: @MainActor () -> Void
     private let screens: () -> [CGRect]
     private let level: NSWindow.Level
     private(set) var panels: [NSPanel] = []
@@ -17,21 +18,30 @@ public final class BreakScreen {
     public convenience init(
         controller: TimerController,
         summary: @escaping @MainActor (Strings) -> BreakSummary,
+        finishStep: @escaping @MainActor () -> Void,
         isOn: @escaping () -> Bool
     ) {
-        self.init(controller: controller, isOn: isOn, summary: summary, screens: { NSScreen.screens.map(\.frame) })
+        self.init(
+            controller: controller,
+            isOn: isOn,
+            summary: summary,
+            finishStep: finishStep,
+            screens: { NSScreen.screens.map(\.frame) }
+        )
     }
 
     init(
         controller: TimerController,
         isOn: @escaping () -> Bool,
         summary: @escaping @MainActor (Strings) -> BreakSummary = { _ in .empty },
+        finishStep: @escaping @MainActor () -> Void = {},
         screens: @escaping () -> [CGRect],
         level: NSWindow.Level = .screenSaver
     ) {
         self.controller = controller
         self.isOn = isOn
         self.summary = summary
+        self.finishStep = finishStep
         self.screens = screens
         self.level = level
     }
@@ -68,6 +78,7 @@ public final class BreakScreen {
             panel.contentView = ClickThroughHostingView(rootView: BreakScreenView(
                 controller: controller,
                 summary: summary,
+                finishStep: finishStep,
                 hide: { [weak self] in self?.hide() },
                 skip: { [weak self] in self?.skip() },
                 postpone: { [weak self] in self?.postpone() }
@@ -106,6 +117,7 @@ struct BreakScreenView: View {
     @Environment(\.locale) private var locale
     let controller: TimerController
     var summary: @MainActor (Strings) -> BreakSummary = { _ in .empty }
+    var finishStep: @MainActor () -> Void = {}
     let hide: () -> Void
     let skip: () -> Void
     var postpone: () -> Void = {}
@@ -134,8 +146,14 @@ struct BreakScreenView: View {
                             .font(.title2)
                     }
                     if let step = next.step {
-                        Label(step, systemImage: "square")
-                            .foregroundStyle(.white.opacity(0.8))
+                        Button(action: finishStep) {
+                            Label(step, systemImage: "square")
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .help(strings("Mark \(step) as done"))
+                        .accessibilityLabel(strings("Mark \(step) as done"))
                     }
                     if let today = next.today {
                         Text(strings("Today: \(today)"))
