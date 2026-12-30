@@ -87,6 +87,39 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(chosen, ["Third"])
     }
 
+    func testAnotherTaskIsPickedFromTheMenu() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
+        let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
+        defer {
+            defaults.removePersistentDomain(forName: frameName)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let controller = TimerController()
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        func item() -> NSMenuItem? {
+            ActionMenu(SmallTimerMenu.actions(
+                controller: controller, tracker: tracker, preferences: AppPreferences(defaults: defaults), strings: .main
+            )).item(withTitle: "Pick a task")
+        }
+        func submenu() -> NSMenu? { item()?.submenu }
+        XCTAssertNil(submenu())
+        tracker.addTask(titled: "Write report")
+        XCTAssertNil(submenu())
+        tracker.addTasks(titled: ["Read book"] + (1...10).map { "Task \($0)" })
+        let menu = try XCTUnwrap(submenu())
+        XCTAssertEqual(menu.items.prefix(3).map(\.title), ["Write report", "Read book", "Task 1"])
+        XCTAssertEqual(menu.items.count, 9)
+        let parent = try XCTUnwrap(item())
+        XCTAssertTrue(parent.target === parent.submenu)
+        XCTAssertEqual(menu.items.prefix(2).map(\.state), [.on, .off])
+        menu.performActionForItem(at: 0)
+        XCTAssertEqual(tracker.activeTask?.title, "Write report")
+        menu.performActionForItem(at: 1)
+        XCTAssertEqual(tracker.activeTask?.title, "Read book")
+        controller.skip()
+        XCTAssertEqual(try XCTUnwrap(submenu()).items.prefix(2).map(\.state), [.off, .on])
+    }
+
     func testDroppedTextAndLinksBecomeTitles() throws {
         let pasteboard = NSPasteboard(name: NSPasteboard.Name(frameName))
         defer { pasteboard.releaseGlobally() }

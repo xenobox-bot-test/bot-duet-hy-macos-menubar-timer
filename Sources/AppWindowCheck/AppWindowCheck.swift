@@ -195,11 +195,25 @@ struct AppWindowCheck {
         Self.report("text dropped on the small timer became a task")
         editor.forceTerminate()
         try bringFinderForward()
+        try pickFromSmallTimer("Dropped note", in: store)
+        try pickFromSmallTimer("Write report", in: store)
+        try expect("task picked from the small timer with \(frontApp) in front", frontApp == "Finder")
         try openPopover()
         try click(try named("Undo"))
         try require("tasks from before the drop") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func pickFromSmallTimer(_ title: String, in store: TrackerStore) throws {
+        let timer = try require("small timer") { smallTimerFrame }
+        click(at: CGPoint(x: timer.minX + 60, y: timer.midY), with: .right)
+        try click(try menuItem("Pick a task"))
+        try click(try menuItem(title))
+        try require("\(title) picked from the small timer") {
+            (try? store.load()).flatMap { data in data.tasks.first { $0.id == data.activeTaskID }?.title } == title ? true : nil
+        }
+        try require("closed menu of the small timer") { smallTimerMenuFrame == nil ? true : nil }
     }
 
     private var smallTimerMenuFrame: CGRect? {
@@ -861,7 +875,8 @@ struct AppWindowCheck {
 
     private func menuIsOnScreen(around item: CGRect) -> Bool {
         appWindows.contains { layer, bounds in
-            layer == 102 && abs(bounds.midX - item.midX) < 20 && bounds.minY <= item.minY && item.maxY <= bounds.maxY
+            abs(bounds.midX - item.midX) < 20 && bounds.minY <= item.minY && item.maxY <= bounds.maxY
+                && (layer == 102 || (layer == 101 && !popoverIsOpen))
         }
     }
 
