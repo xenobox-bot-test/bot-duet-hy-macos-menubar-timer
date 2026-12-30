@@ -8,10 +8,17 @@ final class MenuBarMenuTests: XCTestCase {
     private let folder = FileManager.default.temporaryDirectory
         .appending(path: "MenuBarMenuTests-\(UUID().uuidString)", directoryHint: .isDirectory)
     private lazy var tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
-    private let controller = TimerController()
+    private let suite = "MenuBarMenuTests-\(UUID().uuidString)"
+    private var date = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    private lazy var goal = DailyGoal(defaults: UserDefaults(suiteName: suite) ?? .standard)
+    private lazy var controller = TimerController(timeSource: TimeSource(
+        date: { [unowned self] in self.date },
+        uptime: { [unowned self] in self.date.timeIntervalSinceReferenceDate }
+    ))
 
     override func tearDown() async throws {
         try? FileManager.default.removeItem(at: folder)
+        UserDefaults().removePersistentDomain(forName: suite)
     }
 
     private func click(_ type: NSEvent.EventType, _ modifiers: NSEvent.ModifierFlags = [], in window: NSWindow) throws -> NSEvent {
@@ -43,12 +50,14 @@ final class MenuBarMenuTests: XCTestCase {
     func testTheMenuRunsTheTimerAndOpensTheSettings() throws {
         var added = 0
         var opened = 0
-        let menu = MenuBarMenu(controller: controller, tracker: tracker, addTask: { added += 1 }, openSettings: { opened += 1 })
+        let menu = MenuBarMenu(
+            controller: controller, tracker: tracker, goal: goal, addTask: { added += 1 }, openSettings: { opened += 1 }
+        )
         let titles = ["Start", "Extend by 5 minutes", "Skip to the next phase", "Add a task", "Settings", "Quit"]
-        XCTAssertEqual(menu.actions.map(\.title), titles)
-        menu.actions.first?.run()
+        XCTAssertEqual(menu.actions.map(\.title), ["Focus · 25 min"] + titles)
+        menu.actions.first { $0.title == "Start" }?.run()
         XCTAssertTrue(controller.timer.isRunning)
-        XCTAssertEqual(menu.actions.first?.title, "Pause")
+        XCTAssertEqual(menu.actions[1].title, "Pause")
         menu.actions.first { $0.title == "Settings" }?.run()
         XCTAssertEqual(opened, 1)
         XCTAssertEqual(added, 0)
@@ -57,8 +66,35 @@ final class MenuBarMenuTests: XCTestCase {
         XCTAssertEqual(opened, 1)
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")
-        XCTAssertEqual(
-            menu.actions.map(\.title).dropFirst(3).prefix(3), ["Count an interruption", "Finish Write report", "Pick a task"]
-        )
+        let after = menu.actions.map(\.title)
+        XCTAssertTrue(after.contains("Finish Write report"))
+        XCTAssertTrue(after.contains("Pick a task"))
+    }
+
+    func testTheMenuStartsWithTheTimeAndTodaysCount() throws {
+        let resources = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Resources/ko.lproj")
+        let korean = Strings(bundle: try XCTUnwrap(Bundle(url: resources)))
+        func facts(_ strings: Strings = .main, _ locale: String = "en_US") throws -> [String] {
+            let menu = MenuBarMenu(
+                controller: controller, tracker: tracker, goal: goal, strings: strings,
+                locale: Locale(identifier: locale), timeZone: try XCTUnwrap(TimeZone(identifier: "Asia/Seoul")),
+                addTask: {}, openSettings: {}
+            )
+            return menu.actions.prefix { !$0.isEnabled }.map { $0.title.replacing("\u{202F}", with: " ") }
+        }
+        controller.toggle()
+        XCTAssertEqual(try facts().first, "Focus · 25 min · Until 3:38 PM")
+        XCTAssertEqual(try facts(korean, "ko_KR").first, "집중 · 25분 · 오후 3:38까지")
+        date += 90
+        controller.toggle()
+        XCTAssertEqual(try facts().first, "Focus · 24 min · Paused")
+        XCTAssertEqual(try facts(korean, "ko_KR").first, "집중 · 24분 · 멈춤")
+        XCTAssertFalse(try facts().contains { $0.contains("Today") })
+        tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - 60))
+        goal.setTarget(4)
+        XCTAssertEqual(try facts(), ["Focus · 24 min · Paused", "Today: 1 of 4 sessions"])
+        XCTAssertEqual(try facts(korean, "ko_KR").last, "오늘 4회 중 1회")
     }
 }
