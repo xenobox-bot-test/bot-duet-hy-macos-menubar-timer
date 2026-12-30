@@ -22,8 +22,13 @@ enum SmallTimerMenu {
         preferences: AppPreferences,
         strings: Strings
     ) -> [MenuAction] {
-        sharedActions(controller: controller, tracker: tracker, strings: strings)
-            + [MenuAction(title: strings("Hide the small timer")) { preferences.setShowsFloatingTimer(false) }]
+        let isLarge = preferences.showsLargeFloatingTimer
+        return sharedActions(controller: controller, tracker: tracker, strings: strings) + [
+            MenuAction(title: isLarge ? strings("Back to the usual size") : strings("Make it larger")) {
+                preferences.setShowsLargeFloatingTimer(!isLarge)
+            },
+            MenuAction(title: strings("Hide the small timer")) { preferences.setShowsFloatingTimer(false) }
+        ]
     }
 
     static func sharedActions(controller: TimerController, tracker: Tracker, strings: Strings) -> [MenuAction] {

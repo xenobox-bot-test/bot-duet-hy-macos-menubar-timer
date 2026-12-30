@@ -16,6 +16,12 @@ public struct FloatingTimerView: View {
         self.preferences = preferences
     }
 
+    public static func size(isLarge: Bool) -> CGSize {
+        isLarge ? CGSize(width: 264, height: 66) : CGSize(width: 176, height: 44)
+    }
+
+    private var size: CGSize { Self.size(isLarge: preferences.showsLargeFloatingTimer) }
+    private var scale: CGFloat { size.height / 44 }
     private var phase: SessionPhase { controller.timer.phase }
     private var taskTitle: String? { phase == .focus ? tracker.activeTask?.title : nil }
 
@@ -30,17 +36,18 @@ public struct FloatingTimerView: View {
 
     public var body: some View {
         let caption = added ?? taskTitle
-        HStack(spacing: 10) {
-            HStack(spacing: 8) {
+        HStack(spacing: 10 * scale) {
+            HStack(spacing: 8 * scale) {
                 Image(systemName: phase.symbolName)
+                    .font(.system(size: 13 * scale))
                     .foregroundStyle(phase.tint)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(controller.remainingText)
-                        .font(.system(size: caption == nil ? 22 : 18, weight: .semibold, design: .rounded))
+                        .font(.system(size: (caption == nil ? 22 : 18) * scale, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                     if let caption {
                         Text(caption)
-                            .font(.caption)
+                            .font(.system(size: 10 * scale))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -65,8 +72,8 @@ public struct FloatingTimerView: View {
             }
             .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 12)
-        .frame(width: 176, height: 44)
+        .padding(.horizontal, 12 * scale)
+        .frame(width: size.width, height: size.height)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .overlay(alignment: .bottom) {
             ElapsedLine(progress: controller.progress, tint: phase.tint)
@@ -91,7 +98,8 @@ public struct FloatingTimerView: View {
     private func button(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .frame(width: 20, height: 20)
+                .font(.system(size: 13 * scale))
+                .frame(width: 20 * scale, height: 20 * scale)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

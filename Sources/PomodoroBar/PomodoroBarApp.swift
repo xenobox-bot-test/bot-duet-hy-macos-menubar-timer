@@ -107,6 +107,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences.onGlobalShortcutChange = { [weak self] in self?.useHotKeys($0) }
         floatingTimer.setVisible(preferences.showsFloatingTimer)
         preferences.onFloatingTimerChange = { [weak self] in self?.floatingTimer.setVisible($0) }
+        preferences.onFloatingTimerSizeChange = { [weak self] in
+            self?.floatingTimer.resize(to: FloatingTimerView.size(isLarge: $0))
+        }
         notifier.onStart = { [weak self] in self?.model.accept($0) }
         notifier.onMoreTime = { [weak self] in self?.model.addMoreTime() }
         notifier.onResume = { [weak self] in self?.model.resumeFocus() }
