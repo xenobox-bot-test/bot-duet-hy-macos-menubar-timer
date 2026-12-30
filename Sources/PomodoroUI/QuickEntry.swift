@@ -88,8 +88,10 @@ class KeyPanel: NSPanel {
 
 struct QuickEntryView: View {
     @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
     let tracker: Tracker
     let controller: TimerController
+    var today = DueDay(.now)
     @State var title = ""
     let close: () -> Void
     @FocusState private var isFocused: Bool
@@ -117,13 +119,30 @@ struct QuickEntryView: View {
                     .disabled(TypedTask(title) == nil)
             }
             Text(strings("/3 plans 3 sessions, /50m sets the length, @fri the due date"))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .hidden()
+                .overlay(alignment: .leading) { help }
                 .font(.caption)
-                .foregroundStyle(.secondary)
         }
         .padding(14)
         .frame(width: 380)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .onAppear { isFocused = true }
+    }
+
+    @ViewBuilder private var help: some View {
+        let names = TagCompletion.names(finishing: title, in: tracker.data.tasks)
+        if names.isEmpty {
+            Text(
+                TypedTask(title, today: today)?.details(today: today, locale: locale, in: strings)
+                    ?? strings("/3 plans 3 sessions, /50m sets the length, @fri the due date")
+            )
+            .lineLimit(1)
+            .foregroundStyle(.secondary)
+        } else {
+            TagChoices(names: names, text: $title)
+        }
     }
 
     private func addPastedLines(_ text: String) {

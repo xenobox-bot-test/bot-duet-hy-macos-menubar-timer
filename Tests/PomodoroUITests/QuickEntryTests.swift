@@ -1,6 +1,7 @@
 import AppKit
 import PomodoroCore
 @testable import PomodoroUI
+import SwiftUI
 import XCTest
 
 @MainActor
@@ -64,6 +65,34 @@ final class QuickEntryTests: XCTestCase {
         XCTAssertEqual(tracker.data.tasks.map(\.title), ["Read book"])
         XCTAssertEqual(tracker.data.tasks.map(\.estimatedFocuses), [3])
         XCTAssertEqual(closed, 1)
+    }
+
+    func testShowsHowTheTypedDetailsAreRead() {
+        let today = DueDay(year: 2026, month: 12, day: 30)
+        func lines(_ title: String) -> [String] {
+            let view = QuickEntryView(tracker: tracker, controller: controller, today: today, title: title) {}
+                .environment(\.locale, Locale(identifier: "en_US"))
+            return AccessibilityReader.read("quick entry \(title)", view)
+        }
+        let hint = "/3 plans 3 sessions, /50m sets the length, @fri the due date"
+        XCTAssertTrue(lines("").contains { $0.contains(hint) })
+        XCTAssertTrue(lines("Pay rent").contains { $0.contains(hint) })
+        let read = lines("Pay rent /2 @1/15")
+        XCTAssertTrue(read.contains { $0.contains("Estimated focus sessions: 2, Due Fri, Jan 15") }, "\(read)")
+        XCTAssertFalse(read.contains { $0.contains(hint) })
+    }
+
+    func testATagIsFinishedInTheWindowWithoutChangingItsSize() {
+        tracker.addTask(titled: "Write #work")
+        let view = QuickEntryView(tracker: tracker, controller: controller, title: "Call bank #w") {}
+        XCTAssertTrue(AccessibilityReader.read("quick entry tag", view).contains { $0.contains("#work") })
+        _ = AccessibilityReader.read("quick entry tag added", view, after: [.press("#work"), .press("Add")])
+        XCTAssertEqual(tracker.data.tasks.map(\.title), ["Write #work", "Call bank #work"])
+        let sizes = ["", "Call bank #w", "Pay rent /2"].map { title in
+            NSHostingView(rootView: QuickEntryView(tracker: tracker, controller: controller, title: title) {}).fittingSize
+        }
+        XCTAssertEqual(Set(sizes.map(\.height)).count, 1, "\(sizes)")
+        XCTAssertEqual(sizes.first?.width, 380)
     }
 
     private func paste(_ text: String, into entry: QuickEntry) throws -> NSTextView? {
