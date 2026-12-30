@@ -312,8 +312,30 @@ struct AppWindowCheck {
         try click(try named("Undo"))
         try require("tasks from before the paste") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
         Self.report("undo took the pasted tasks back")
+        try finishTag(after: original, in: store)
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
+    private func finishTag(after original: [String], in store: TrackerStore) throws {
+        func add(_ title: String) throws {
+            press(36, [])
+            try require("saved \(title)") { (try? store.load())?.tasks.last?.title == title ? true : nil }
+        }
+        try click(try named("Add a task"))
+        type("Book trip #travel")
+        try add("Book trip #travel")
+        try click(try named("Add a task"))
+        type("Pack #tr")
+        try click(try named("#travel"))
+        _ = try require("finished tag in the field") {
+            find(in: root) { attribute(kAXValueAttribute, of: $0) == "Pack #travel " }
+        }
+        type("today")
+        try add("Pack #travel today")
+        Self.report("tag finished with a click, and the cursor stayed after it")
+        for title in ["Book trip #travel", "Pack #travel today"] { try click(try named("Delete \(title)")) }
+        try require("tasks from before the tag") { (try? store.load())?.tasks.map(\.title) == original ? true : nil }
     }
 
     private func dragTasks() throws {
