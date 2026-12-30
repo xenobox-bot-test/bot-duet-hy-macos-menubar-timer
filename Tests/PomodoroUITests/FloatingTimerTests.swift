@@ -87,6 +87,35 @@ final class FloatingTimerTests: XCTestCase {
         XCTAssertEqual(chosen, ["Third"])
     }
 
+    func testStepsAreTickedInOrderFromTheMenu() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
+        let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
+        defer {
+            defaults.removePersistentDomain(forName: frameName)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let controller = TimerController()
+        let tracker = Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json")))
+        func steps() -> [MenuAction] {
+            SmallTimerMenu.actions(
+                controller: controller, tracker: tracker, preferences: AppPreferences(defaults: defaults), strings: .main
+            ).filter { $0.title.hasPrefix("Mark ") }
+        }
+        let id = try XCTUnwrap(tracker.addTask(titled: "Move")).id
+        XCTAssertEqual(steps().map(\.title), [])
+        tracker.setNote("Moving day\n- [x] Pack books\n- Return the keys\n- Clean", for: id)
+        XCTAssertEqual(steps().map(\.title), ["Mark Return the keys as done"])
+        steps().first?.run()
+        XCTAssertEqual(tracker.activeTask?.note, "Moving day\n- [x] Pack books\n- [x] Return the keys\n- Clean")
+        XCTAssertEqual(steps().map(\.title), ["Mark Clean as done"])
+        controller.skip()
+        XCTAssertEqual(steps().map(\.title), [])
+        controller.skip()
+        steps().first?.run()
+        XCTAssertEqual(steps().map(\.title), [])
+        XCTAssertEqual(tracker.activeTask?.isDone, false)
+    }
+
     func testAnotherTaskIsPickedFromTheMenu() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: frameName))
         let folder = FileManager.default.temporaryDirectory.appending(path: frameName)
