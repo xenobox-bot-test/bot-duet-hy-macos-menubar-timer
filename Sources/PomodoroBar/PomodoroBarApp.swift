@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         tracker: model.tracker,
         openSettings: { [weak self] in self?.settingsWindow.open() }
     )
-    private lazy var quickEntry = QuickEntry(tracker: model.tracker)
+    private lazy var quickEntry = QuickEntry(tracker: model.tracker, controller: model.controller)
     private var hotKeys: [GlobalHotKey] = []
     private var wakeObserver: NSObjectProtocol?
     private var lockObserver: NSObjectProtocol?
