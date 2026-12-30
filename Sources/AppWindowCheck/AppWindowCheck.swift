@@ -525,6 +525,8 @@ struct AppWindowCheck {
             try require("task that was picked before") {
                 (try? store.load())?.activeTaskID == picked.activeTaskID ? true : nil
             }
+            try click(try require("menu bar item") { menuBarItem })
+            try require("popover that closed after picking") { popoverIsOpen ? nil : true }
         }
     }
 
