@@ -350,13 +350,27 @@ final class AccessibilityTests: XCTestCase {
     }
 
     func testPreferencesAreRead() throws {
-        let view = PreferencesView(preferences: preferences).frame(width: 268)
+        let view = PreferencesView(preferences: preferences, showsMoreAlerts: true).frame(width: 268)
         assertReads(read("preferences en", view, in: english), ["Menu bar", "Icon and time left", "Keep a small timer on screen, 0", "Play a sound with alerts, 1", "Alert 1 minute before focus ends, 0", "Remind me 5 minutes after a break, 0", "Remind me after a 10-minute pause, 0", "Remind me at 9 AM of tasks due, 0", "Pause focus when the screen locks, 0", "Keep the screen on during focus, 0", "Cover the screen during breaks, 0", "Keep the streak over weekends, 0", "Use ⌃⌥⌘P and ⌃⌥⌘N in any app, 1"])
         preferences.setMenuBarContent(.task)
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
         preferences.setUsesGlobalShortcut(false)
         assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "집중하는 동안 화면 켜 두기, 0", "어느 앱에서나 ⌃⌥⌘P와 ⌃⌥⌘N 쓰기, 0"])
+    }
+
+    func testTheFoldedAlertsSayHowManyAreOn() throws {
+        let view = PreferencesView(preferences: preferences).frame(width: 268)
+        let folded = read("alerts folded", view, in: english)
+        assertReads(folded, ["More alerts, 0"])
+        XCTAssertFalse(folded.contains { $0.contains("Remind me") })
+        preferences.setWarnsBeforeEnd(true)
+        preferences.setRemindsOfDueTasks(true)
+        assertReads(read("alerts folded en", view, in: english), ["More alerts: 2 on, 0"])
+        assertReads(read("alerts folded ko", view, in: try korean()), ["알림 더 받기: 2개 켜짐, 0"])
+        let open = PreferencesView(preferences: preferences, showsMoreAlerts: true).frame(width: 268)
+        assertReads(read("alert turned on", open, in: english, after: [.press("Remind me 5 minutes after a break")]), ["More alerts: 3 on, 1"])
+        XCTAssertTrue(preferences.remindsAfterBreak)
     }
 
     func testShortcutsAreListedInTheSettings() throws {

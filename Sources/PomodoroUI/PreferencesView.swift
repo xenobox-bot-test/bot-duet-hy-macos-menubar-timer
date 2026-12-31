@@ -3,7 +3,13 @@ import SwiftUI
 
 struct PreferencesView: View {
     @Environment(\.strings) private var strings
-    let preferences: AppPreferences
+    private let preferences: AppPreferences
+    @State private var showsMoreAlerts: Bool
+
+    init(preferences: AppPreferences, showsMoreAlerts: Bool = false) {
+        self.preferences = preferences
+        _showsMoreAlerts = State(initialValue: showsMoreAlerts)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -17,25 +23,7 @@ struct PreferencesView: View {
                 get: { preferences.playsAlertSound },
                 set: { preferences.setPlaysAlertSound($0) }
             ))
-            Toggle(strings("Alert 1 minute before focus ends"), isOn: Binding(
-                get: { preferences.warnsBeforeEnd },
-                set: { preferences.setWarnsBeforeEnd($0) }
-            ))
-            Toggle(strings("Remind me 5 minutes after a break"), isOn: Binding(
-                get: { preferences.remindsAfterBreak },
-                set: { preferences.setRemindsAfterBreak($0) }
-            ))
-            .help(strings("Only if focus has not started"))
-            Toggle(strings("Remind me after a 10-minute pause"), isOn: Binding(
-                get: { preferences.remindsWhenPaused },
-                set: { preferences.setRemindsWhenPaused($0) }
-            ))
-            .help(strings("Once for each pause"))
-            Toggle(strings("Remind me at 9 AM of tasks due"), isOn: Binding(
-                get: { preferences.remindsOfDueTasks },
-                set: { preferences.setRemindsOfDueTasks($0) }
-            ))
-            .help(strings("Once a day, for tasks due today or overdue"))
+            moreAlerts
             Toggle(strings("Pause focus when the screen locks"), isOn: Binding(
                 get: { preferences.pausesWhenLocked },
                 set: { preferences.setPausesWhenLocked($0) }
@@ -63,6 +51,44 @@ struct PreferencesView: View {
             .help(strings("The first starts and pauses, the second adds a task"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var moreAlertsTitle: String {
+        let count = [
+            preferences.warnsBeforeEnd,
+            preferences.remindsAfterBreak,
+            preferences.remindsWhenPaused,
+            preferences.remindsOfDueTasks
+        ].filter { $0 }.count
+        return count == 0 ? strings("More alerts") : strings("More alerts: \(count) on")
+    }
+
+    private var moreAlerts: some View {
+        FoldingSection(title: moreAlertsTitle, isOpen: $showsMoreAlerts) {
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle(strings("Alert 1 minute before focus ends"), isOn: Binding(
+                    get: { preferences.warnsBeforeEnd },
+                    set: { preferences.setWarnsBeforeEnd($0) }
+                ))
+                Toggle(strings("Remind me 5 minutes after a break"), isOn: Binding(
+                    get: { preferences.remindsAfterBreak },
+                    set: { preferences.setRemindsAfterBreak($0) }
+                ))
+                .help(strings("Only if focus has not started"))
+                Toggle(strings("Remind me after a 10-minute pause"), isOn: Binding(
+                    get: { preferences.remindsWhenPaused },
+                    set: { preferences.setRemindsWhenPaused($0) }
+                ))
+                .help(strings("Once for each pause"))
+                Toggle(strings("Remind me at 9 AM of tasks due"), isOn: Binding(
+                    get: { preferences.remindsOfDueTasks },
+                    set: { preferences.setRemindsOfDueTasks($0) }
+                ))
+                .help(strings("Once a day, for tasks due today or overdue"))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 6)
+        }
     }
 
     private var menuBarPicker: some View {

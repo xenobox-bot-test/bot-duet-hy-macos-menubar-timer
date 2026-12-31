@@ -98,7 +98,7 @@ final class KoreanTests: XCTestCase {
             let lengths = width(of: TimerLengthsForm(configuration: .standard) { _ in }, strings)
             print("[width] \(language) lengths \(lengths)")
             XCTAssertLessThanOrEqual(lengths, 268)
-            let picker = width(of: PreferencesView(preferences: preferences), strings)
+            let picker = width(of: PreferencesView(preferences: preferences, showsMoreAlerts: true), strings)
             print("[width] \(language) preferences \(picker)")
             let shortcuts = width(of: ShortcutList(preferences: preferences, isOpen: true), strings)
             print("[width] \(language) shortcuts \(shortcuts)")

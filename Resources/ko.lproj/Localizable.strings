@@ -335,3 +335,5 @@
 "Add steps to %@" = "%@ 단계 더하기";
 "Next step of %@" = "%@의 다음 단계";
 "Done" = "완료";
+"More alerts" = "알림 더 받기";
+"More alerts: %lld on" = "알림 더 받기: %lld개 켜짐";
