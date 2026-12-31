@@ -17,6 +17,7 @@ public final class AppModel {
     private let setScreenOn: (Bool) -> Void
     private let idleTime: () -> TimeInterval
     private let dueReminder: DueReminder?
+    private let daySummary: DaySummary?
     private var isScreenKeptOn = false
     private var missedStart: StartOffer?
     private var isWaitingForResume = false
@@ -34,7 +35,8 @@ public final class AppModel {
         keepsScreenOn: @escaping () -> Bool = { false },
         setScreenOn: @escaping (Bool) -> Void = { _ in },
         idleTime: @escaping () -> TimeInterval = { 0 },
-        dueReminder: DueReminder? = nil
+        dueReminder: DueReminder? = nil,
+        daySummary: DaySummary? = nil
     ) {
         self.controller = controller
         self.tracker = tracker
@@ -46,6 +48,7 @@ public final class AppModel {
         self.setScreenOn = setScreenOn
         self.idleTime = idleTime
         self.dueReminder = dueReminder
+        self.daySummary = daySummary
         controller.onTimerChange = saveTimer
         controller.onPhaseStart = { if $0 == .focus { tracker.beginFocus() } }
         controller.onRunningChange = { [weak self, unowned controller] isRunning in
@@ -126,6 +129,7 @@ public final class AppModel {
         remindOfMissedStart()
         remindOfPause()
         if let alert = dueReminder?.alert(for: tracker, at: controller.now) { postAlert(alert) }
+        if let alert = daySummary?.alert(for: tracker, timer: controller.timer, at: controller.now) { postAlert(alert) }
         updateScreen()
         tracker.retryFailedSave(at: controller.now)
     }

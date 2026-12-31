@@ -51,7 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         idleTime: {
             CGEventType(rawValue: ~0).map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) } ?? 0
         },
-        dueReminder: DueReminder(defaults: .standard, isOn: { [preferences] in preferences.remindsOfDueTasks })
+        dueReminder: DueReminder(defaults: .standard, isOn: { [preferences] in preferences.remindsOfDueTasks }),
+        daySummary: DaySummary(defaults: .standard, isOn: { [preferences] in preferences.sumsUpTheDay })
     )
     lazy var backup = BackupManager(
         controller: model.controller,

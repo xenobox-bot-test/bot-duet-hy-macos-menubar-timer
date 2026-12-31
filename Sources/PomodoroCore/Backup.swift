@@ -38,6 +38,7 @@ public struct Backup: Codable, Equatable, Sendable {
         public let timerShortcut: ShortcutKeys?
         public let taskShortcut: ShortcutKeys?
         public let focusSoundLevel: FocusSoundLevel?
+        public let sumsUpTheDay: Bool?
 
         public init(
             timer: TimerConfiguration,
@@ -58,7 +59,8 @@ public struct Backup: Codable, Equatable, Sendable {
             usesGlobalShortcut: Bool? = nil,
             timerShortcut: ShortcutKeys? = nil,
             taskShortcut: ShortcutKeys? = nil,
-            focusSoundLevel: FocusSoundLevel? = nil
+            focusSoundLevel: FocusSoundLevel? = nil,
+            sumsUpTheDay: Bool? = nil
         ) {
             self.timer = timer
             self.dailyGoal = dailyGoal
@@ -79,6 +81,7 @@ public struct Backup: Codable, Equatable, Sendable {
             self.timerShortcut = timerShortcut
             self.taskShortcut = taskShortcut
             self.focusSoundLevel = focusSoundLevel
+            self.sumsUpTheDay = sumsUpTheDay
         }
     }
 

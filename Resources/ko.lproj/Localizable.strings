@@ -360,3 +360,6 @@
 "Loud" = "크게";
 "Previous 12 weeks" = "이전 12주";
 "Next 12 weeks" = "다음 12주";
+"Sum up the day at 6 PM" = "오후 6시에 하루를 정리해서 알리기";
+"Only on days with focus, and not during a session" = "집중한 날에만, 집중이 도는 중이면 끝난 뒤에 알려요";
+"Most on %@: %@" = "가장 오래 한 작업: %@ %@";

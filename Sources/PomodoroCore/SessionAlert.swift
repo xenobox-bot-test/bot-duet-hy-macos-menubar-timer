@@ -31,6 +31,20 @@ public struct SessionAlert: Equatable, Sendable {
         offersMoreTime = false
     }
 
+    public init(day: DailyStatistics, tasksDone: Int, longest: TaskFocus?, strings: Strings = .main) {
+        let total = day.summary(in: strings)
+        title = strings("Today: \(total)")
+        let done = tasksDone == 1 ? strings("\(tasksDone) task done today") : strings("\(tasksDone) tasks done today")
+        let most = longest.map { focus in
+            let name = focus.name(in: strings)
+            let length = DailyStatistics.length(of: focus.focusTime, in: strings)
+            return strings("Most on \(name): \(length)")
+        }
+        body = [tasksDone > 0 ? done : nil, most].compactMap { $0 }.joined(separator: " · ")
+        startOffer = nil
+        offersMoreTime = false
+    }
+
     public init(minutesSinceBreak minutes: Int, taskTitle: String?, startOffer: StartOffer, strings: Strings = .main) {
         title = strings("Your break ended \(minutes) minutes ago")
         body = Self.readyToFocus(on: taskTitle, in: strings)
