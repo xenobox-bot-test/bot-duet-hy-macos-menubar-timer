@@ -608,6 +608,7 @@ struct AppWindowCheck {
         try require("tasks added by the Services menu") {
             (try? store.load())?.tasks.map(\.title) == original + ["Read the contract", "Send the invoice"] ? true : nil
         }
+        pause(1.2)
         try expect("selected text sent with \(frontApp) in front", frontApp == "Finder")
         try openPopover()
         try click(try named("Undo"))
