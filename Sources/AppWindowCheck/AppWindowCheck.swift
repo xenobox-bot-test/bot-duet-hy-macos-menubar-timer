@@ -31,6 +31,7 @@ struct AppWindowCheck {
         case "open-settings": try check.openFromPopover()
         case "close-settings": try check.closeAndReopen()
         case "shortcut": try check.useShortcut()
+        case "change-shortcut": try check.changeShortcut()
         case "chart": try check.openDayFromChart()
         case "period": try check.pickPeriod()
         case "small-timer": try check.useSmallTimer()
@@ -46,7 +47,7 @@ struct AppWindowCheck {
         case "run-shortcut": try check.runShortcutAtTheStart()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|run-shortcut|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|change-shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|run-shortcut|files <folder>")
         }
     }
 
@@ -94,6 +95,33 @@ struct AppWindowCheck {
         press(35, [.maskControl, .maskAlternate, .maskCommand])
         try expect("shortcut that is turned off", isStill)
         try setShortcut(isOn: true)
+    }
+
+    private func changeShortcut() throws {
+        try openPopover()
+        press(43, [.maskCommand])
+        try expectSettingsWindow("before the shortcut changes")
+        try clickInSettingsWindow("Keyboard shortcuts")
+        try clickInSettingsWindow("Start or pause from any app")
+        _ = try named("Press new keys")
+        press(40, [.maskControl, .maskCommand])
+        _ = try named("⌃⌘K")
+        try closeWithTheKeyboard()
+        try bringFinderForward()
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        try expect("old shortcut that does nothing", isStill)
+        press(40, [.maskControl, .maskCommand])
+        try expect("new shortcut from \(frontApp)", isCounting && frontApp == "Finder")
+        press(40, [.maskControl, .maskCommand])
+        pause(0.5)
+        try expect("new shortcut that pauses", isStill)
+        try openPopover()
+        press(43, [.maskCommand])
+        try expectSettingsWindow("before the usual shortcut")
+        try clickInSettingsWindow("Use ⌃⌥⌘P again")
+        _ = try named("⌃⌥⌘P")
+        try clickInSettingsWindow("Keyboard shortcuts")
+        try closeWithTheKeyboard()
     }
 
     private var menuBarText: [String] { menuBarItem.map(names) ?? [] }

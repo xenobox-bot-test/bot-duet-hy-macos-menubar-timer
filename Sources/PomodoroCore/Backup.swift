@@ -35,6 +35,8 @@ public struct Backup: Codable, Equatable, Sendable {
         public let showsFloatingTimer: Bool?
         public let showsLargeFloatingTimer: Bool?
         public let usesGlobalShortcut: Bool?
+        public let timerShortcut: ShortcutKeys?
+        public let taskShortcut: ShortcutKeys?
 
         public init(
             timer: TimerConfiguration,
@@ -52,7 +54,9 @@ public struct Backup: Codable, Equatable, Sendable {
             keepsStreakOverWeekends: Bool? = nil,
             showsFloatingTimer: Bool? = nil,
             showsLargeFloatingTimer: Bool? = nil,
-            usesGlobalShortcut: Bool? = nil
+            usesGlobalShortcut: Bool? = nil,
+            timerShortcut: ShortcutKeys? = nil,
+            taskShortcut: ShortcutKeys? = nil
         ) {
             self.timer = timer
             self.dailyGoal = dailyGoal
@@ -70,6 +74,8 @@ public struct Backup: Codable, Equatable, Sendable {
             self.showsFloatingTimer = showsFloatingTimer
             self.showsLargeFloatingTimer = showsLargeFloatingTimer
             self.usesGlobalShortcut = usesGlobalShortcut
+            self.timerShortcut = timerShortcut
+            self.taskShortcut = taskShortcut
         }
     }
 

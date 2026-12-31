@@ -11,7 +11,7 @@ public final class GlobalHotKey {
     private var handler: EventHandlerRef?
 
     public init(keyCode: Int, modifiers: Int, action: @escaping @MainActor () -> Void) {
-        id = UInt32(keyCode)
+        id = Self.id(keyCode: keyCode, modifiers: modifiers)
         self.action = action
         var eventType = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),
@@ -51,6 +51,10 @@ public final class GlobalHotKey {
             0,
             &hotKey
         ) == noErr
+    }
+
+    static func id(keyCode: Int, modifiers: Int) -> UInt32 {
+        UInt32(modifiers << 8 | keyCode)
     }
 
     deinit {

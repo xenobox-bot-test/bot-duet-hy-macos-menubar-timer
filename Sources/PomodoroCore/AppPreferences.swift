@@ -33,6 +33,7 @@ public final class AppPreferences {
     public private(set) var showsFloatingTimer: Bool
     public private(set) var showsLargeFloatingTimer: Bool
     public private(set) var usesGlobalShortcut: Bool
+    private var changedKeys: [GlobalShortcut: ShortcutKeys]
     @ObservationIgnored public var onFloatingTimerChange: ((Bool) -> Void)?
     @ObservationIgnored public var onFloatingTimerSizeChange: ((Bool) -> Void)?
     @ObservationIgnored public var onGlobalShortcutChange: ((Bool) -> Void)?
@@ -55,6 +56,25 @@ public final class AppPreferences {
         showsFloatingTimer = defaults.bool(forKey: Self.showsFloatingTimerKey)
         showsLargeFloatingTimer = defaults.bool(forKey: Self.showsLargeFloatingTimerKey)
         usesGlobalShortcut = defaults.object(forKey: Self.usesGlobalShortcutKey) as? Bool ?? true
+        changedKeys = GlobalShortcut.allCases.reduce(into: [:]) { keys, shortcut in
+            keys[shortcut] = defaults.data(forKey: shortcut.rawValue)
+                .flatMap { try? JSONDecoder().decode(ShortcutKeys.self, from: $0) }
+        }
+    }
+
+    public func keys(for shortcut: GlobalShortcut) -> ShortcutKeys {
+        changedKeys[shortcut] ?? shortcut.usualKeys
+    }
+
+    public func setKeys(_ keys: ShortcutKeys, for shortcut: GlobalShortcut) {
+        guard keys != self.keys(for: shortcut) else { return }
+        changedKeys[shortcut] = keys
+        defaults.set(try? JSONEncoder().encode(keys), forKey: shortcut.rawValue)
+        onGlobalShortcutChange?(usesGlobalShortcut)
+    }
+
+    public func pauseGlobalShortcuts(_ isPaused: Bool) {
+        onGlobalShortcutChange?(usesGlobalShortcut && !isPaused)
     }
 
     public func setMenuBarContent(_ content: MenuBarContent) {

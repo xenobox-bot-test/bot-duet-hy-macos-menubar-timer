@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 import PomodoroCore
 import PomodoroUI
 import SwiftUI
@@ -155,13 +154,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func useHotKeys(_ isOn: Bool) {
-        let modifiers = controlKey | optionKey | cmdKey
-        hotKeys = isOn
-            ? [
-                GlobalHotKey(keyCode: kVK_ANSI_P, modifiers: modifiers, action: model.controller.toggle),
-                GlobalHotKey(keyCode: kVK_ANSI_N, modifiers: modifiers, action: quickEntry.toggle)
-            ]
-            : []
+        hotKeys = []
+        guard isOn else { return }
+        hotKeys = [hotKey(.timer, action: model.controller.toggle), hotKey(.task, action: quickEntry.toggle)]
+    }
+
+    private func hotKey(_ shortcut: GlobalShortcut, action: @escaping @MainActor () -> Void) -> GlobalHotKey {
+        let keys = preferences.keys(for: shortcut)
+        return GlobalHotKey(keyCode: keys.keyCode, modifiers: keys.modifiers.rawValue, action: action)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

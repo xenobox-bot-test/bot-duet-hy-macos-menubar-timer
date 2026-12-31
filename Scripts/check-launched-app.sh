@@ -23,7 +23,7 @@ cleanup() {
     quit
     rm -rf "$files"
     rm -f "$records" "$(dirname "$records")"/before-restore-*.json
-    for key in menuBarContent showsFloatingTimer showsLargeFloatingTimer pausesWhenLocked keepsScreenOn coversScreenOnBreaks playsFocusSound focusStartShortcut "NSWindow Frame FloatingTimer"; do
+    for key in menuBarContent showsFloatingTimer showsLargeFloatingTimer pausesWhenLocked keepsScreenOn coversScreenOnBreaks playsFocusSound focusStartShortcut timerShortcut taskShortcut "NSWindow Frame FloatingTimer"; do
         defaults delete "$bundle_id" "$key" 2>/dev/null || true
     done
     shrink_screens
@@ -102,6 +102,7 @@ capture settings-window
 show settings-window
 check_windows close-settings
 check_windows shortcut
+check_windows change-shortcut
 check_windows chart
 check_windows period
 check_windows small-timer

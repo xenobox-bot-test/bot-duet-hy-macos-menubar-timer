@@ -43,6 +43,18 @@ final class GlobalHotKeyTests: XCTestCase {
         XCTAssertEqual(try send(kVK_ANSI_K), OSStatus(eventNotHandledErr))
     }
 
+    func testTheSameKeyWithOtherModifiersIsAnotherShortcut() throws {
+        var pressed: [String] = []
+        let hotKeys = [
+            GlobalHotKey(keyCode: kVK_ANSI_P, modifiers: controlKey | optionKey) { pressed.append("option") },
+            GlobalHotKey(keyCode: kVK_ANSI_P, modifiers: controlKey | shiftKey) { pressed.append("shift") }
+        ]
+        XCTAssertEqual(hotKeys.map(\.isRegistered), [true, true])
+        XCTAssertEqual(try send(kVK_ANSI_P, controlKey | shiftKey), noErr)
+        XCTAssertEqual(try send(kVK_ANSI_P, controlKey | optionKey), noErr)
+        XCTAssertEqual(pressed, ["shift", "option"])
+    }
+
     func testChoiceSurvivesRelaunchAndIsAnnouncedOnce() throws {
         let suite = "GlobalHotKeyTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -63,13 +75,13 @@ final class GlobalHotKeyTests: XCTestCase {
         XCTAssertEqual(try send(), noErr)
     }
 
-    private func send(_ key: Int = kVK_ANSI_P) throws -> OSStatus {
+    private func send(_ key: Int = kVK_ANSI_P, _ modifiers: Int = controlKey | optionKey | cmdKey) throws -> OSStatus {
         var event: EventRef?
         XCTAssertEqual(
             CreateEvent(nil, OSType(kEventClassKeyboard), UInt32(kEventHotKeyPressed), 0, 0, &event),
             noErr
         )
-        var id = EventHotKeyID(signature: GlobalHotKey.signature, id: UInt32(key))
+        var id = EventHotKeyID(signature: GlobalHotKey.signature, id: GlobalHotKey.id(keyCode: key, modifiers: modifiers))
         XCTAssertEqual(
             SetEventParameter(
                 event,
