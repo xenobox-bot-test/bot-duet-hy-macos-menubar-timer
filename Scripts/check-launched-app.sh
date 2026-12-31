@@ -23,7 +23,7 @@ cleanup() {
     quit
     rm -rf "$files"
     rm -f "$records" "$(dirname "$records")"/before-restore-*.json
-    for key in menuBarContent showsFloatingTimer showsLargeFloatingTimer pausesWhenLocked keepsScreenOn coversScreenOnBreaks playsFocusSound "NSWindow Frame FloatingTimer"; do
+    for key in menuBarContent showsFloatingTimer showsLargeFloatingTimer pausesWhenLocked keepsScreenOn coversScreenOnBreaks playsFocusSound focusStartShortcut "NSWindow Frame FloatingTimer"; do
         defaults delete "$bundle_id" "$key" 2>/dev/null || true
     done
     shrink_screens
@@ -115,4 +115,8 @@ check_windows links
 check_windows service
 check_windows break-screen
 check_windows sound
+quit
+defaults write "$bundle_id" focusStartShortcut "No Such Shortcut"
+open build/PomodoroBar.app
+check_windows run-shortcut
 quit

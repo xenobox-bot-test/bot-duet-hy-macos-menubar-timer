@@ -373,6 +373,34 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(preferences.remindsAfterBreak)
     }
 
+    func testShortcutsForFocusArePickedInTheSettings() async throws {
+        let shortcuts = FocusShortcuts(
+            app: ShortcutsApp(names: { ["Quiet on", "Quiet off"] }, run: { _ in throw CocoaError(.fileNoSuchFile) }, runWhileQuitting: { _ in }),
+            defaults: defaults
+        )
+        let folded = FocusShortcutsView(shortcuts: shortcuts).frame(width: 268)
+        assertReads(read("focus shortcuts folded", folded, in: english), ["Run shortcuts, 0"])
+        shortcuts.choose("Quiet on", for: .start)
+        assertReads(read("focus shortcuts one", folded, in: english), ["Run shortcuts: 1 on, 0"])
+        shortcuts.update(isFocusing: true)
+        await shortcuts.lastRun?.value
+        let view = FocusShortcutsView(shortcuts: shortcuts, isOpen: true).frame(width: 268)
+        assertReads(read("focus shortcuts en", view, in: english), [
+            "When focus starts", "Quiet on", "When focus stops or pauses", "None", "Could not run Quiet on", "For example, turn Do Not Disturb on and off"
+        ])
+        assertReads(read("focus shortcuts ko", view, in: try korean()), [
+            "단축어 실행: 1개 켜짐, 1", "집중을 시작할 때", "멈추거나 끝날 때", "없음", "Quiet on 단축어를 실행하지 못했어요"
+        ])
+    }
+
+    func testTheShortcutsAppOpensWhenThereIsNothingToRun() async throws {
+        let shortcuts = FocusShortcuts(app: ShortcutsApp(names: { [""] }, run: { _ in }, runWhileQuitting: { _ in }), defaults: defaults)
+        await shortcuts.refresh()
+        let view = FocusShortcutsView(shortcuts: shortcuts, isOpen: true).frame(width: 268)
+        assertReads(read("no shortcuts en", view, in: english), ["Make one in the Shortcuts app"])
+        assertReads(read("no shortcuts ko", view, in: try korean()), ["단축어 앱에서 만들기"])
+    }
+
     func testShortcutsAreListedInTheSettings() throws {
         let list = ShortcutList(preferences: preferences, isOpen: true).frame(width: 268)
         assertReads(read("shortcuts en", list, in: english), [
@@ -1362,6 +1390,7 @@ final class AccessibilityTests: XCTestCase {
             controller: TimerController(configuration: configuration),
             configurationStore: ConfigurationStore(defaults: defaults),
             preferences: AppPreferences(defaults: defaults),
+            shortcuts: FocusShortcuts(app: ShortcutsApp(names: { [] }, run: { _ in }, runWhileQuitting: { _ in }), defaults: defaults),
             loginItem: LoginItem(service: LoginItemService(status: { .on }, register: {}, unregister: {})),
             backup: backup(tracker)
         )

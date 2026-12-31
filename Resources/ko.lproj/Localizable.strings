@@ -337,3 +337,12 @@
 "Done" = "완료";
 "More alerts" = "알림 더 받기";
 "More alerts: %lld on" = "알림 더 받기: %lld개 켜짐";
+"Run shortcuts" = "단축어 실행";
+"Run shortcuts: %lld on" = "단축어 실행: %lld개 켜짐";
+"When focus starts" = "집중을 시작할 때";
+"When focus stops or pauses" = "멈추거나 끝날 때";
+"None" = "없음";
+"Could not run %@" = "%@ 단축어를 실행하지 못했어요";
+"The Shortcuts app did not answer" = "단축어 앱의 목록을 읽지 못했어요";
+"Make one in the Shortcuts app" = "단축어 앱에서 만들기";
+"For example, turn Do Not Disturb on and off" = "방해금지 모드를 켜고 끌 때 쓸 수 있어요";

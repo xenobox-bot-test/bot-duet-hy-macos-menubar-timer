@@ -100,6 +100,13 @@ final class KoreanTests: XCTestCase {
             XCTAssertLessThanOrEqual(lengths, 268)
             let picker = width(of: PreferencesView(preferences: preferences, showsMoreAlerts: true), strings)
             print("[width] \(language) preferences \(picker)")
+            let focusShortcuts = FocusShortcuts(
+                app: ShortcutsApp(names: { [] }, run: { _ in }, runWhileQuitting: { _ in }),
+                defaults: defaults
+            )
+            let shortcutPickers = width(of: FocusShortcutsView(shortcuts: focusShortcuts, isOpen: true), strings)
+            print("[width] \(language) focus shortcuts \(shortcutPickers)")
+            XCTAssertLessThanOrEqual(shortcutPickers, 268)
             let shortcuts = width(of: ShortcutList(preferences: preferences, isOpen: true), strings)
             print("[width] \(language) shortcuts \(shortcuts)")
             XCTAssertLessThanOrEqual(shortcuts, 268)

@@ -43,9 +43,10 @@ struct AppWindowCheck {
         case "service": try check.addFromTheServicesMenu()
         case "break-screen": try check.coverTheScreen()
         case "sound": try check.playDuringFocus()
+        case "run-shortcut": try check.runShortcutAtTheStart()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|run-shortcut|files <folder>")
         }
     }
 
@@ -695,6 +696,29 @@ struct AppWindowCheck {
         press(35, [.maskCommand])
         try require("silence during a pause") { SoundOutput.isRunning(for: app.processIdentifier) == false ? true : nil }
         try expect("sound that follows focus", isStill)
+    }
+
+    private func runShortcutAtTheStart() throws {
+        try require("app that finished launching") { app.isFinishedLaunching && secondsSinceLaunch > 1.5 ? true : nil }
+        try bringFinderForward()
+        let paused = menuBarText
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        try require("running focus") { menuBarText != paused ? true : nil }
+        press(35, [.maskControl, .maskAlternate, .maskCommand])
+        try openPopover()
+        press(43, [.maskCommand])
+        try expectSettingsWindow("before the shortcuts")
+        let section = try require("shortcuts in the settings") {
+            find(in: root) { names($0).contains("Run shortcuts: 1 on") }
+        }
+        try bringIntoSettingsWindow(section)
+        try click(section)
+        try expect("shortcut that the Mac could not run", wait(upTo: 20) {
+            find(in: root) { names($0).contains("Could not run No Such Shortcut") } != nil
+        })
+        let isEmpty = wait(upTo: 5) { find(in: root) { names($0).contains("Make one in the Shortcuts app") } != nil }
+        Self.report("the Shortcuts app has \(isEmpty ? "no shortcuts" : "shortcuts or did not answer")")
+        try closeWithTheKeyboard()
     }
 
     private func skip(to phase: String) throws {

@@ -9,6 +9,7 @@ public struct SettingsView: View {
     let controller: TimerController
     let configurationStore: ConfigurationStore
     let preferences: AppPreferences
+    let shortcuts: FocusShortcuts
     let loginItem: LoginItem
     let backup: BackupManager
     let maxHeight: CGFloat?
@@ -17,6 +18,7 @@ public struct SettingsView: View {
         controller: TimerController,
         configurationStore: ConfigurationStore,
         preferences: AppPreferences,
+        shortcuts: FocusShortcuts,
         loginItem: LoginItem,
         backup: BackupManager,
         maxHeight: CGFloat? = nil
@@ -24,6 +26,7 @@ public struct SettingsView: View {
         self.controller = controller
         self.configurationStore = configurationStore
         self.preferences = preferences
+        self.shortcuts = shortcuts
         self.loginItem = loginItem
         self.backup = backup
         self.maxHeight = maxHeight
@@ -59,6 +62,7 @@ public struct SettingsView: View {
             }
             Divider()
             PreferencesView(preferences: preferences)
+            FocusShortcutsView(shortcuts: shortcuts)
             LoginItemToggle(loginItem: loginItem)
             ShortcutList(preferences: preferences)
             Divider()
