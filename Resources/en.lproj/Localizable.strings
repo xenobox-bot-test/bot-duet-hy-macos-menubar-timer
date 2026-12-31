@@ -337,3 +337,12 @@
 "Done" = "Done";
 "More alerts" = "More alerts";
 "More alerts: %lld on" = "More alerts: %lld on";
+"Run shortcuts" = "Run shortcuts";
+"Run shortcuts: %lld on" = "Run shortcuts: %lld on";
+"When focus starts" = "When focus starts";
+"When focus stops or pauses" = "When focus stops or pauses";
+"None" = "None";
+"Could not run %@" = "Could not run %@";
+"The Shortcuts app did not answer" = "The Shortcuts app did not answer";
+"Make one in the Shortcuts app" = "Make one in the Shortcuts app";
+"For example, turn Do Not Disturb on and off" = "For example, turn Do Not Disturb on and off";

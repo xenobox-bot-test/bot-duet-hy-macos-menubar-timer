@@ -35,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let goal = DailyGoal(defaults: .standard)
     let loginItem = LoginItem(service: .mainApp())
     let preferences = AppPreferences(defaults: .standard)
+    let focusShortcuts = FocusShortcuts(app: .system, defaults: .standard)
     private let timerState = TimerStateStore(defaults: .standard)
     lazy var model = AppModel(
         controller: TimerController(configuration: settings.load(), savedTimer: timerState.load()),
@@ -65,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller: model.controller,
         configurationStore: settings,
         preferences: preferences,
+        shortcuts: focusShortcuts,
         loginItem: loginItem,
         backup: backup
     ))
@@ -122,6 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.model.tick()
             self?.breakScreen.update()
             self?.focusSound.update()
+            self?.updateShortcuts()
         }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
@@ -146,6 +149,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         urls.forEach(model.open)
     }
 
+    private func updateShortcuts() {
+        let timer = model.controller.timer
+        focusShortcuts.update(isFocusing: timer.phase == .focus && timer.isRunning)
+    }
+
     private func useHotKeys(_ isOn: Bool) {
         let modifiers = controlKey | optionKey | cmdKey
         hotKeys = isOn
@@ -157,6 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        focusShortcuts.stopBeforeQuitting()
         model.tracker.saveBeforeQuitting()
     }
 }
