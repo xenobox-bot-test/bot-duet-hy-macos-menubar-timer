@@ -1,14 +1,16 @@
 import AppKit
+import OSLog
 import PomodoroCore
 
 @MainActor
-public final class MenuBarMenu {
+public final class MenuBarMenu: NSObject {
     enum Click {
         case menu
         case startOrPause
     }
 
     private static let gap: CGFloat = 5
+    private static let log = Logger(subsystem: "PomodoroBar", category: "menu bar icon")
 
     private let controller: TimerController
     private let tracker: Tracker
@@ -19,6 +21,9 @@ public final class MenuBarMenu {
     private let addTask: @MainActor () -> Void
     private let openSettings: @MainActor () -> Void
     private var monitor: Any?
+    private weak var popoverTarget: AnyObject?
+    private var popoverAction: Selector?
+    var heldKeys: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
 
     public init(
         controller: TimerController,
@@ -42,18 +47,51 @@ public final class MenuBarMenu {
 
     public func start() {
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) { [weak self] event in
-            guard let self, let click = Self.click(for: event), let button = Self.button(under: event) else { return event }
-            switch click {
-            case .menu: Task { self.open(under: button) }
-            case .startOrPause: self.controller.toggle()
-            }
+            guard let self, let button = Self.button(under: event) else { return event }
+            Self.log.notice("event \(event.type.rawValue), keys \(event.modifierFlags.rawValue), held \(self.heldKeys().rawValue)")
+            guard let click = Self.click(for: event) else { return event }
+            self.run(click, on: button)
             return nil
         }
     }
 
-    static func click(for event: NSEvent, holding keys: NSEvent.ModifierFlags = NSEvent.modifierFlags) -> Click? {
-        let keys = keys.union(event.modifierFlags)
-        if event.type == .rightMouseDown || keys.contains(.control) { return .menu }
+    public func update() {
+        guard let button = NSApplication.shared.windows.lazy.compactMap({ $0.contentView.flatMap { Self.button(in: $0) } }).first else { return }
+        takeOver(button)
+    }
+
+    func takeOver(_ button: NSStatusBarButton) {
+        guard button.target !== self, let action = button.action else { return }
+        popoverTarget = button.target
+        popoverAction = action
+        button.target = self
+        button.action = #selector(press)
+        Self.log.notice("took over \(NSStringFromSelector(action), privacy: .public)")
+    }
+
+    @objc private func press(_ button: NSStatusBarButton) {
+        let keys = heldKeys()
+        Self.log.notice("press, held \(keys.rawValue)")
+        if let click = Self.click(holding: keys) {
+            run(click, on: button)
+        } else if let popoverAction {
+            NSApplication.shared.sendAction(popoverAction, to: popoverTarget, from: button)
+        }
+    }
+
+    private func run(_ click: Click, on button: NSStatusBarButton) {
+        switch click {
+        case .menu: Task { self.open(under: button) }
+        case .startOrPause: controller.toggle()
+        }
+    }
+
+    static func click(for event: NSEvent) -> Click? {
+        event.type == .rightMouseDown ? .menu : click(holding: event.modifierFlags)
+    }
+
+    private static func click(holding keys: NSEvent.ModifierFlags) -> Click? {
+        if keys.contains(.control) { return .menu }
         return keys.contains(.option) ? .startOrPause : nil
     }
 

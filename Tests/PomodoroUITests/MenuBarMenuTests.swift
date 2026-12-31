@@ -45,12 +45,37 @@ final class MenuBarMenuTests: XCTestCase {
         XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, .control, in: bar)), .menu)
         XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, [.control, .option], in: bar)), .menu)
         XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, .option, in: bar)), .startOrPause)
-        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar), holding: .option), .startOrPause)
-        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar), holding: .control), .menu)
-        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar), holding: []))
-        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, .command, in: bar), holding: []))
+        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar)))
+        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, .command, in: bar)))
         XCTAssertTrue(MenuBarMenu.button(under: try click(.rightMouseDown, in: bar)) === button)
         XCTAssertNil(MenuBarMenu.button(under: try click(.rightMouseDown, in: other)))
+    }
+
+    func testOptionClickThatOnlyRunsTheButtonStartsAndPausesInsteadOfOpeningThePopover() {
+        let popover = PopoverSwitch()
+        let button = NSStatusBarButton(frame: CGRect(x: 0, y: 0, width: 60, height: 22))
+        button.target = popover
+        button.action = #selector(PopoverSwitch.toggle)
+        let menu = MenuBarMenu(controller: controller, tracker: tracker, goal: goal, addTask: {}, openSettings: {})
+        var keys: NSEvent.ModifierFlags = []
+        menu.heldKeys = { keys }
+        menu.takeOver(button)
+        menu.takeOver(button)
+
+        button.performClick(nil)
+        XCTAssertEqual(popover.count, 1)
+        XCTAssertFalse(controller.timer.isRunning)
+
+        keys = .option
+        button.performClick(nil)
+        XCTAssertTrue(controller.timer.isRunning)
+        button.performClick(nil)
+        XCTAssertTrue(controller.timer.isPaused)
+        XCTAssertEqual(popover.count, 1)
+
+        keys = []
+        button.performClick(nil)
+        XCTAssertEqual(popover.count, 2)
     }
 
     func testTheMenuRunsTheTimerAndOpensTheSettings() throws {
@@ -110,4 +135,10 @@ final class MenuBarMenuTests: XCTestCase {
         XCTAssertEqual(try facts().first, "Short Break · 5 min · Break at 3:43 PM")
         XCTAssertEqual(try facts(korean, "ko_KR").first, "짧은 휴식 · 5분 · 오후 3:43에 쉬어요")
     }
+}
+
+private final class PopoverSwitch: NSObject {
+    private(set) var count = 0
+
+    @objc func toggle(_ sender: Any?) { count += 1 }
 }
