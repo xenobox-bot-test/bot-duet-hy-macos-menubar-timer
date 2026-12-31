@@ -424,6 +424,8 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("changed shortcut ko", list, in: try korean()), ["⌃⌘K", "⌃⌥⌘P로 되돌리기"])
         let recording = read("shortcut that is recorded", list, in: english, after: [.press("Start or pause from any app")])
         assertReads(recording, ["Start or pause from any app, Press new keys"])
+        let cancelled = read("cancelled recording", list, in: english, after: [.press("Start or pause from any app")])
+        assertReads(cancelled, ["Start or pause from any app, ⌃⌘K", "Use ⌃⌥⌘P again"])
         let usual = read("usual shortcut", list, in: english, after: [.press("Use ⌃⌥⌘P again")])
         assertReads(usual, ["Start or pause from any app, ⌃⌥⌘P"])
         XCTAssertFalse(usual.contains { $0.contains("again") })
