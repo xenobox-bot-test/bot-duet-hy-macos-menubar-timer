@@ -289,6 +289,7 @@
 "Goes on from where focus stopped" = "집중을 그만둔 데서부터 다시 시작해요";
 "Write a new task" = "새 작업 적기";
 "Finish the picked task" = "고른 작업 끝내기";
+"Undo the last change" = "마지막으로 바꾼 것 되돌리기";
 "Finished %@" = "%@ 작업을 끝냈어요";
 "Planned %lld sessions, took %lld" = "예상 %lld회, 실제 %lld회";
 "Planned %lld sessions, took %lld, %@ more" = "예상 %lld회, 실제 %lld회로 %@ 많아요";

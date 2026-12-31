@@ -38,6 +38,16 @@ public final class Tracker {
 
     private var lastSorting: Sorting?
 
+    private enum Change {
+        case tasks
+        case finish
+        case dueMove
+        case sorting
+        case session
+    }
+
+    @ObservationIgnored private var changes: [Change] = []
+
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
@@ -93,6 +103,7 @@ public final class Tracker {
         if data.activeTaskID == nil { setActiveTask(first.id) }
         forgetTaskChange()
         addedTasks = Set(tasks.map(\.id))
+        remember(.tasks)
         save()
     }
 
@@ -105,6 +116,7 @@ public final class Tracker {
         if data.activeTaskID == nil { setActiveTask(task.id) }
         forgetTaskChange()
         addedTasks = [task.id]
+        remember(.tasks)
         save()
         return task
     }
@@ -114,6 +126,7 @@ public final class Tracker {
         guard !added.isEmpty else { return }
         removeTasks { added.contains($0.id) }
         forgetTaskChange()
+        changes.removeAll { $0 == .tasks }
     }
 
     @discardableResult
@@ -216,6 +229,7 @@ public final class Tracker {
             data.tasks[index].dueDay = day
         }
         lastDueMove = DueMove(day: day, previousDays: previousDays)
+        remember(.dueMove)
         save()
     }
 
@@ -257,6 +271,7 @@ public final class Tracker {
         let after = data.tasks.map(\.id)
         guard after != before else { return }
         lastSorting = Sorting(before: before, after: after)
+        remember(.sorting)
         save()
     }
 
@@ -301,6 +316,7 @@ public final class Tracker {
             let wasActive = data.activeTaskID == id
             if wasActive { data.activeTaskID = openTask(after: index)?.id }
             lastFinish = Finish(taskID: id, wasActive: wasActive, nextActiveID: data.activeTaskID)
+            remember(.finish)
         }
         save()
     }
@@ -407,6 +423,7 @@ public final class Tracker {
         guard !removed.isEmpty else { return }
         forgetTaskChange()
         removedTasks = removed
+        remember(.tasks)
         data.tasks.removeAll(where: isRemoved)
         if removed.contains(where: \.wasInFocus) { data.focusTaskID = nil }
         if removed.contains(where: \.wasActive) { data.activeTaskID = nil }
@@ -430,6 +447,32 @@ public final class Tracker {
         forgetFinish()
         forgetDueMove()
         forgetSorting()
+    }
+
+    private func remember(_ change: Change) {
+        changes.removeAll { $0 == change }
+        changes.append(change)
+    }
+
+    public func undoLastChange() {
+        while let change = changes.popLast() {
+            if undo(change) { return }
+        }
+    }
+
+    private func undo(_ change: Change) -> Bool {
+        switch change {
+        case .tasks where !addedTasks.isEmpty: takeBackAddedTasks()
+        case .tasks where !removedTasks.isEmpty: restoreRemovedTasks()
+        case .finish where finishedTask != nil: undoFinish()
+        case .dueMove where !movedDueTasks.isEmpty: undoDueMove()
+        case .sorting where isSortedByDueDay: undoSorting()
+        case .session where removedSession != nil: restoreRemovedSession()
+        case .session where addedSession != nil: undoAddedSession()
+        case .session where editedSession != nil: undoEditedSession()
+        default: return false
+        }
+        return true
     }
 
     public func beginFocus() {
@@ -494,6 +537,7 @@ public final class Tracker {
         let session = data.sessions.remove(at: index)
         forgetLastChange()
         removedSession = RemovedSession(session: session, index: index)
+        remember(.session)
         addCompletedFocuses(-1, for: session)
         save()
     }
@@ -521,6 +565,7 @@ public final class Tracker {
         let index = insertInOrder(session)
         forgetLastChange()
         addedSession = AddedSession(session: session, index: index)
+        remember(.session)
         addCompletedFocuses(1, for: session)
         save()
         return true
@@ -574,6 +619,7 @@ public final class Tracker {
             before: SavedSession(session: old, index: index),
             after: SavedSession(session: session, index: newIndex)
         )
+        remember(.session)
         moveCompletedFocus(from: old, to: session)
         save()
         return true
