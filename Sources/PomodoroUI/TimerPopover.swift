@@ -52,9 +52,7 @@ public struct TimerPopover: View {
                 .onChange(of: log.timesOpened) {
                     Task { scroll.scrollTo(Self.logID, anchor: .bottom) }
                 }
-                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
-                    scroll.scrollTo(Self.topID, anchor: .top)
-                }
+                .onWindowHidden { scroll.scrollTo(Self.topID, anchor: .top) }
             }
             Divider()
             SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
