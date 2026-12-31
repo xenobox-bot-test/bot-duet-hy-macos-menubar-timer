@@ -201,6 +201,13 @@ struct AppWindowCheck {
         }
         try chooseFromMenuBar("Pause")
         try expect("timer paused from the menu bar icon with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
+        let icon = try steadyFrame(of: try require("menu bar item") { menuBarItem })
+        let center = CGPoint(x: icon.midX, y: icon.midY)
+        click(at: center, holding: [.maskAlternate])
+        try expect("timer started by an Option-click on the icon", isCounting && !popoverIsOpen)
+        click(at: center, holding: [.maskAlternate])
+        pause(0.5)
+        try expect("timer paused by an Option-click with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
     }
 
     private func chooseFromMenuBar(_ title: String) throws {
@@ -1182,12 +1189,12 @@ struct AppWindowCheck {
         click(at: point, with: button, times: times)
     }
 
-    private func click(at point: CGPoint, with button: CGMouseButton = .left, times: Int = 1) {
+    private func click(at point: CGPoint, with button: CGMouseButton = .left, times: Int = 1, holding flags: CGEventFlags = []) {
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
         let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
         for (type, count) in steps {
             let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
-            event?.flags = []
+            event?.flags = flags
             event?.setIntegerValueField(.mouseEventClickState, value: Int64(count))
             event?.post(tap: .cghidEventTap)
             pause(0.05)

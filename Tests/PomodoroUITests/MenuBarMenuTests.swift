@@ -36,15 +36,19 @@ final class MenuBarMenuTests: XCTestCase {
         return window
     }
 
-    func testOnlyARightClickOnTheMenuBarIconOpensTheMenu() throws {
+    func testClicksOnTheMenuBarIconAreToldApart() throws {
         let button = NSStatusBarButton(frame: CGRect(x: 0, y: 0, width: 60, height: 22))
         let bar = window(with: button)
         let other = window(with: NSButton(title: "Start", target: nil, action: nil))
         defer { [bar, other].forEach { $0.close() } }
-        XCTAssertTrue(MenuBarMenu.button(for: try click(.rightMouseDown, in: bar)) === button)
-        XCTAssertTrue(MenuBarMenu.button(for: try click(.leftMouseDown, .control, in: bar)) === button)
-        XCTAssertNil(MenuBarMenu.button(for: try click(.leftMouseDown, in: bar)))
-        XCTAssertNil(MenuBarMenu.button(for: try click(.rightMouseDown, in: other)))
+        XCTAssertEqual(MenuBarMenu.click(for: try click(.rightMouseDown, in: bar)), .menu)
+        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, .control, in: bar)), .menu)
+        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, [.control, .option], in: bar)), .menu)
+        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, .option, in: bar)), .startOrPause)
+        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar)))
+        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, .command, in: bar)))
+        XCTAssertTrue(MenuBarMenu.button(under: try click(.rightMouseDown, in: bar)) === button)
+        XCTAssertNil(MenuBarMenu.button(under: try click(.rightMouseDown, in: other)))
     }
 
     func testTheMenuRunsTheTimerAndOpensTheSettings() throws {

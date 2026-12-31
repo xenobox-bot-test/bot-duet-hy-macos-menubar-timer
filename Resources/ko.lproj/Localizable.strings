@@ -352,3 +352,5 @@
 "Use %@ again" = "%@로 되돌리기";
 "Hold two of ⌃⌥⇧⌘, with ⌃ or ⌘" = "⌃⌥⇧⌘ 중 둘 이상을 누르세요(⌃나 ⌘ 포함)";
 "This app already uses these keys" = "이 앱에서 이미 쓰는 키예요";
+"⌥ click" = "⌥ 클릭";
+"Menu bar icon: start or pause" = "메뉴바 아이콘: 시작하거나 멈추기";

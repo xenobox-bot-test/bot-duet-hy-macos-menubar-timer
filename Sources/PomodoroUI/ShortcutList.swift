@@ -21,6 +21,7 @@ struct ShortcutList: View {
     private var shortcuts: [Shortcut] {
         [
             Shortcut(keys: "⌘P", name: strings("Start or pause")),
+            Shortcut(keys: strings("⌥ click"), name: strings("Menu bar icon: start or pause")),
             Shortcut(keys: "⌘K", name: strings("Skip to the next phase")),
             Shortcut(keys: "⌘R", name: strings("Start this phase over")),
             Shortcut(keys: "⌘=  ⌘-", name: strings("5 minutes longer or shorter")),
