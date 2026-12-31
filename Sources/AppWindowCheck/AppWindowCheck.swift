@@ -1206,6 +1206,7 @@ struct AppWindowCheck {
         hold(modifier, isDown: true)
         mouse(.leftMouseDown, at: point, count: 1, holding: modifier)
         mouse(.leftMouseUp, at: point, count: 1, holding: modifier)
+        pause(0.2)
         hold(modifier, isDown: false)
     }
 
