@@ -124,7 +124,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.breakScreen.update()
             self?.focusSound.update()
             self?.updateShortcuts()
-            self?.menuBarMenu.update()
         }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,

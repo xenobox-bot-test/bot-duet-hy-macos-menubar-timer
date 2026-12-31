@@ -98,7 +98,7 @@ check_windows() {
     "$window_check" "$@" && return
     capture window-check-failed
     show window-check-failed
-    log show --last 1m --style compact --predicate 'subsystem == "PomodoroBar"' | tail -20
+    log show --last 2m --style compact --predicate 'subsystem == "PomodoroBar"' | tail -20
     exit 1
 }
 check_windows open-settings

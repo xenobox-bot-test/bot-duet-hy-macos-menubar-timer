@@ -15,6 +15,7 @@ public struct TimerPopover: View {
     let preferences: AppPreferences?
     let openSettings: () -> Void
     let maxHeight: CGFloat?
+    var heldKeys: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
     @State private var log = SessionLogSelection()
 
     public init(
@@ -62,6 +63,7 @@ public struct TimerPopover: View {
         .frame(width: 300)
         .frame(maxHeight: heightLimit)
         .fixedSize(horizontal: false, vertical: true)
+        .modifier(OptionClick(controller: controller, heldKeys: heldKeys))
     }
 
     private var content: some View {
