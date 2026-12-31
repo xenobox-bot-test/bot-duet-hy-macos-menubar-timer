@@ -1586,6 +1586,23 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(read("hours few", few, in: english).contains { $0.contains("Most focus") })
     }
 
+    func testTheTwelveWeeksTurnBackToOlderOnes() throws {
+        let sessions = [100.0, 99, 98, 1].map {
+            SessionRecord(phase: .focus, duration: 1500, endedAt: date - $0 * 24 * 3600, timeZoneIdentifier: "UTC")
+        }
+        var opened: [Date] = []
+        let view = FocusCalendarView(sessions: sessions, now: date, onOpen: { opened.append($0) }).frame(width: 268)
+        assertReads(read("12 weeks first page", view, in: english), ["Last 12 weeks, 1 session, 25 min", "Longest streak: 3 days"])
+        let earlier = AccessibilityReader.Step.press("Previous 12 weeks")
+        let older = read("older 12 weeks", view, in: english, after: [earlier, .press("Friday, January 30")])
+        assertReads(older, ["3 sessions, 1 h 15 min", "Most focus between"])
+        XCTAssertFalse(older.contains { $0.contains("Last 12 weeks") || $0.contains("Longest streak") })
+        XCTAssertEqual(opened, [Calendar.autoupdatingCurrent.startOfDay(for: date - 99 * 24 * 3600)])
+        let back = read("newer 12 weeks", view, in: english, after: [earlier, .press("Next 12 weeks")])
+        assertReads(back, ["Last 12 weeks"])
+        assertReads(read("12 weeks buttons ko", view, in: try korean()), ["이전 12주"])
+    }
+
     func testTwelveWeeksOpenTheBestDay() throws {
         let sessions = [100.0, 3, 1].map {
             SessionRecord(phase: .focus, duration: $0 * 60, endedAt: date - $0 * 24 * 3600)

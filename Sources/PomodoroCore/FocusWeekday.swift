@@ -6,8 +6,8 @@ public struct FocusWeekday: Equatable, Sendable {
     public let day: Date
     public let averageTime: TimeInterval
 
-    public init?(weeks: [[DailyStatistics]], calendar: Calendar = .autoupdatingCurrent) {
-        let days = weeks.joined().dropLast().drop { $0.focusCount == 0 }
+    public init?(weeks: [[DailyStatistics]], endsToday: Bool = true, calendar: Calendar = .autoupdatingCurrent) {
+        let days = weeks.joined().dropLast(endsToday ? 1 : 0).drop { $0.focusCount == 0 }
         guard days.count >= Self.fewestDays else { return nil }
         let averages = Dictionary(grouping: days) { calendar.component(.weekday, from: $0.day) }.values.map { days in
             (day: days[0].day, time: days.reduce(0) { $0 + $1.focusTime } / Double(days.count))
