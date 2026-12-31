@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 protocol LoopingSound: AnyObject {
     var isPlaying: Bool { get }
-    func fadeIn()
+    func fadeIn(to volume: Float)
     func fadeOut()
     func stop()
 }
@@ -20,9 +20,9 @@ extension AVAudioPlayer: LoopingSound {
         return player
     }
 
-    func fadeIn() {
+    func fadeIn(to volume: Float) {
         play()
-        setVolume(1, fadeDuration: Self.fade)
+        setVolume(volume, fadeDuration: Self.fade)
     }
 
     func fadeOut() {
@@ -34,17 +34,29 @@ extension AVAudioPlayer: LoopingSound {
 public final class FocusSound {
     private let controller: TimerController
     private let isOn: () -> Bool
+    private let level: () -> FocusSoundLevel
     private let makeSound: () -> LoopingSound?
     private var sound: LoopingSound?
+    private var playingLevel: FocusSoundLevel?
     private var isFadingOut = false
 
-    public convenience init(controller: TimerController, isOn: @escaping () -> Bool) {
-        self.init(controller: controller, isOn: isOn, makeSound: { AVAudioPlayer.softNoise() })
+    public convenience init(
+        controller: TimerController,
+        isOn: @escaping () -> Bool,
+        level: @escaping () -> FocusSoundLevel
+    ) {
+        self.init(controller: controller, isOn: isOn, level: level, makeSound: { AVAudioPlayer.softNoise() })
     }
 
-    init(controller: TimerController, isOn: @escaping () -> Bool, makeSound: @escaping () -> LoopingSound?) {
+    init(
+        controller: TimerController,
+        isOn: @escaping () -> Bool,
+        level: @escaping () -> FocusSoundLevel,
+        makeSound: @escaping () -> LoopingSound?
+    ) {
         self.controller = controller
         self.isOn = isOn
+        self.level = level
         self.makeSound = makeSound
     }
 
@@ -52,9 +64,11 @@ public final class FocusSound {
         let timer = controller.timer
         if isOn(), timer.phase == .focus, timer.isRunning {
             if sound == nil { sound = makeSound() }
-            guard let sound, !sound.isPlaying || isFadingOut else { return }
+            let chosen = level()
+            guard let sound, !sound.isPlaying || isFadingOut || chosen != playingLevel else { return }
             isFadingOut = false
-            sound.fadeIn()
+            playingLevel = chosen
+            sound.fadeIn(to: chosen.volume)
         } else if let sound, sound.isPlaying {
             if isFadingOut { sound.stop() } else { sound.fadeOut() }
             isFadingOut.toggle()
@@ -80,6 +94,26 @@ struct FocusSoundButton: View {
         }
         .toggleStyle(.button)
         .buttonStyle(.borderless)
-        .help(strings("Plays a soft noise while focus runs"))
+        .help(strings("Plays a soft noise while focus runs. Right-click to set the volume."))
+        .contextMenu {
+            Picker(strings("Volume"), selection: Binding(
+                get: { preferences.focusSoundLevel },
+                set: { level in
+                    preferences.setFocusSoundLevel(level)
+                    preferences.setPlaysFocusSound(true)
+                }
+            )) {
+                ForEach(FocusSoundLevel.allCases, id: \.self) { Text(name(of: $0)).tag($0) }
+            }
+            .pickerStyle(.inline)
+        }
+    }
+
+    private func name(of level: FocusSoundLevel) -> String {
+        switch level {
+        case .quiet: return strings("Quiet")
+        case .medium: return strings("Medium")
+        case .loud: return strings("Loud")
+        }
     }
 }

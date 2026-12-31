@@ -325,7 +325,7 @@
 "Icon, time left, and today" = "아이콘, 남은 시간, 오늘 횟수";
 "Delete those finished before today" = "어제까지 끝낸 작업 지우기";
 "Soft noise during focus" = "집중하는 동안 잔잔한 소리 내기";
-"Plays a soft noise while focus runs" = "집중이 도는 동안 잔잔한 소리를 내요";
+"Plays a soft noise while focus runs. Right-click to set the volume." = "집중이 도는 동안 잔잔한 소리를 내요. 오른쪽 클릭하면 크기를 바꿔요.";
 "%lld more minutes of focus" = "%lld분만 더 집중하기";
 "The break starts by itself after that, and the time is added to your focus" = "그 뒤에 휴식이 저절로 시작되고, 더 한 시간은 집중에 더해져요";
 "Break at %@" = "%@에 쉬어요";
@@ -354,3 +354,7 @@
 "This app already uses these keys" = "이 앱에서 이미 쓰는 키예요";
 "⌥ click" = "⌥ 클릭";
 "Menu bar icon: start or pause" = "메뉴바 아이콘: 시작하거나 멈추기";
+"Volume" = "소리 크기";
+"Quiet" = "작게";
+"Medium" = "보통";
+"Loud" = "크게";

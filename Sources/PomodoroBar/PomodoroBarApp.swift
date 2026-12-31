@@ -87,9 +87,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         finishStep: { [model] in model.tracker.finishNextStep() },
         isOn: { [preferences] in preferences.coversScreenOnBreaks }
     )
-    private lazy var focusSound = FocusSound(controller: model.controller) { [preferences] in
-        preferences.playsFocusSound
-    }
+    private lazy var focusSound = FocusSound(
+        controller: model.controller,
+        isOn: { [preferences] in preferences.playsFocusSound },
+        level: { [preferences] in preferences.focusSoundLevel }
+    )
     private lazy var menuBarMenu = MenuBarMenu(
         controller: model.controller,
         tracker: model.tracker,

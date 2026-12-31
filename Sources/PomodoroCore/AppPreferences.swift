@@ -14,6 +14,7 @@ public final class AppPreferences {
     static let keepsScreenOnKey = "keepsScreenOn"
     static let coversScreenOnBreaksKey = "coversScreenOnBreaks"
     static let playsFocusSoundKey = "playsFocusSound"
+    static let focusSoundLevelKey = "focusSoundLevel"
     static let keepsStreakOverWeekendsKey = "keepsStreakOverWeekends"
     static let showsFloatingTimerKey = "showsFloatingTimer"
     static let showsLargeFloatingTimerKey = "showsLargeFloatingTimer"
@@ -29,6 +30,7 @@ public final class AppPreferences {
     public private(set) var keepsScreenOn: Bool
     public private(set) var coversScreenOnBreaks: Bool
     public private(set) var playsFocusSound: Bool
+    public private(set) var focusSoundLevel: FocusSoundLevel
     public private(set) var keepsStreakOverWeekends: Bool
     public private(set) var showsFloatingTimer: Bool
     public private(set) var showsLargeFloatingTimer: Bool
@@ -52,6 +54,7 @@ public final class AppPreferences {
         keepsScreenOn = defaults.bool(forKey: Self.keepsScreenOnKey)
         coversScreenOnBreaks = defaults.bool(forKey: Self.coversScreenOnBreaksKey)
         playsFocusSound = defaults.bool(forKey: Self.playsFocusSoundKey)
+        focusSoundLevel = defaults.string(forKey: Self.focusSoundLevelKey).flatMap(FocusSoundLevel.init(rawValue:)) ?? .loud
         keepsStreakOverWeekends = defaults.bool(forKey: Self.keepsStreakOverWeekendsKey)
         showsFloatingTimer = defaults.bool(forKey: Self.showsFloatingTimerKey)
         showsLargeFloatingTimer = defaults.bool(forKey: Self.showsLargeFloatingTimerKey)
@@ -125,6 +128,11 @@ public final class AppPreferences {
     public func setPlaysFocusSound(_ plays: Bool) {
         playsFocusSound = plays
         defaults.set(plays, forKey: Self.playsFocusSoundKey)
+    }
+
+    public func setFocusSoundLevel(_ level: FocusSoundLevel) {
+        focusSoundLevel = level
+        defaults.set(level.rawValue, forKey: Self.focusSoundLevelKey)
     }
 
     public func setKeepsStreakOverWeekends(_ keeps: Bool) {

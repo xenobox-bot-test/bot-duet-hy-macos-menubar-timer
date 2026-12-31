@@ -9,9 +9,11 @@ final class FocusSoundTests: XCTestCase {
     private final class Sound: LoopingSound {
         var isPlaying = false
         var steps: [String] = []
+        var volumes: [Float] = []
 
-        func fadeIn() {
+        func fadeIn(to volume: Float) {
             isPlaying = true
+            volumes.append(volume)
             steps.append("in")
         }
 
@@ -27,10 +29,12 @@ final class FocusSoundTests: XCTestCase {
     private lazy var sound = Sound()
     private var timesMade = 0
     private var isOn = true
+    private var level = FocusSoundLevel.loud
     private lazy var controller = TimerController()
     private lazy var focusSound = FocusSound(
         controller: controller,
         isOn: { [unowned self] in self.isOn },
+        level: { [unowned self] in self.level },
         makeSound: { [unowned self] in
             self.timesMade += 1
             return self.sound
@@ -76,6 +80,21 @@ final class FocusSoundTests: XCTestCase {
         XCTAssertTrue(sound.isPlaying)
     }
 
+    func testTheVolumeChangesWhileItPlaysAndIsKeptForTheNextFocus() {
+        controller.toggle()
+        update()
+        level = .quiet
+        update()
+        XCTAssertEqual(sound.steps, ["in", "in"])
+        XCTAssertEqual(sound.volumes, [1, 0.25])
+        controller.toggle()
+        update()
+        controller.toggle()
+        update()
+        XCTAssertEqual(sound.steps, ["in", "in", "out", "stop", "in"])
+        XCTAssertEqual(sound.volumes, [1, 0.25, 0.25])
+    }
+
     func testStaysSilentWhenTurnedOff() {
         isOn = false
         controller.toggle()
@@ -101,6 +120,9 @@ final class FocusSoundTests: XCTestCase {
         )
         XCTAssertTrue(lines.contains { $0.contains("Soft noise during focus") }, "\(lines)")
         XCTAssertTrue(AppPreferences(defaults: defaults).playsFocusSound)
+        XCTAssertEqual(AppPreferences(defaults: defaults).focusSoundLevel, .loud)
+        preferences.setFocusSoundLevel(.quiet)
+        XCTAssertEqual(AppPreferences(defaults: defaults).focusSoundLevel, .quiet)
         for symbol in ["speaker.wave.2.fill", "speaker.slash"] {
             XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
         }

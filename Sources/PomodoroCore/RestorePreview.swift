@@ -81,7 +81,9 @@ public struct RestorePreview: Equatable, Sendable {
             before.pausesWhenLocked == after.pausesWhenLocked ?? before.pausesWhenLocked ? nil : .pauseWhenLocked,
             before.keepsScreenOn == after.keepsScreenOn ?? before.keepsScreenOn ? nil : .screenOn,
             before.coversScreenOnBreaks == after.coversScreenOnBreaks ?? before.coversScreenOnBreaks ? nil : .breakScreen,
-            before.playsFocusSound == after.playsFocusSound ?? before.playsFocusSound ? nil : .focusSound,
+            before.playsFocusSound == after.playsFocusSound ?? before.playsFocusSound
+                && before.focusSoundLevel == after.focusSoundLevel ?? before.focusSoundLevel
+                ? nil : .focusSound,
             before.keepsStreakOverWeekends == after.keepsStreakOverWeekends ?? before.keepsStreakOverWeekends
                 ? nil : .streakOverWeekends,
             before.showsFloatingTimer == after.showsFloatingTimer ?? before.showsFloatingTimer ? nil : .floatingTimer,
