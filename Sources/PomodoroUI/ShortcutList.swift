@@ -5,10 +5,12 @@ struct ShortcutList: View {
     @Environment(\.strings) private var strings
     let preferences: AppPreferences
     @State private var isOpen: Bool
+    @State private var recording: ShortcutRecording
 
     init(preferences: AppPreferences, isOpen: Bool = false) {
         self.preferences = preferences
         _isOpen = State(initialValue: isOpen)
+        _recording = State(initialValue: ShortcutRecording(preferences: preferences))
     }
 
     private struct Shortcut {
@@ -17,7 +19,7 @@ struct ShortcutList: View {
     }
 
     private var shortcuts: [Shortcut] {
-        var list: [Shortcut] = [
+        [
             Shortcut(keys: "⌘P", name: strings("Start or pause")),
             Shortcut(keys: "⌘K", name: strings("Skip to the next phase")),
             Shortcut(keys: "⌘R", name: strings("Start this phase over")),
@@ -35,22 +37,27 @@ struct ShortcutList: View {
             Shortcut(keys: "⌘[  ⌘]", name: strings("Turn the chart by 7 days")),
             Shortcut(keys: "⌘,", name: strings("Open the settings"))
         ]
-        if preferences.usesGlobalShortcut {
-            list.insert(Shortcut(keys: "⌃⌥⌘P", name: strings("Start or pause from any app")), at: 1)
-            list.insert(Shortcut(keys: "⌃⌥⌘N", name: strings("Add a task from any app")), at: 2)
-        }
-        return list
     }
 
     private var note: String {
         preferences.usesGlobalShortcut
-            ? strings("Only the ⌃⌥⌘ ones work while the timer is closed")
+            ? strings("The first two work in any app. Press one to change it.")
             : strings("They work while the timer is open")
     }
 
     var body: some View {
         FoldingSection(title: strings("Keyboard shortcuts"), isOpen: $isOpen) {
             VStack(spacing: 4) {
+                if preferences.usesGlobalShortcut {
+                    globalRow(.timer, strings("Start or pause from any app"))
+                    globalRow(.task, strings("Add a task from any app"))
+                    if let problem {
+                        Text(problem)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
                 ForEach(shortcuts, id: \.keys) { shortcut in
                     HStack {
                         Text(shortcut.name)
@@ -66,6 +73,22 @@ struct ShortcutList: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 6)
+            .onDisappear(perform: recording.stop)
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+                recording.stop()
+            }
         }
+    }
+
+    private var problem: String? {
+        switch recording.problem {
+        case .tooFewKeys: return strings("Hold two of ⌃⌥⇧⌘, with ⌃ or ⌘")
+        case .usedInTheApp: return strings("This app already uses these keys")
+        case nil: return nil
+        }
+    }
+
+    private func globalRow(_ shortcut: GlobalShortcut, _ name: String) -> some View {
+        GlobalShortcutRow(shortcut: shortcut, name: name, preferences: preferences, recording: recording)
     }
 }

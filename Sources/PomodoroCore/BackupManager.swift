@@ -54,7 +54,9 @@ public final class BackupManager {
                 keepsStreakOverWeekends: preferences.keepsStreakOverWeekends,
                 showsFloatingTimer: preferences.showsFloatingTimer,
                 showsLargeFloatingTimer: preferences.showsLargeFloatingTimer,
-                usesGlobalShortcut: preferences.usesGlobalShortcut
+                usesGlobalShortcut: preferences.usesGlobalShortcut,
+                timerShortcut: preferences.keys(for: .timer),
+                taskShortcut: preferences.keys(for: .task)
             )
         )
     }
@@ -103,6 +105,8 @@ public final class BackupManager {
         if let shows = backup.settings.showsFloatingTimer { preferences.setShowsFloatingTimer(shows) }
         if let isLarge = backup.settings.showsLargeFloatingTimer { preferences.setShowsLargeFloatingTimer(isLarge) }
         if let uses = backup.settings.usesGlobalShortcut { preferences.setUsesGlobalShortcut(uses) }
+        if let keys = backup.settings.timerShortcut { preferences.setKeys(keys, for: .timer) }
+        if let keys = backup.settings.taskShortcut { preferences.setKeys(keys, for: .task) }
         return previous
     }
 

@@ -102,6 +102,12 @@ final class BackupTests: XCTestCase {
         app.preferences.setShowsFloatingTimer(true)
         app.preferences.setShowsLargeFloatingTimer(true)
         app.preferences.setUsesGlobalShortcut(false)
+        if let keys = ShortcutKeys(keyCode: 40, modifiers: [.control, .command], characters: "k") {
+            app.preferences.setKeys(keys, for: .timer)
+        }
+        if let keys = ShortcutKeys(keyCode: 49, modifiers: [.control, .option], characters: " ") {
+            app.preferences.setKeys(keys, for: .task)
+        }
     }
 
     func testBackupBringsEverythingToAnotherMac() throws {
@@ -137,6 +143,8 @@ final class BackupTests: XCTestCase {
             XCTAssertTrue(app.preferences.showsFloatingTimer)
             XCTAssertTrue(app.preferences.showsLargeFloatingTimer)
             XCTAssertFalse(app.preferences.usesGlobalShortcut)
+            XCTAssertEqual(app.preferences.keys(for: .timer).text, "⌃⌘K")
+            XCTAssertEqual(app.preferences.keys(for: .task).text, "⌃⌥Space")
         }
     }
 
@@ -162,7 +170,7 @@ final class BackupTests: XCTestCase {
             "Tasks: 2 now, 1 in the file",
             "Sessions: 3 now, 1 in the file",
             "Only here now and will be removed: tasks 1, sessions 2",
-            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Remind me after a 10-minute pause, Remind me at 9 AM of tasks due, Pause focus when the screen locks, Keep the screen on during focus, Cover the screen during breaks, Soft noise during focus, Keep the streak over weekends, Keep a small timer on screen, Size of the small timer, Use ⌃⌥⌘P and ⌃⌥⌘N in any app",
+            "Settings that change: Timer settings, Daily goal, Menu bar, Play a sound with alerts, Alert 1 minute before focus ends, Remind me 5 minutes after a break, Remind me after a 10-minute pause, Remind me at 9 AM of tasks due, Pause focus when the screen locks, Keep the screen on during focus, Cover the screen during breaks, Soft noise during focus, Keep the streak over weekends, Keep a small timer on screen, Size of the small timer, Shortcuts for any app",
             "Your current records and settings are kept in a separate file, so you can undo this."
         ])
         XCTAssertEqual(app.backup.currentBackup(), before)

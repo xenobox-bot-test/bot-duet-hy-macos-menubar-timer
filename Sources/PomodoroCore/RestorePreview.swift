@@ -36,7 +36,7 @@ public struct RestorePreview: Equatable, Sendable {
             case .streakOverWeekends: return strings("Keep the streak over weekends")
             case .floatingTimer: return strings("Keep a small timer on screen")
             case .floatingTimerSize: return strings("Size of the small timer")
-            case .globalShortcut: return strings("Use ⌃⌥⌘P and ⌃⌥⌘N in any app")
+            case .globalShortcut: return strings("Shortcuts for any app")
             }
         }
     }
@@ -87,7 +87,10 @@ public struct RestorePreview: Equatable, Sendable {
             before.showsFloatingTimer == after.showsFloatingTimer ?? before.showsFloatingTimer ? nil : .floatingTimer,
             before.showsLargeFloatingTimer == after.showsLargeFloatingTimer ?? before.showsLargeFloatingTimer
                 ? nil : .floatingTimerSize,
-            before.usesGlobalShortcut == after.usesGlobalShortcut ?? before.usesGlobalShortcut ? nil : .globalShortcut
+            before.usesGlobalShortcut == after.usesGlobalShortcut ?? before.usesGlobalShortcut
+                && before.timerShortcut == after.timerShortcut ?? before.timerShortcut
+                && before.taskShortcut == after.taskShortcut ?? before.taskShortcut
+                ? nil : .globalShortcut
         ].compactMap { $0 }
         isUnchanged = changedSettings.isEmpty
             && old.tasks == new.tasks

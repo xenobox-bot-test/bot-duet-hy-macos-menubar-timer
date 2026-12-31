@@ -146,7 +146,7 @@
 "Icon, time left, and task" = "Icon, time left, and task";
 "Play a sound with alerts" = "Play a sound with alerts";
 "Alert 1 minute before focus ends" = "Alert 1 minute before focus ends";
-"Use ⌃⌥⌘P and ⌃⌥⌘N in any app" = "Use ⌃⌥⌘P and ⌃⌥⌘N in any app";
+"Use %@ and %@ in any app" = "Use %@ and %@ in any app";
 "Remind me 5 minutes after a break" = "Remind me 5 minutes after a break";
 "Only if focus has not started" = "Only if focus has not started";
 "Your break ended %lld minutes ago" = "Your break ended %lld minutes ago";
@@ -283,7 +283,7 @@
 "Add the task and start focus" = "Add the task and start focus";
 "Turn the chart by 7 days" = "Turn the chart by 7 days";
 "Open the settings" = "Open the settings";
-"Only the ⌃⌥⌘ ones work while the timer is closed" = "Only the ⌃⌥⌘ ones work while the timer is closed";
+"The first two work in any app. Press one to change it." = "The first two work in any app. Press one to change it.";
 "They work while the timer is open" = "They work while the timer is open";
 "Continue" = "Continue";
 "Goes on from where focus stopped" = "Goes on from where focus stopped";
@@ -346,3 +346,9 @@
 "The Shortcuts app did not answer" = "The Shortcuts app did not answer";
 "Make one in the Shortcuts app" = "Make one in the Shortcuts app";
 "For example, turn Do Not Disturb on and off" = "For example, turn Do Not Disturb on and off";
+"Shortcuts for any app" = "Shortcuts for any app";
+"Press new keys" = "Press new keys";
+"Change the keys" = "Change the keys";
+"Use %@ again" = "Use %@ again";
+"Hold two of ⌃⌥⇧⌘, with ⌃ or ⌘" = "Hold two of ⌃⌥⇧⌘, with ⌃ or ⌘";
+"This app already uses these keys" = "This app already uses these keys";

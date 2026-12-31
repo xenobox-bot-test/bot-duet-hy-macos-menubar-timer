@@ -356,7 +356,7 @@ final class AccessibilityTests: XCTestCase {
         preferences.setPlaysAlertSound(false)
         preferences.setWarnsBeforeEnd(true)
         preferences.setUsesGlobalShortcut(false)
-        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "집중하는 동안 화면 켜 두기, 0", "어느 앱에서나 ⌃⌥⌘P와 ⌃⌥⌘N 쓰기, 0"])
+        assertReads(read("preferences ko", view, in: try korean()), ["메뉴바 표시", "아이콘, 남은 시간, 작업", "알림 소리 내기, 0", "집중이 끝나기 1분 전에 알리기, 1", "집중하는 동안 화면 켜 두기, 0", "어느 앱에서나 쓰기: ⌃⌥⌘P, ⌃⌥⌘N, 0"])
     }
 
     func testTheFoldedAlertsSayHowManyAreOn() throws {
@@ -405,7 +405,7 @@ final class AccessibilityTests: XCTestCase {
         let list = ShortcutList(preferences: preferences, isOpen: true).frame(width: 268)
         assertReads(read("shortcuts en", list, in: english), [
             "Keyboard shortcuts", "Start or pause, ⌘P", "Start or pause from any app, ⌃⌥⌘P", "Pick a task, ⌘1",
-            "Only the ⌃⌥⌘ ones work while the timer is closed"
+            "The first two work in any app. Press one to change it."
         ])
         assertReads(read("shortcuts ko", list, in: try korean()), ["단축키", "시작하거나 멈추기, ⌘P", "작업 고르기, ⌘1"])
         assertShows(try ScreenReader.read("shortcuts", list), ["Keyboard shortcuts", "Skip to the next phase"])
@@ -415,6 +415,21 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(without.contains { $0.contains("⌃⌥⌘P") })
         let folded = read("shortcuts folded", ShortcutList(preferences: preferences).frame(width: 268), in: english)
         XCTAssertFalse(folded.contains { $0.contains("Skip to the next phase") })
+    }
+
+    func testAChangedShortcutIsShownAndCanBePutBack() throws {
+        preferences.setKeys(try XCTUnwrap(ShortcutKeys(keyCode: 40, modifiers: [.control, .command], characters: "k")), for: .timer)
+        assertReads(read("changed shortcut", PreferencesView(preferences: preferences).frame(width: 268), in: english), ["Use ⌃⌘K and ⌃⌥⌘N in any app, 1"])
+        let list = ShortcutList(preferences: preferences, isOpen: true).frame(width: 268)
+        assertReads(read("changed shortcut ko", list, in: try korean()), ["⌃⌘K", "⌃⌥⌘P로 되돌리기"])
+        let recording = read("shortcut that is recorded", list, in: english, after: [.press("Start or pause from any app")])
+        assertReads(recording, ["Start or pause from any app, Press new keys"])
+        let cancelled = read("cancelled recording", list, in: english, after: [.press("Start or pause from any app")])
+        assertReads(cancelled, ["Start or pause from any app, ⌃⌘K", "Use ⌃⌥⌘P again"])
+        let usual = read("usual shortcut", list, in: english, after: [.press("Use ⌃⌥⌘P again")])
+        assertReads(usual, ["Start or pause from any app, ⌃⌥⌘P"])
+        XCTAssertFalse(usual.contains { $0.contains("again") })
+        XCTAssertEqual(preferences.keys(for: .timer), .timer)
     }
 
     func testTaskButtonsNameTheirTask() throws {

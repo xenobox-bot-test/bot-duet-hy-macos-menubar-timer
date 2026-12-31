@@ -146,7 +146,7 @@
 "Icon, time left, and task" = "아이콘, 남은 시간, 작업";
 "Play a sound with alerts" = "알림 소리 내기";
 "Alert 1 minute before focus ends" = "집중이 끝나기 1분 전에 알리기";
-"Use ⌃⌥⌘P and ⌃⌥⌘N in any app" = "어느 앱에서나 ⌃⌥⌘P와 ⌃⌥⌘N 쓰기";
+"Use %@ and %@ in any app" = "어느 앱에서나 쓰기: %@, %@";
 "Remind me 5 minutes after a break" = "휴식이 끝나고 5분 뒤에 다시 알리기";
 "Only if focus has not started" = "집중을 시작하지 않았을 때만 알려요";
 "Your break ended %lld minutes ago" = "휴식이 끝난 지 %lld분 지났어요";
@@ -283,7 +283,7 @@
 "Add the task and start focus" = "작업을 더하고 바로 집중하기";
 "Turn the chart by 7 days" = "그래프를 7일씩 넘기기";
 "Open the settings" = "설정 열기";
-"Only the ⌃⌥⌘ ones work while the timer is closed" = "⌃⌥⌘가 붙은 것만 타이머를 닫아도 들어요";
+"The first two work in any app. Press one to change it." = "위의 둘은 어느 앱에서나 들어요. 누르면 바꿔요.";
 "They work while the timer is open" = "타이머를 열었을 때만 들어요";
 "Continue" = "이어서 하기";
 "Goes on from where focus stopped" = "집중을 그만둔 데서부터 다시 시작해요";
@@ -346,3 +346,9 @@
 "The Shortcuts app did not answer" = "단축어 앱의 목록을 읽지 못했어요";
 "Make one in the Shortcuts app" = "단축어 앱에서 만들기";
 "For example, turn Do Not Disturb on and off" = "방해금지 모드를 켜고 끌 때 쓸 수 있어요";
+"Shortcuts for any app" = "어느 앱에서나 쓰는 단축키";
+"Press new keys" = "새 키를 누르세요";
+"Change the keys" = "단축키 바꾸기";
+"Use %@ again" = "%@로 되돌리기";
+"Hold two of ⌃⌥⇧⌘, with ⌃ or ⌘" = "⌃⌥⇧⌘ 중 둘 이상을 누르세요(⌃나 ⌘ 포함)";
+"This app already uses these keys" = "이 앱에서 이미 쓰는 키예요";
