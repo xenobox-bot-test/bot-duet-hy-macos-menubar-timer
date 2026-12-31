@@ -335,3 +335,5 @@
 "Add steps to %@" = "Add steps to %@";
 "Next step of %@" = "Next step of %@";
 "Done" = "Done";
+"More alerts" = "More alerts";
+"More alerts: %lld on" = "More alerts: %lld on";
