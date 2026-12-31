@@ -45,8 +45,10 @@ final class MenuBarMenuTests: XCTestCase {
         XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, .control, in: bar)), .menu)
         XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, [.control, .option], in: bar)), .menu)
         XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, .option, in: bar)), .startOrPause)
-        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar)))
-        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, .command, in: bar)))
+        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar), holding: .option), .startOrPause)
+        XCTAssertEqual(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar), holding: .control), .menu)
+        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, in: bar), holding: []))
+        XCTAssertNil(MenuBarMenu.click(for: try click(.leftMouseDown, .command, in: bar), holding: []))
         XCTAssertTrue(MenuBarMenu.button(under: try click(.rightMouseDown, in: bar)) === button)
         XCTAssertNil(MenuBarMenu.button(under: try click(.rightMouseDown, in: other)))
     }

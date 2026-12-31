@@ -203,11 +203,17 @@ struct AppWindowCheck {
         try expect("timer paused from the menu bar icon with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
         let icon = try steadyFrame(of: try require("menu bar item") { menuBarItem })
         let center = CGPoint(x: icon.midX, y: icon.midY)
-        click(at: center, holding: [.maskAlternate])
-        try expect("timer started by an Option-click on the icon", isCounting && !popoverIsOpen)
-        click(at: center, holding: [.maskAlternate])
+        click(at: center, holding: .maskControl)
+        try click(try menuItem("Start"))
+        try expect("timer started from the menu of a Control-click on the icon", isCounting && !popoverIsOpen)
+        click(at: center, holding: .maskAlternate)
         pause(0.5)
-        try expect("timer paused by an Option-click with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
+        try expect("timer paused by an Option-click on the icon", isStill && !popoverIsOpen)
+        click(at: center, holding: .maskAlternate)
+        try expect("timer started by an Option-click on the icon", isCounting && !popoverIsOpen)
+        click(at: center, holding: .maskAlternate)
+        pause(0.5)
+        try expect("timer paused again by an Option-click with \(frontApp) in front", isStill && frontApp == "Finder" && !popoverIsOpen)
     }
 
     private func chooseFromMenuBar(_ title: String) throws {
@@ -1189,27 +1195,48 @@ struct AppWindowCheck {
         click(at: point, with: button, times: times)
     }
 
-    private func click(at point: CGPoint, with button: CGMouseButton = .left, times: Int = 1, holding flags: CGEventFlags = []) {
+    private func click(at point: CGPoint, with button: CGMouseButton = .left, times: Int = 1) {
         let presses: [CGEventType] = button == .right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
         let steps = [(CGEventType.mouseMoved, 0)] + (1...times).flatMap { count in presses.map { ($0, count) } }
-        for (type, count) in steps {
-            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
-            event?.flags = flags
-            event?.setIntegerValueField(.mouseEventClickState, value: Int64(count))
-            event?.post(tap: .cghidEventTap)
-            pause(0.05)
+        for (type, count) in steps { mouse(type, at: point, with: button, count: count) }
+    }
+
+    private func click(at point: CGPoint, holding modifier: CGEventFlags) {
+        mouse(.mouseMoved, at: point)
+        hold(modifier, isDown: true)
+        mouse(.leftMouseDown, at: point, count: 1, holding: modifier)
+        mouse(.leftMouseUp, at: point, count: 1, holding: modifier)
+        hold(modifier, isDown: false)
+    }
+
+    private func mouse(
+        _ type: CGEventType, at point: CGPoint, with button: CGMouseButton = .left, count: Int = 0, holding flags: CGEventFlags = []
+    ) {
+        let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
+        event?.flags = flags
+        event?.setIntegerValueField(.mouseEventClickState, value: Int64(count))
+        event?.post(tap: .cghidEventTap)
+        pause(0.05)
+    }
+
+    private func hold(_ modifier: CGEventFlags, isDown: Bool) {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode(of: modifier), keyDown: isDown)
+        event?.flags = isDown ? modifier : []
+        event?.post(tap: .cghidEventTap)
+        pause(0.05)
+    }
+
+    private func keyCode(of modifier: CGEventFlags) -> CGKeyCode {
+        switch modifier {
+        case .maskCommand: return 55
+        case .maskShift: return 56
+        case .maskAlternate: return 58
+        default: return 59
         }
     }
 
     private func press(_ key: CGKeyCode, _ modifiers: [CGEventFlags]) {
-        let codes = modifiers.map { modifier -> CGKeyCode in
-            switch modifier {
-            case .maskCommand: return 55
-            case .maskShift: return 56
-            case .maskAlternate: return 58
-            default: return 59
-            }
-        }
+        let codes = modifiers.map(keyCode)
         let all = CGEventFlags(modifiers)
         var steps: [(CGKeyCode, Bool, CGEventFlags)] = codes.indices.map { (codes[$0], true, CGEventFlags(modifiers.prefix($0 + 1))) }
         steps += [(key, true, all), (key, false, all)]

@@ -51,9 +51,10 @@ public final class MenuBarMenu {
         }
     }
 
-    static func click(for event: NSEvent) -> Click? {
-        if event.type == .rightMouseDown || event.modifierFlags.contains(.control) { return .menu }
-        return event.modifierFlags.contains(.option) ? .startOrPause : nil
+    static func click(for event: NSEvent, holding keys: NSEvent.ModifierFlags = NSEvent.modifierFlags) -> Click? {
+        let keys = keys.union(event.modifierFlags)
+        if event.type == .rightMouseDown || keys.contains(.control) { return .menu }
+        return keys.contains(.option) ? .startOrPause : nil
     }
 
     static func button(under event: NSEvent) -> NSStatusBarButton? {
