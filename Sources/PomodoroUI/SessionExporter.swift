@@ -6,36 +6,67 @@ import UniformTypeIdentifiers
 enum SessionExporter {
     static func run(_ data: TrackerData, strings: Strings) {
         NSApplication.shared.activate(ignoringOtherApps: true)
-        let picker = PeriodPicker(strings: strings)
+        let options = ExportOptions(strings: strings)
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = strings("Pomodoro sessions") + ".csv"
-        panel.accessoryView = picker.view
+        panel.nameFieldStringValue = strings("Pomodoro sessions")
+        options.onFormatChange = { [weak panel] in
+            if let panel { use($0, in: panel) }
+        }
+        use(options.format, in: panel)
+        panel.accessoryView = options.view
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            let records = picker.period.records(from: data, endingAt: Date())
-            try SessionCSV.fileContents(from: records).write(to: url, options: .atomic)
+            let records = options.period.records(from: data, endingAt: Date())
+            try options.format.fileContents(from: records, in: strings).write(to: url, options: .atomic)
         } catch {
             NSAlert(error: error).runModal()
         }
     }
+
+    static func use(_ format: ExportFormat, in panel: NSSavePanel) {
+        let name = panel.nameFieldStringValue as NSString
+        let isKnown = ExportFormat.allCases.contains { $0.fileExtension == name.pathExtension.lowercased() }
+        panel.allowedContentTypes = [UTType(filenameExtension: format.fileExtension)].compactMap { $0 }
+        panel.nameFieldStringValue = (isKnown ? name.deletingPathExtension : name as String) + "." + format.fileExtension
+    }
 }
 
 @MainActor
-struct PeriodPicker {
+final class ExportOptions: NSObject {
     let view: NSView
-    let button = NSPopUpButton()
+    let periods = NSPopUpButton()
+    let formats = NSPopUpButton()
+    var onFormatChange: (ExportFormat) -> Void = { _ in }
 
     init(strings: Strings) {
-        button.addItems(withTitles: ExportPeriod.allCases.map { $0.name(in: strings) })
-        button.setAccessibilityLabel(strings("Period"))
-        let row = NSStackView(views: [NSTextField(labelWithString: strings("Period")), button])
-        row.edgeInsets = NSEdgeInsets(top: 12, left: 20, bottom: 12, right: 20)
-        row.setFrameSize(row.fittingSize)
-        view = row
+        periods.addItems(withTitles: ExportPeriod.allCases.map { $0.name(in: strings) })
+        periods.setAccessibilityLabel(strings("Period"))
+        formats.addItems(withTitles: ExportFormat.allCases.map { $0.name(in: strings) })
+        formats.setAccessibilityLabel(strings("Format"))
+        let grid = NSGridView(views: [
+            [NSTextField(labelWithString: strings("Format")), formats],
+            [NSTextField(labelWithString: strings("Period")), periods]
+        ])
+        grid.column(at: 0).xPlacement = .trailing
+        grid.rowAlignment = .firstBaseline
+        let box = NSStackView(views: [grid])
+        box.edgeInsets = NSEdgeInsets(top: 12, left: 20, bottom: 12, right: 20)
+        box.setFrameSize(box.fittingSize)
+        view = box
+        super.init()
+        formats.target = self
+        formats.action = #selector(changeFormat)
     }
 
     var period: ExportPeriod {
-        ExportPeriod.allCases[max(0, button.indexOfSelectedItem)]
+        ExportPeriod.allCases[max(0, periods.indexOfSelectedItem)]
+    }
+
+    var format: ExportFormat {
+        ExportFormat.allCases[max(0, formats.indexOfSelectedItem)]
+    }
+
+    @objc private func changeFormat() {
+        onFormatChange(format)
     }
 }

@@ -826,23 +826,23 @@ struct AppWindowCheck {
         let section = try named("Focus by task")
         try scroll(to: section, above: try named("Restart Cycle"))
         let row = try steadyFrame(of: section).height
-        try toggle(section, row: row) { periodMenu("Today") != nil }
-        let period = try require("period of the focus by task") { periodMenu("Today") }
+        try toggle(section, row: row) { popUpMenu("Today") != nil }
+        let period = try require("period of the focus by task") { popUpMenu("Today") }
         try scroll(to: period, above: try named("Restart Cycle"))
         try click(period)
         let week = try menuItem("Last 7 days")
         try rest(on: week)
         try click(week)
-        try require("picked period") { periodMenu("Last 7 days") }
+        try require("picked period") { popUpMenu("Last 7 days") }
         Self.report("period picked from the menu")
         try scroll(to: section, below: 40)
-        try toggle(section, row: row, atRight: true) { popoverIsOpen && periodMenu("Last 7 days") == nil }
+        try toggle(section, row: row, atRight: true) { popoverIsOpen && popUpMenu("Last 7 days") == nil }
         Self.report("focus by task opens and closes with its title")
         try click(try require("menu bar item") { menuBarItem })
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
-    private func periodMenu(_ choice: String) -> AXUIElement? {
+    private func popUpMenu(_ choice: String) -> AXUIElement? {
         find(in: root) { role($0) == kAXPopUpButtonRole && names($0).contains(choice) }
     }
 
@@ -971,10 +971,19 @@ struct AppWindowCheck {
         let store = TrackerStore.applicationSupport()
         let original = try store.load()
         try openPopover()
-        try click(try named("Export CSV"))
+        try click(try named("Export"))
         try choose(folder.path, in: "Save")
         let csv = try String(contentsOf: try savedFile("csv", in: folder), encoding: .utf8)
         try expect("CSV file", csv.contains("2026-09-02T09:00:00+09:00,Asia/Seoul,Focus,25,Write report,,\r\n"))
+        try openPopover()
+        try click(try named("Export"))
+        try click(try require("format of the exported file") { popUpMenu("Spreadsheet (CSV)") })
+        try click(try menuItem("Calendar (ICS)"))
+        try require("calendar format") { popUpMenu("Calendar (ICS)") }
+        try require("folder of the last export") { popUpMenu(folder.lastPathComponent) }
+        try finish("Save")
+        let events = try String(contentsOf: try savedFile("ics", in: folder), encoding: .utf8)
+        try expect("calendar file", events.contains("DTSTART:20260901T233500Z\r\nDTEND:20260902T000000Z\r\nSUMMARY:Write report\r\n"))
 
         try openPopover()
         press(43, [.maskCommand])
@@ -1011,7 +1020,7 @@ struct AppWindowCheck {
     }
 
     private func choose(_ path: String, in action: String) throws {
-        let confirm = try button(action)
+        _ = try button(action)
         Self.report("\(action) panel open, front app \(frontApp), popover open: \(popoverIsOpen)")
         let before = focusedFrame
         press(5, [.maskCommand, .maskShift])
@@ -1023,7 +1032,11 @@ struct AppWindowCheck {
         let field = focusedFrame
         press(36, [])
         try require("closed folder field") { focusedFrame != field ? true : nil }
-        try click(confirm)
+        try finish(action)
+    }
+
+    private func finish(_ action: String) throws {
+        try click(try button(action))
         try require("closed \(action) panel") { find(in: root) { isButton(action, $0) } == nil ? true : nil }
     }
 
