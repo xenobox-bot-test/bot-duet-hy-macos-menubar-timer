@@ -176,6 +176,7 @@
 "Longest streak: %lld days" = "가장 길게 이어 간 기록: %lld일";
 "Show 12 weeks" = "12주 보기";
 "Show 7 days" = "7일 보기";
+"Copy these 7 days as an image" = "이 7일을 이미지로 복사";
 "Previous 7 days" = "이전 7일";
 "Next 7 days" = "다음 7일";
 "Back up" = "백업하기";

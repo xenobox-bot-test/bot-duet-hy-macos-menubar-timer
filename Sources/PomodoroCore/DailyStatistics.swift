@@ -19,6 +19,10 @@ public struct DailyStatistics: Equatable, Sendable {
         self.focusTime = focusTime
     }
 
+    public func reachesGoal(of target: Int) -> Bool {
+        GoalProgress(completed: focusCount, target: target)?.isReached ?? false
+    }
+
     public func summary(in strings: Strings = .main) -> String {
         Self.summary(count: focusCount, time: focusTime, in: strings)
     }
