@@ -108,7 +108,7 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(opened, 1)
         assertReads(read("open in a window ko", popover, in: try korean()), ["창으로 열기", "집중하는 동안 잔잔한 소리 내기"])
         let window = read("timer window", view(.window), in: english)
-        assertReads(window, ["Time left, 25 minutes", "Add a task", "Restart Cycle"])
+        assertReads(window, ["Time left, 25 minutes", "Show 12 weeks", "Restart Cycle"])
         XCTAssertFalse(window.contains { $0.contains("Open in a window") })
     }
 
