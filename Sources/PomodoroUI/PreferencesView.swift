@@ -64,7 +64,8 @@ struct PreferencesView: View {
             preferences.warnsBeforeEnd,
             preferences.remindsAfterBreak,
             preferences.remindsWhenPaused,
-            preferences.remindsOfDueTasks
+            preferences.remindsOfDueTasks,
+            preferences.sumsUpTheDay
         ].filter { $0 }.count
         return count == 0 ? strings("More alerts") : strings("More alerts: \(count) on")
     }
@@ -91,6 +92,11 @@ struct PreferencesView: View {
                     set: { preferences.setRemindsOfDueTasks($0) }
                 ))
                 .help(strings("Once a day, for tasks due today or overdue"))
+                Toggle(strings("Sum up the day at 6 PM"), isOn: Binding(
+                    get: { preferences.sumsUpTheDay },
+                    set: { preferences.setSumsUpTheDay($0) }
+                ))
+                .help(strings("Only on days with focus, and not during a session"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)

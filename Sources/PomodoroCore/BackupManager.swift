@@ -57,7 +57,8 @@ public final class BackupManager {
                 usesGlobalShortcut: preferences.usesGlobalShortcut,
                 timerShortcut: preferences.keys(for: .timer),
                 taskShortcut: preferences.keys(for: .task),
-                focusSoundLevel: preferences.focusSoundLevel
+                focusSoundLevel: preferences.focusSoundLevel,
+                sumsUpTheDay: preferences.sumsUpTheDay
             )
         )
     }
@@ -98,6 +99,7 @@ public final class BackupManager {
         if let reminds = backup.settings.remindsAfterBreak { preferences.setRemindsAfterBreak(reminds) }
         if let reminds = backup.settings.remindsWhenPaused { preferences.setRemindsWhenPaused(reminds) }
         if let reminds = backup.settings.remindsOfDueTasks { preferences.setRemindsOfDueTasks(reminds) }
+        if let sumsUp = backup.settings.sumsUpTheDay { preferences.setSumsUpTheDay(sumsUp) }
         if let pauses = backup.settings.pausesWhenLocked { preferences.setPausesWhenLocked(pauses) }
         if let keeps = backup.settings.keepsScreenOn { preferences.setKeepsScreenOn(keeps) }
         if let covers = backup.settings.coversScreenOnBreaks { preferences.setCoversScreenOnBreaks(covers) }
