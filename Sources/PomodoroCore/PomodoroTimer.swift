@@ -142,6 +142,11 @@ public struct PomodoroTimer: Codable, Equatable, Sendable {
         }
     }
 
+    mutating func takeOutStart(of duration: TimeInterval) {
+        guard status != .idle, duration > 0, duration < phaseDuration else { return }
+        startedDuration = phaseDuration - duration
+    }
+
     public func switchedBreak(at now: Date) -> PomodoroTimer? {
         guard phase.isBreak else { return nil }
         var timer = self

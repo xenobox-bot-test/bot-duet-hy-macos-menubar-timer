@@ -384,3 +384,8 @@
 "This task: %@ today, %@ in total" = "이 작업에 오늘 %@, 모두 %@ 집중했어요";
 "It took %@ of focus" = "모두 %@ 집중했어요";
 "Counts the saved focus sessions of the chosen task" = "고른 작업의 저장된 집중을 더한 시간이에요";
+"%@ had %lld min of this focus" = "%@에 %lld분 집중하다 바꿨어요";
+"Leave it there" = "그 작업에 남기기";
+"Move it all" = "모두 옮기기";
+"Saves that time for the earlier task, and the rest counts for the new one" = "그 시간은 앞의 작업에 저장하고, 나머지는 새 작업에 쌓아요";
+"Counts the whole focus for the new task" = "이번 집중을 모두 새 작업에 쌓아요";
