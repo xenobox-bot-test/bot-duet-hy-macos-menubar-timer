@@ -23,6 +23,34 @@ final class FocusCalendarTests: XCTestCase {
         }
     }
 
+    func testOlderPagesReachTheOldestFocusAndNoFurther() {
+        let calendar = calendar()
+        let now = date(12, 25, 12, in: calendar)
+        XCTAssertEqual(FocusCalendar.pageCount(for: [], endingAt: now, calendar: calendar), 1)
+        for (month, day, pages) in [(12, 27, 1), (10, 4, 1), (10, 3, 2), (7, 12, 2), (7, 11, 3)] {
+            let sessions = [date(month, day, 9, in: calendar), date(12, 25, 9, in: calendar)].sorted().map {
+                SessionRecord(phase: .focus, duration: 1500, endedAt: $0, timeZoneIdentifier: "Asia/Seoul")
+            }
+            XCTAssertEqual(FocusCalendar.pageCount(for: sessions, endingAt: now, calendar: calendar), pages, "\(month)/\(day)")
+            guard pages > 1 else { continue }
+            let oldest = FocusCalendar.statistics(onPage: pages - 1, endingAt: now, sessions: sessions, calendar: calendar)
+            XCTAssertEqual(oldest.map(\.count), Array(repeating: 7, count: 12))
+            XCTAssertEqual(oldest.joined().filter { $0.focusCount > 0 }.map(\.day), [date(month, day, in: calendar)])
+        }
+    }
+
+    func testPagesFollowEachOtherWithoutAGap() {
+        let calendar = calendar("America/New_York")
+        let now = date(12, 25, 12, in: calendar)
+        let days = (0..<3).reversed().flatMap {
+            FocusCalendar.statistics(onPage: $0, endingAt: now, sessions: [], calendar: calendar).joined().map(\.day)
+        }
+        XCTAssertEqual(days.count, 83 + 2 * 84)
+        for (day, next) in zip(days, days.dropFirst()) {
+            XCTAssertEqual(calendar.date(byAdding: .day, value: 1, to: day), next)
+        }
+    }
+
     func testEveryDayMatchesItsOwnStatisticsAcrossAClockChangeAndTravel() {
         let calendar = calendar("America/New_York")
         let sessions = (0..<400).map { index in

@@ -18,18 +18,14 @@ struct WeekChart: View {
         let page = min(chosenPage, lastPage)
         let days = StatisticsPages.statistics(onPage: page, endingAt: now, sessions: sessions)
         VStack(spacing: 8) {
-            HStack {
-                turnButton(strings("Previous 7 days"), "chevron.left", to: page + 1, of: lastPage, key: "[")
-                VStack(spacing: 0) {
-                    Text(page == 0 ? strings("Last 7 days") : dates(of: days))
-                    Text(DailyStatistics.summary(of: days, in: strings))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
-                turnButton(strings("Next 7 days"), "chevron.right", to: page - 1, of: lastPage, key: "]")
-            }
+            PageTurner(
+                title: page == 0 ? strings("Last 7 days") : PageTurner.dates(of: days, locale: locale),
+                days: days,
+                earlier: strings("Previous 7 days"),
+                later: strings("Next 7 days"),
+                page: page,
+                lastPage: lastPage
+            ) { chosenPage = $0 }
             if page < lastPage, let comparison = comparison(of: days, onPage: page) {
                 Text(comparison)
                     .font(.caption)
@@ -57,21 +53,6 @@ struct WeekChart: View {
     private func comparison(of days: [DailyStatistics], onPage page: Int) -> String? {
         let earlier = StatisticsPages.statistics(onPage: page + 1, endingAt: now, sessions: sessions)
         return DailyStatistics.comparison(of: days, with: earlier, in: strings)
-    }
-
-    private func turnButton(
-        _ title: String,
-        _ symbol: String,
-        to page: Int,
-        of lastPage: Int,
-        key: KeyEquivalent
-    ) -> some View {
-        Button { chosenPage = page } label: { Image(systemName: symbol) }
-            .buttonStyle(.borderless)
-            .keyboardShortcut(key)
-            .disabled(!(0...lastPage).contains(page))
-            .help(title)
-            .accessibilityLabel(title)
     }
 
     private func chart(_ days: [DailyStatistics]) -> some View {
@@ -124,10 +105,5 @@ struct WeekChart: View {
                 .compactMap { $0 }
                 .joined(separator: ", ")
         )
-    }
-
-    private func dates(of days: [DailyStatistics]) -> String {
-        guard let first = days.first?.day, let last = days.last?.day, first < last else { return "" }
-        return (first..<last).formatted(.interval.month(.abbreviated).day().year().locale(locale))
     }
 }

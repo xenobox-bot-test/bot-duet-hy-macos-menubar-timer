@@ -10,39 +10,48 @@ struct FocusCalendarView: View {
     var skipsWeekends = false
     var onOpen: (Date) -> Void = { _ in }
 
+    @State private var chosenPage = 0
+
     var body: some View {
-        let weeks = FocusCalendar.statistics(endingAt: now, sessions: sessions)
+        let lastPage = FocusCalendar.pageCount(for: sessions, endingAt: now) - 1
+        let page = min(chosenPage, lastPage)
+        let weeks = FocusCalendar.statistics(onPage: page, endingAt: now, sessions: sessions)
+        let days = Array(weeks.joined())
         let longestStreak = FocusStreak.longest(
             in: sessions,
             focusesPerDay: focusesPerDay,
             skipsWeekends: skipsWeekends
         )
-        let longest = weeks.joined().map(\.focusTime).max() ?? 0
+        let longest = days.map(\.focusTime).max() ?? 0
         VStack(spacing: 8) {
+            PageTurner(
+                title: page == 0 ? strings("Last 12 weeks") : PageTurner.dates(of: days, locale: locale),
+                days: days,
+                earlier: strings("Previous 12 weeks"),
+                later: strings("Next 12 weeks"),
+                page: page,
+                lastPage: lastPage
+            ) { chosenPage = $0 }
             VStack(spacing: 0) {
-                Text(strings("Last 12 weeks"))
-                Text(DailyStatistics.summary(of: Array(weeks.joined()), in: strings))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if let first = weeks.first?.first?.day,
-                   let hours = FocusHours(sessions: sessions, from: first, to: now) {
+                if let first = days.first?.day,
+                   let hours = FocusHours(sessions: sessions, from: first, to: page == 0 ? now : end(of: days)) {
                     Text(hours.text(locale: locale, in: strings))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                if let weekday = FocusWeekday(weeks: weeks) {
+                if let weekday = FocusWeekday(weeks: weeks, endsToday: page == 0) {
                     Text(weekday.text(locale: locale, in: strings))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                if longestStreak > 1 {
+                if page == 0, longestStreak > 1 {
                     Text(strings("Longest streak: \(longestStreak) days"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
-            if let best = BestDay(sessions: sessions) {
+            if page == 0, let best = BestDay(sessions: sessions) {
                 Button(best.text(now: now, locale: locale, in: strings)) { onOpen(best.day) }
                     .buttonStyle(.link)
                     .font(.caption)
@@ -56,6 +65,11 @@ struct FocusCalendarView: View {
                 }
             }
         }
+    }
+
+    private func end(of days: [DailyStatistics]) -> Date {
+        guard let last = days.last?.day else { return now }
+        return Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1, to: last) ?? last
     }
 
     private func dayButton(_ item: DailyStatistics, longest: TimeInterval) -> some View {

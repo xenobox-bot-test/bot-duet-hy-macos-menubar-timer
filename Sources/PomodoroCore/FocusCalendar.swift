@@ -4,7 +4,22 @@ public enum FocusCalendar {
     public static let weeks = 12
     private static let margin: TimeInterval = 2 * 24 * 3600
 
+    public static func pageCount(
+        for sessions: [SessionRecord],
+        endingAt now: Date,
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> Int {
+        guard
+            let oldest = StatisticsPages.oldestDay(in: sessions, calendar: calendar),
+            let firstWeek = calendar.dateInterval(of: .weekOfYear, for: oldest)?.start,
+            let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start
+        else { return 1 }
+        let days = calendar.dateComponents([.day], from: firstWeek, to: thisWeek).day ?? 0
+        return max(0, days) / 7 / weeks + 1
+    }
+
     public static func statistics(
+        onPage page: Int = 0,
         endingAt now: Date,
         sessions: [SessionRecord],
         calendar: Calendar = .autoupdatingCurrent
@@ -12,7 +27,7 @@ public enum FocusCalendar {
         let today = calendar.startOfDay(for: now)
         guard
             let thisWeek = calendar.dateInterval(of: .weekOfYear, for: today)?.start,
-            let first = calendar.date(byAdding: .day, value: -7 * (weeks - 1), to: thisWeek)
+            let first = calendar.date(byAdding: .day, value: -7 * (weeks * (page + 1) - 1), to: thisWeek)
         else { return [] }
         let totals = totals(of: sessions, since: first, calendar: calendar)
         return (0..<weeks).map { week in
