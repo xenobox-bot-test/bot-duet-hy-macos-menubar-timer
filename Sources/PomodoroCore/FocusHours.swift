@@ -6,6 +6,7 @@ public struct FocusHours: Equatable, Sendable {
     private static let hour: TimeInterval = 3600
 
     public let start: Int
+    public let totals: [TimeInterval]
 
     public init?(sessions: [SessionRecord], from first: Date, to now: Date, timeZone: TimeZone = .autoupdatingCurrent) {
         var zones: [String: TimeZone] = [:]
@@ -29,6 +30,11 @@ public struct FocusHours: Equatable, Sendable {
         guard let most = windows.max(), most > 0 else { return nil }
         let best = (0..<24).filter { windows[$0] == most }
         start = best.max { (totals[$0], -$0) < (totals[$1], -$1) } ?? 0
+        self.totals = totals
+    }
+
+    public func isMostCommon(_ hour: Int) -> Bool {
+        (0..<Self.length).contains { (start + $0) % 24 == hour }
     }
 
     private static func add(_ session: SessionRecord, in zone: TimeZone, to totals: inout [TimeInterval]) {
@@ -43,12 +49,12 @@ public struct FocusHours: Equatable, Sendable {
     }
 
     public func text(locale: Locale, in strings: Strings = .main) -> String {
-        let from = name(of: start, locale: locale)
-        let to = name(of: (start + Self.length) % 24, locale: locale)
+        let from = Self.name(of: start, locale: locale)
+        let to = Self.name(of: (start + Self.length) % 24, locale: locale)
         return strings("Most focus between \(from) and \(to)")
     }
 
-    private func name(of hour: Int, locale: Locale) -> String {
+    public static func name(of hour: Int, locale: Locale) -> String {
         let style = Date.FormatStyle(locale: locale, timeZone: .gmt).hour()
         return Date(timeIntervalSinceReferenceDate: TimeInterval(hour) * Self.hour).formatted(style)
     }

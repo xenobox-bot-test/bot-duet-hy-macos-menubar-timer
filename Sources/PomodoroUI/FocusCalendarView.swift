@@ -23,6 +23,7 @@ struct FocusCalendarView: View {
             skipsWeekends: skipsWeekends
         )
         let longest = days.map(\.focusTime).max() ?? 0
+        let hours = days.first.flatMap { FocusHours(sessions: sessions, from: $0.day, to: page == 0 ? now : end(of: days)) }
         VStack(spacing: 8) {
             PageTurner(
                 title: page == 0 ? strings("Last 12 weeks") : PageTurner.dates(of: days, locale: locale),
@@ -33,8 +34,7 @@ struct FocusCalendarView: View {
                 lastPage: lastPage
             ) { chosenPage = $0 }
             VStack(spacing: 0) {
-                if let first = days.first?.day,
-                   let hours = FocusHours(sessions: sessions, from: first, to: page == 0 ? now : end(of: days)) {
+                if let hours {
                     Text(hours.text(locale: locale, in: strings))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -64,6 +64,7 @@ struct FocusCalendarView: View {
                     }
                 }
             }
+            if let hours { FocusHoursChart(hours: hours) }
         }
     }
 
