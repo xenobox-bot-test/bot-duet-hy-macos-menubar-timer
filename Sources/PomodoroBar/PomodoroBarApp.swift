@@ -111,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         tracker: model.tracker,
         goal: goal,
         addTask: { [weak self] in self?.quickEntry.show() },
+        openWindow: { [weak self] in self?.timerWindow.open() },
         openSettings: { [weak self] in self?.settingsWindow.open() }
     )
     private lazy var quickEntry = QuickEntry(tracker: model.tracker, controller: model.controller)

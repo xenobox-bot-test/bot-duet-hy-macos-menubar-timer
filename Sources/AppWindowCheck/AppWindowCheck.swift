@@ -842,6 +842,10 @@ struct AppWindowCheck {
         try require("the same window in front again") { focusedWindowTitle == "PomodoroBar" && popoverFrame == nil ? true : nil }
         press(13, [.maskCommand])
         try require("closed timer window") { window(titled: "PomodoroBar") == nil ? true : nil }
+        try chooseFromMenuBar("Open in a window")
+        try require("timer window from the menu") { focusedWindowTitle == "PomodoroBar" ? true : nil }
+        press(13, [.maskCommand])
+        try require("timer window closed again") { window(titled: "PomodoroBar") == nil ? true : nil }
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
