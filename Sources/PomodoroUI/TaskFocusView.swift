@@ -91,7 +91,7 @@ struct TaskFocusList: View {
         return Button { onOpen(item.id) } label: {
             VStack(spacing: 2) {
                 HStack {
-                    Text(item.name(in: strings))
+                    Text(TagColor.marked(item.name(in: strings)))
                         .italic(item.title == nil)
                         .lineLimit(1)
                     Spacer()

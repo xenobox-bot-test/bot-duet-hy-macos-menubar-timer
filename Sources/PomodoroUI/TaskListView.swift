@@ -670,7 +670,7 @@ struct TaskRow: View {
     }
 
     private var name: some View {
-        Text(task.title)
+        Text(TagColor.marked(task.title))
             .fontWeight(isActive ? .semibold : .regular)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
