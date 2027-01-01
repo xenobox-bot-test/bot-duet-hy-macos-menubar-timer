@@ -980,7 +980,8 @@ struct AppWindowCheck {
         try click(try require("format of the exported file") { popUpMenu("Spreadsheet (CSV)") })
         try click(try menuItem("Calendar (ICS)"))
         try require("calendar format") { popUpMenu("Calendar (ICS)") }
-        try choose(folder.path, in: "Save")
+        try require("folder of the last export") { popUpMenu(folder.lastPathComponent) }
+        try finish("Save")
         let events = try String(contentsOf: try savedFile("ics", in: folder), encoding: .utf8)
         try expect("calendar file", events.contains("DTSTART:20260901T233500Z\r\nDTEND:20260902T000000Z\r\nSUMMARY:Write report\r\n"))
 
@@ -1019,7 +1020,7 @@ struct AppWindowCheck {
     }
 
     private func choose(_ path: String, in action: String) throws {
-        let confirm = try button(action)
+        _ = try button(action)
         Self.report("\(action) panel open, front app \(frontApp), popover open: \(popoverIsOpen)")
         let before = focusedFrame
         press(5, [.maskCommand, .maskShift])
@@ -1031,7 +1032,11 @@ struct AppWindowCheck {
         let field = focusedFrame
         press(36, [])
         try require("closed folder field") { focusedFrame != field ? true : nil }
-        try click(confirm)
+        try finish(action)
+    }
+
+    private func finish(_ action: String) throws {
+        try click(try button(action))
         try require("closed \(action) panel") { find(in: root) { isButton(action, $0) } == nil ? true : nil }
     }
 
