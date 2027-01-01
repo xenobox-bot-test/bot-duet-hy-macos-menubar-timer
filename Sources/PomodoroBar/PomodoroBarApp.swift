@@ -14,6 +14,7 @@ struct PomodoroBarApp: App {
                 tracker: delegate.model.tracker,
                 goal: delegate.goal,
                 preferences: delegate.preferences,
+                place: .popover(openWindow: delegate.timerWindow.open),
                 openSettings: delegate.settingsWindow.open
             )
         } label: {
@@ -62,7 +63,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences: preferences,
         folder: TrackerStore.applicationSupport().fileURL.deletingLastPathComponent()
     )
-    lazy var settingsWindow = SettingsWindow(SettingsView(
+    lazy var timerWindow = AppWindow(
+        TimerPopover(
+            controller: model.controller,
+            tracker: model.tracker,
+            goal: goal,
+            preferences: preferences,
+            place: .window,
+            openSettings: { [weak self] in self?.settingsWindow.open() }
+        ),
+        title: "PomodoroBar",
+        frameName: "TimerWindow"
+    )
+    lazy var settingsWindow = AppWindow.settings(SettingsView(
         controller: model.controller,
         configurationStore: settings,
         preferences: preferences,

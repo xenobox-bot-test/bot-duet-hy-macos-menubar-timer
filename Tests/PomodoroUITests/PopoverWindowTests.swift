@@ -58,12 +58,26 @@ final class PopoverWindowTests: XCTestCase {
         XCTAssertEqual(window.alphaValue, 1)
     }
 
-    private func popoverWindow(_ controller: TimerController, holding keys: @escaping () -> NSEvent.ModifierFlags) throws -> NSWindow {
+    func testTimerInItsOwnWindowIgnoresAHeldOption() throws {
+        let controller = TimerController()
+        let window = try popoverWindow(controller, place: .window) { .option }
+        defer { window.close() }
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+        XCTAssertFalse(controller.timer.isRunning)
+        XCTAssertEqual(window.alphaValue, 1)
+    }
+
+    private func popoverWindow(
+        _ controller: TimerController,
+        place: TimerPopover.Place = .popover(openWindow: nil),
+        holding keys: @escaping () -> NSEvent.ModifierFlags
+    ) throws -> NSWindow {
         var popover = TimerPopover(
             controller: controller,
             tracker: Tracker(store: TrackerStore(fileURL: folder.appending(path: "tracker.json"))),
             goal: DailyGoal(defaults: try XCTUnwrap(UserDefaults(suiteName: suite))),
             maxHeight: 300,
+            place: place,
             openSettings: {}
         )
         popover.heldKeys = keys

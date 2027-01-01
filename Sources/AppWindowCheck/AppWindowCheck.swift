@@ -34,6 +34,7 @@ struct AppWindowCheck {
         case "change-shortcut": try check.changeShortcut()
         case "chart": try check.openDayFromChart()
         case "period": try check.pickPeriod()
+        case "window": try check.useTheWindow()
         case "small-timer": try check.useSmallTimer()
         case "lock": try check.lockTheScreen()
         case "paste": try check.pasteTasks()
@@ -47,7 +48,7 @@ struct AppWindowCheck {
         case "run-shortcut": try check.runShortcutAtTheStart()
         case "files" where arguments.count == 2:
             try check.saveAndRestoreFiles(in: URL(filePath: arguments.last!, directoryHint: .isDirectory))
-        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|change-shortcut|chart|period|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|run-shortcut|files <folder>")
+        default: throw CheckFailure(description: "usage: AppWindowCheck open-settings|close-settings|shortcut|change-shortcut|chart|period|window|small-timer|lock|paste|drag|end-time|quick-entry|links|break-screen|sound|run-shortcut|files <folder>")
         }
     }
 
@@ -821,6 +822,29 @@ struct AppWindowCheck {
         try require("closed popover") { popoverIsOpen ? nil : true }
     }
 
+    private func useTheWindow() throws {
+        try openPopover()
+        try click(try button("Open in a window"))
+        try require("timer window in front of a closed popover") {
+            popoverFrame == nil && frontApp == "PomodoroBar" && focusedWindowTitle == "PomodoroBar" ? true : nil
+        }
+        press(35, [.maskCommand])
+        try expect("timer started in the window", isCounting)
+        press(35, [.maskCommand])
+        pause(0.5)
+        try expect("timer paused in the window", isStill)
+        try bringFinderForward()
+        try expect("window that stays open behind Finder", window(titled: "PomodoroBar") != nil && popoverIsOpen)
+        try click(try require("menu bar item") { menuBarItem })
+        try require("popover beside the window") { popoverFrame }
+        pause(0.5)
+        try click(try button("Open in a window"))
+        try require("the same window in front again") { focusedWindowTitle == "PomodoroBar" && popoverFrame == nil ? true : nil }
+        press(13, [.maskCommand])
+        try require("closed timer window") { window(titled: "PomodoroBar") == nil ? true : nil }
+        try require("closed popover") { popoverIsOpen ? nil : true }
+    }
+
     private func pickPeriod() throws {
         try openPopover()
         let section = try named("Focus by task")
@@ -1106,9 +1130,11 @@ struct AppWindowCheck {
         return bar.flatMap { children($0).first }
     }
 
-    private var settingsWindow: AXUIElement? {
+    private var settingsWindow: AXUIElement? { window(titled: "Settings") }
+
+    private func window(titled title: String) -> AXUIElement? {
         let windows: [AXUIElement] = attribute(kAXWindowsAttribute, of: root) ?? []
-        return windows.first { attribute(kAXTitleAttribute, of: $0) == "Settings" }
+        return windows.first { attribute(kAXTitleAttribute, of: $0) == title }
     }
 
     private var focusedWindowTitle: String? {

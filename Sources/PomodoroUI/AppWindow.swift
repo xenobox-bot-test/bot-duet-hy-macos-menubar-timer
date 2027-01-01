@@ -3,14 +3,20 @@ import PomodoroCore
 import SwiftUI
 
 @MainActor
-public final class SettingsWindow {
+public final class AppWindow {
     private let title: String
+    private let frameName: String?
     private let makeContent: () -> NSViewController
     private(set) lazy var window = makeWindow()
 
-    public init(_ content: some View, strings: Strings = .main) {
-        title = strings("Settings")
+    public init(_ content: some View, title: String, frameName: String? = nil) {
+        self.title = title
+        self.frameName = frameName
         makeContent = { NSHostingController(rootView: content) }
+    }
+
+    public static func settings(_ content: some View, strings: Strings = .main) -> AppWindow {
+        AppWindow(content, title: strings("Settings"))
     }
 
     public func open() {
@@ -31,6 +37,10 @@ public final class SettingsWindow {
         window.title = title
         window.isReleasedWhenClosed = false
         window.center()
+        if let frameName {
+            if window.setFrameUsingName(frameName) { window.setContentSize(content.view.fittingSize) }
+            window.setFrameAutosaveName(frameName)
+        }
         return window
     }
 }
