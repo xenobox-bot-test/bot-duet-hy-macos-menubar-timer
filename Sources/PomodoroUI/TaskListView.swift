@@ -453,6 +453,11 @@ struct TaskChangeNotice: View {
         }
         if let finished = tracker.finishedTask {
             notice(strings("Finished \(finished.title)"), undo: tracker.undoFinish, dismiss: tracker.forgetFinish)
+            if !finished.isDaily, let effort = TaskEffort(of: finished.id, in: tracker.data.sessions, now: .now) {
+                Text(effort.finishText(in: strings))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         let moved = tracker.movedDueTasks
         if !moved.isEmpty {

@@ -162,6 +162,7 @@ public struct TimerPopover: View {
 
             Divider()
             TaskListView(tracker: tracker, controller: controller, today: DueDay(controller.now, timeZone: timeZone))
+            TaskEffortView(tracker: tracker, now: controller.now)
             FocusForecastView(controller: controller, tracker: tracker)
             Divider()
             DailyStatisticsView(
