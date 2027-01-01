@@ -379,3 +379,8 @@
 "Open the link in the note" = "Open the link in the note";
 "Links in the note" = "Links in the note";
 "%lld links" = "%lld links";
+"This task: %@ of focus in total" = "This task: %@ of focus in total";
+"This task: %@ of focus today" = "This task: %@ of focus today";
+"This task: %@ today, %@ in total" = "This task: %@ today, %@ in total";
+"It took %@ of focus" = "It took %@ of focus";
+"Counts the saved focus sessions of the chosen task" = "Counts the saved focus sessions of the chosen task";

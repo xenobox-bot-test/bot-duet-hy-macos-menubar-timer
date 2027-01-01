@@ -628,6 +628,24 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("forecast popover", popover(), in: english), ["2 sessions left, done around"])
     }
 
+    func testTheFocusOfTheChosenTaskIsAddedUp() throws {
+        let task = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        XCTAssertEqual(tracker.activeTask?.id, task.id)
+        XCTAssertFalse(read("effort none", popover(), in: english).contains { $0.contains("This task") })
+        tracker.beginFocus()
+        for daysAgo in [2.0, 1, 0] {
+            tracker.record(PomodoroTimer.Completion(phase: .focus, duration: 1500, endedAt: date - daysAgo * 24 * 3600))
+        }
+        assertReads(read("effort en", popover(), in: english), ["This task: 25 min today, 1 h 15 min in total"])
+        assertReads(read("effort ko", popover(), in: try korean()), ["이 작업에 오늘 25분, 모두 1시간 15분 집중했어요"])
+
+        let list = TaskListView(tracker: tracker).frame(width: 268)
+        let finished = read("effort finished", list, in: english, after: [.press("Mark Write report as done")])
+        assertReads(finished, ["Finished Write report", "It took 1 h 15 min of focus"])
+        assertReads(read("effort finished ko", list, in: try korean()), ["모두 1시간 15분 집중했어요"])
+        XCTAssertFalse(read("effort undone", list, in: english, after: [.press("Undo")]).contains { $0.contains("It took") })
+    }
+
     func testDeletedTaskCanBeBroughtBackOrDismissedInTheList() throws {
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")

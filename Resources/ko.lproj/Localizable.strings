@@ -379,3 +379,8 @@
 "Open the link in the note" = "메모의 링크 열기";
 "Links in the note" = "메모에 있는 링크";
 "%lld links" = "링크 %lld개";
+"This task: %@ of focus in total" = "이 작업에 모두 %@ 집중했어요";
+"This task: %@ of focus today" = "이 작업에 오늘 %@ 집중했어요";
+"This task: %@ today, %@ in total" = "이 작업에 오늘 %@, 모두 %@ 집중했어요";
+"It took %@ of focus" = "모두 %@ 집중했어요";
+"Counts the saved focus sessions of the chosen task" = "고른 작업의 저장된 집중을 더한 시간이에요";
