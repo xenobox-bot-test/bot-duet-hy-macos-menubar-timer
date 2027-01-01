@@ -6,11 +6,18 @@ public struct TaskTag: Equatable, Sendable {
     public var key: String { name.lowercased() }
 
     public init?(in title: String) {
-        guard
-            title.contains("#"),
-            let match = title.firstMatch(of: #/(?:^|\s)#(?<name>[\p{N}_\-]*\p{L}[\p{L}\p{M}\p{N}_\-]*)/#)
-        else { return nil }
-        name = String(match.name)
+        guard let found = Self.firstName(in: title) else { return nil }
+        name = String(found)
+    }
+
+    public func range(in title: String) -> Range<String.Index>? {
+        guard let found = Self.firstName(in: title), found == name else { return nil }
+        return title.index(before: found.startIndex)..<found.endIndex
+    }
+
+    private static func firstName(in title: String) -> Substring? {
+        guard title.contains("#") else { return nil }
+        return title.firstMatch(of: #/(?:^|\s)#(?<name>[\p{N}_\-]*\p{L}[\p{L}\p{M}\p{N}_\-]*)/#)?.name
     }
 
     public struct Group: Equatable, Identifiable, Sendable {

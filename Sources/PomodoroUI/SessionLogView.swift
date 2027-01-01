@@ -203,7 +203,7 @@ private struct SessionLogTaskHeader: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text(focus.name(in: strings))
+                Text(TagColor.marked(focus.name(in: strings)))
                     .italic(focus.title == nil)
                     .lineLimit(1)
                 Text(focus.summary(in: strings))
@@ -302,7 +302,7 @@ private struct SessionRow: View {
         HStack {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(name)
+                    Text(TagColor.marked(name))
                         .lineLimit(1)
                     Text(endedAt)
                         .font(.caption)

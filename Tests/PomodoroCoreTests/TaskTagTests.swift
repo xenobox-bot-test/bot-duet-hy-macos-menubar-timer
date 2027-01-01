@@ -27,6 +27,14 @@ final class TaskTagTests: XCTestCase {
         }
     }
 
+    func testKnowsWhereTheTagIsInATitle() throws {
+        for (title, part) in ["Write #work now": "#work", "#회의 준비하기": "#회의", "Fix #42 #home.": "#home", "a#b #c": "#c"] {
+            let tag = try XCTUnwrap(TaskTag(in: title))
+            XCTAssertEqual(tag.range(in: title).map { String(title[$0]) }, part, title)
+            XCTAssertNil(tag.range(in: "Another #one"))
+        }
+    }
+
     func testAddsUpFocusForEachTag() {
         let items = TaskFocus.breakdown(of: data, days: 1, endingAt: day, byTag: true)
         XCTAssertEqual(items.map { $0.name() }, ["#Work", "#read", "No tag"])
