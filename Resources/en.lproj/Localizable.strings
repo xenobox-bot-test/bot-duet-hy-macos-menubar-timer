@@ -61,7 +61,10 @@
 "Open at login" = "Open at login";
 "Allow in System Settings" = "Allow in System Settings";
 "Restart Cycle" = "Restart Cycle";
-"Export CSV" = "Export CSV";
+"Export" = "Export";
+"Format" = "Format";
+"Spreadsheet (CSV)" = "Spreadsheet (CSV)";
+"Calendar (ICS)" = "Calendar (ICS)";
 "Pomodoro sessions" = "Pomodoro sessions";
 "Quit" = "Quit";
 "Focus session done" = "Focus session done";

@@ -61,7 +61,10 @@
 "Open at login" = "로그인할 때 열기";
 "Allow in System Settings" = "시스템 설정에서 허용하기";
 "Restart Cycle" = "사이클 다시 시작";
-"Export CSV" = "CSV로 내보내기";
+"Export" = "내보내기";
+"Format" = "형식";
+"Spreadsheet (CSV)" = "표 (CSV)";
+"Calendar (ICS)" = "캘린더 (ICS)";
 "Pomodoro sessions" = "포모도로 기록";
 "Quit" = "종료";
 "Focus session done" = "집중 시간이 끝났어요";

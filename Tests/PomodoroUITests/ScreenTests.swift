@@ -58,7 +58,7 @@ final class ScreenTests: XCTestCase {
         let screen = try ScreenReader.read("popover idle", popover(Tracker(store: store)))
         assertShows(screen, [
             "Focus", "25:00", "Reset", "Start", "Skip", "Add a task", "Today",
-            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Restart Cycle", "Export CSV", "Settings", "Quit"
+            "0 sessions, 0 min", "Daily goal: off", "Focus by task", "Session log", "Restart Cycle", "Export", "Settings", "Quit"
         ])
         XCTAssertFalse(screen.contains("Open at login"))
     }
@@ -103,7 +103,7 @@ final class ScreenTests: XCTestCase {
 
     func testSmallScreenKeepsSettingsAndQuitInView() throws {
         let screen = try ScreenReader.read("popover small screen", popover(Tracker(store: store), maxHeight: 400))
-        assertShows(screen, ["Focus", "25:00", "Restart Cycle", "Export CSV", "Settings", "Quit"])
+        assertShows(screen, ["Focus", "25:00", "Restart Cycle", "Export", "Settings", "Quit"])
         XCTAssertFalse(screen.contains("Session log"))
     }
 
