@@ -62,7 +62,7 @@ public struct DailyStatistics: Equatable, Sendable {
             : strings("\(count) sessions, \(length)")
     }
 
-    static func length(of time: TimeInterval, in strings: Strings) -> String {
+    public static func length(of time: TimeInterval, in strings: Strings) -> String {
         let total = Int(time / 60)
         let (hours, minutes) = total.quotientAndRemainder(dividingBy: 60)
         if hours == 0 { return strings("\(minutes) min") }

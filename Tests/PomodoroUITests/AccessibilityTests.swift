@@ -1599,6 +1599,9 @@ final class AccessibilityTests: XCTestCase {
         assertReads(read("hours en", view, in: english), ["Most focus between 6", "and 8", "Longest streak: 3 days"])
         assertReads(read("hours ko", view, in: try korean()), ["오전 6시~오전 8시에 가장 많이 집중했어요", "가장 길게 이어 간 기록: 3일"])
         assertShows(try ScreenReader.read("hours", view), ["Most focus between", "Longest streak: 3 days"])
+        let bars = read("hours chart", view, in: english).filter { $0.hasSuffix("AM, 39 min") || $0.hasSuffix("PM, 39 min") }
+        XCTAssertEqual(bars.count, 1)
+        XCTAssertTrue(bars.allSatisfy { $0.contains("6") })
         let few = FocusCalendarView(sessions: Array(sessions.dropFirst()), now: date).frame(width: 268)
         XCTAssertFalse(read("hours few", few, in: english).contains { $0.contains("Most focus") })
     }

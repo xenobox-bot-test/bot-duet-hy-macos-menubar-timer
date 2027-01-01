@@ -27,6 +27,16 @@ final class FocusHoursTests: XCTestCase {
         XCTAssertEqual(hours(sessions)?.start, 10)
     }
 
+    func testAddsUpTheFocusOfEveryHour() throws {
+        let sessions = [session(12.5, minutes: 180, daysAgo: 3), session(11, minutes: 5, daysAgo: 2), session(0.25, minutes: 30, daysAgo: 1)]
+        let found = try XCTUnwrap(hours(sessions))
+        let minutes = found.totals.map { Int($0 / 60) }
+        XCTAssertEqual(minutes.count, 24)
+        XCTAssertEqual(minutes.enumerated().filter { $0.element > 0 }.map(\.offset), [0, 9, 10, 11, 12, 23])
+        XCTAssertEqual(minutes.filter { $0 > 0 }, [15, 30, 65, 60, 30, 15])
+        XCTAssertEqual((0..<24).filter(found.isMostCommon), [10, 11])
+    }
+
     func testHoursCanCrossMidnight() {
         let sessions = [session(24, minutes: 50, daysAgo: 4), session(25, minutes: 50, daysAgo: 3), session(15, daysAgo: 1)]
         XCTAssertEqual(hours(sessions)?.start, 23)
