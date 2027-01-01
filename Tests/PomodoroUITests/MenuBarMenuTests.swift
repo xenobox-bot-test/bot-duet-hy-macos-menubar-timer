@@ -54,10 +54,12 @@ final class MenuBarMenuTests: XCTestCase {
     func testTheMenuRunsTheTimerAndOpensTheSettings() throws {
         var added = 0
         var opened = 0
+        var windows = 0
         let menu = MenuBarMenu(
-            controller: controller, tracker: tracker, goal: goal, addTask: { added += 1 }, openSettings: { opened += 1 }
+            controller: controller, tracker: tracker, goal: goal,
+            addTask: { added += 1 }, openWindow: { windows += 1 }, openSettings: { opened += 1 }
         )
-        let titles = ["Start", "Extend by 5 minutes", "Skip to the next phase", "Add a task", "Settings", "Quit"]
+        let titles = ["Start", "Extend by 5 minutes", "Skip to the next phase", "Add a task", "Open in a window", "Settings", "Quit"]
         XCTAssertEqual(menu.actions.map(\.title), ["Focus · 25 min"] + titles)
         menu.actions.first { $0.title == "Start" }?.run()
         XCTAssertTrue(controller.timer.isRunning)
@@ -67,6 +69,9 @@ final class MenuBarMenuTests: XCTestCase {
         XCTAssertEqual(added, 0)
         menu.actions.first { $0.title == "Add a task" }?.run()
         XCTAssertEqual(added, 1)
+        XCTAssertEqual(windows, 0)
+        menu.actions.first { $0.title == "Open in a window" }?.run()
+        XCTAssertEqual(windows, 1)
         XCTAssertEqual(opened, 1)
         tracker.addTask(titled: "Write report")
         tracker.addTask(titled: "Read book")
@@ -84,7 +89,7 @@ final class MenuBarMenuTests: XCTestCase {
             let menu = MenuBarMenu(
                 controller: controller, tracker: tracker, goal: goal, strings: strings,
                 locale: Locale(identifier: locale), timeZone: try XCTUnwrap(TimeZone(identifier: "Asia/Seoul")),
-                addTask: {}, openSettings: {}
+                addTask: {}, openWindow: {}, openSettings: {}
             )
             return menu.actions.prefix { !$0.isEnabled }.map { $0.title.replacing("\u{202F}", with: " ") }
         }

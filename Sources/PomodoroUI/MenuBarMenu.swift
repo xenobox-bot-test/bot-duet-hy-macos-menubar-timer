@@ -17,6 +17,7 @@ public final class MenuBarMenu {
     private let locale: Locale
     private let timeZone: TimeZone
     private let addTask: @MainActor () -> Void
+    private let openWindow: @MainActor () -> Void
     private let openSettings: @MainActor () -> Void
     private var monitor: Any?
 
@@ -28,6 +29,7 @@ public final class MenuBarMenu {
         locale: Locale = .autoupdatingCurrent,
         timeZone: TimeZone = .autoupdatingCurrent,
         addTask: @escaping @MainActor () -> Void,
+        openWindow: @escaping @MainActor () -> Void,
         openSettings: @escaping @MainActor () -> Void
     ) {
         self.controller = controller
@@ -37,6 +39,7 @@ public final class MenuBarMenu {
         self.locale = locale
         self.timeZone = timeZone
         self.addTask = addTask
+        self.openWindow = openWindow
         self.openSettings = openSettings
     }
 
@@ -66,6 +69,7 @@ public final class MenuBarMenu {
             + SmallTimerMenu.sharedActions(controller: controller, tracker: tracker, strings: strings)
             + [
                 MenuAction(title: strings("Add a task"), run: addTask),
+                MenuAction(title: strings("Open in a window"), run: openWindow),
                 MenuAction(title: strings("Settings"), run: openSettings),
                 MenuAction(title: strings("Quit")) { NSApplication.shared.terminate(nil) }
             ]
