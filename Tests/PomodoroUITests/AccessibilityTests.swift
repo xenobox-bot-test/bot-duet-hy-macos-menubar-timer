@@ -1787,7 +1787,7 @@ final class AccessibilityTests: XCTestCase {
         controller.toggle()
         pass(1500)
         controller.toggle()
-        assertReads(read("break screen note en", view, in: english), ["TextField: Note", "Hide this screen"])
+        assertReads(read("break screen note en", view, in: english), ["TextField: Note", "Roll your shoulders and turn your neck", "Hide this screen"])
         assertReads(read("break screen note ko", view, in: try korean()), ["TextField: 메모", "이 화면 숨기기"])
         assertShows(try ScreenReader.read("break screen note", view), ["What did you just do?", "Hide this screen", "Skip the break"])
         let focus = try XCTUnwrap(tracker.focusWithoutNote(endedAt: date))
