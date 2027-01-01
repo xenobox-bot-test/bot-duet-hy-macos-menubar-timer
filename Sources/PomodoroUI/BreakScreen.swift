@@ -143,7 +143,7 @@ struct BreakScreenView: View {
                 .accessibilityLabel(strings("Time left"))
                 .accessibilityValue(controller.spokenRemaining(locale: locale))
                 .accessibilityAddTraits(.updatesFrequently)
-            Text(strings("Look into the distance and stretch"))
+            Text(BreakTip.text(for: phase, after: tracker?.data.sessions ?? [], in: strings))
                 .font(.title3)
                 .foregroundStyle(.white.opacity(0.8))
             if next != .empty {
