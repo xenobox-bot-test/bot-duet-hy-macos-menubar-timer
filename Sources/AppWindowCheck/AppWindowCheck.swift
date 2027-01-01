@@ -900,6 +900,10 @@ struct AppWindowCheck {
             find(in: root) { role($0) == kAXButtonRole && names($0).contains("1 session, 25 min") }
         }
         try scroll(to: day, above: try named("Restart Cycle"))
+        NSPasteboard.general.clearContents()
+        try click(try button("Copy these 7 days as an image"))
+        let image = try require("copied image") { NSPasteboard.general.data(forType: .png).flatMap { NSBitmapImageRep(data: $0) } }
+        try expect("copied image of \(image.pixelsWide) by \(image.pixelsHigh) pixels", image.pixelsWide == 720 && image.pixelsHigh > 400)
         try click(day)
         let title = try require("opened day") {
             find(in: root) { role($0) == kAXButtonRole && names($0).contains("Earlier day") }

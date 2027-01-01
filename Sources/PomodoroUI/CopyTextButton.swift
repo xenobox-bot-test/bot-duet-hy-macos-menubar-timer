@@ -23,4 +23,14 @@ enum Clipboard {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
     }
+
+    static func copy(_ image: CGImage, to pasteboard: NSPasteboard = .general) {
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        bitmap.size = NSSize(width: CGFloat(image.width) / WeekCard.scale, height: CGFloat(image.height) / WeekCard.scale)
+        let item = NSPasteboardItem()
+        if let png = bitmap.representation(using: .png, properties: [:]) { item.setData(png, forType: .png) }
+        if let tiff = bitmap.tiffRepresentation { item.setData(tiff, forType: .tiff) }
+        pasteboard.clearContents()
+        pasteboard.writeObjects([item])
+    }
 }

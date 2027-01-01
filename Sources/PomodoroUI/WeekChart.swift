@@ -9,7 +9,10 @@ struct WeekChart: View {
     let now: Date
     var focusesPerDay = 0
     var onOpen: (Date) -> Void = { _ in }
+    var copyImage: (CGImage) -> Void = { Clipboard.copy($0) }
+    @Environment(\.timeZone) private var timeZone
     @State private var chosenPage = 0
+    @State private var copiedDays: [DailyStatistics]?
 
     private var lastPage: Int { StatisticsPages.count(for: sessions, endingAt: now) - 1 }
 
@@ -18,14 +21,17 @@ struct WeekChart: View {
         let page = min(chosenPage, lastPage)
         let days = StatisticsPages.statistics(onPage: page, endingAt: now, sessions: sessions)
         VStack(spacing: 8) {
-            PageTurner(
-                title: page == 0 ? strings("Last 7 days") : PageTurner.dates(of: days, locale: locale),
-                days: days,
-                earlier: strings("Previous 7 days"),
-                later: strings("Next 7 days"),
-                page: page,
-                lastPage: lastPage
-            ) { chosenPage = $0 }
+            HStack {
+                PageTurner(
+                    title: page == 0 ? strings("Last 7 days") : PageTurner.dates(of: days, locale: locale),
+                    days: days,
+                    earlier: strings("Previous 7 days"),
+                    later: strings("Next 7 days"),
+                    page: page,
+                    lastPage: lastPage
+                ) { chosenPage = $0 }
+                copyButton(days, comparison: page < lastPage ? comparison(of: days, onPage: page) : nil)
+            }
             if page < lastPage, let comparison = comparison(of: days, onPage: page) {
                 Text(comparison)
                     .font(.caption)
@@ -40,8 +46,25 @@ struct WeekChart: View {
         }
     }
 
+    private func copyButton(_ days: [DailyStatistics], comparison: String?) -> some View {
+        let title = copiedDays == days ? strings("Copied") : strings("Copy these 7 days as an image")
+        return Button {
+            let card = WeekCard(days: days, focusesPerDay: focusesPerDay, notes: [comparison, goalDays(in: days)].compactMap { $0 })
+            guard let image = card.image(strings: strings, locale: locale, timeZone: timeZone) else { return }
+            copyImage(image)
+            copiedDays = days
+        } label: {
+            Image(systemName: copiedDays == days ? "checkmark" : "photo.on.rectangle")
+                .frame(width: 20)
+        }
+        .buttonStyle(.borderless)
+        .disabled(days.allSatisfy { $0.focusCount == 0 })
+        .help(title)
+        .accessibilityLabel(title)
+    }
+
     private func reachesGoal(_ day: DailyStatistics) -> Bool {
-        GoalProgress(completed: day.focusCount, target: focusesPerDay)?.isReached ?? false
+        day.reachesGoal(of: focusesPerDay)
     }
 
     private func goalDays(in days: [DailyStatistics]) -> String? {
@@ -56,20 +79,7 @@ struct WeekChart: View {
     }
 
     private func chart(_ days: [DailyStatistics]) -> some View {
-        Chart(days, id: \.day) { item in
-            BarMark(
-                x: .value(strings("Day"), item.day, unit: .day),
-                y: .value(strings("Minutes"), item.focusTime / 60)
-            )
-            .foregroundStyle(reachesGoal(item) ? Color.green : Color.red)
-            .accessibilityHidden(true)
-        }
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .day)) { _ in
-                AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
-            }
-        }
-        .chartOverlay { proxy in
+        WeekBars(days: days, focusesPerDay: focusesPerDay).chartOverlay { proxy in
             GeometryReader { geometry in
                 if let plot = proxy.plotFrame.map({ geometry[$0] }) {
                     HStack(spacing: 0) {
