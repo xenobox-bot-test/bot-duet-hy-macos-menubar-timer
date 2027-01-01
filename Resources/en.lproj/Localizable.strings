@@ -325,7 +325,7 @@
 "Icon, time left, and today" = "Icon, time left, and today";
 "Delete those finished before today" = "Delete those finished before today";
 "Soft noise during focus" = "Soft noise during focus";
-"Plays a soft noise while focus runs" = "Plays a soft noise while focus runs";
+"Plays a soft noise while focus runs. Right-click to set the volume." = "Plays a soft noise while focus runs. Right-click to set the volume.";
 "%lld more minutes of focus" = "%lld more minutes of focus";
 "The break starts by itself after that, and the time is added to your focus" = "The break starts by itself after that, and the time is added to your focus";
 "Break at %@" = "Break at %@";
@@ -354,3 +354,7 @@
 "This app already uses these keys" = "This app already uses these keys";
 "⌥ click" = "⌥ click";
 "Menu bar icon: start or pause" = "Menu bar icon: start or pause";
+"Volume" = "Volume";
+"Quiet" = "Quiet";
+"Medium" = "Medium";
+"Loud" = "Loud";

@@ -725,11 +725,25 @@ struct AppWindowCheck {
     }
 
     private func playDuringFocus() throws {
+        let defaults = UserDefaults(suiteName: app.bundleIdentifier)
+        try openPopover()
+        let popover = try require("open popover") { popoverFrame }
+        try click(try named("Soft noise during focus"), with: .right)
+        let menu = try require("volume menu of the noise button") {
+            appWindows.first { (101...102).contains($0.layer) && $0.bounds != popover && $0.bounds.width > 40 && $0.bounds.height > 40 }
+        }
+        Self.report("volume menu is open at \(menu.bounds), choosing its first volume with the keyboard")
+        pause(0.5)
+        press(125, [])
+        press(36, [])
+        try require("quiet noise that is turned on") {
+            defaults?.string(forKey: "focusSoundLevel") == "quiet" && defaults?.bool(forKey: "playsFocusSound") == true ? true : nil
+        }
         guard SoundOutput.hasDevice, #available(macOS 14.4, *) else {
+            try click(try named("Soft noise during focus"))
+            try require("noise that is turned off") { defaults?.bool(forKey: "playsFocusSound") == false ? true : nil }
             return Self.report("sound is not checked, this Mac has no sound output")
         }
-        try openPopover()
-        try click(try named("Soft noise during focus"))
         try expect("quiet timer before focus starts", SoundOutput.isRunning(for: app.processIdentifier) != true)
         press(35, [.maskCommand])
         try require("running focus") { isCounting ? true : nil }
