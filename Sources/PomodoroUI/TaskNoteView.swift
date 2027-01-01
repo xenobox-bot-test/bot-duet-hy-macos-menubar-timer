@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TaskNoteView: View {
     @Environment(\.strings) private var strings
+    @Environment(\.openURL) private var openURL
     let task: TaskItem
     let isEditing: Bool
     let isAddingSteps: Bool
@@ -67,6 +68,7 @@ struct TaskNoteView: View {
                     let parts = TaskNote(note)
                     HStack(alignment: .firstTextBaseline) {
                         editButton(note, shown: parts.text ?? parts.progress(in: strings) ?? note)
+                        links(TaskLink.urls(in: note))
                         if !isAddingSteps { addButton }
                     }
                     if !parts.steps.isEmpty { list(parts.steps) }
@@ -76,6 +78,32 @@ struct TaskNoteView: View {
                         .id(task.note.map { TaskNote($0).steps.count } ?? 0)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func links(_ urls: [URL]) -> some View {
+        if urls.count == 1 {
+            Button { openURL(urls[0]) } label: {
+                Image(systemName: "link")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+            .help(urls[0].absoluteString)
+            .accessibilityLabel(strings("Open the link in the note"))
+        } else if !urls.isEmpty {
+            Menu {
+                ForEach(urls, id: \.self) { url in
+                    Button(TaskLink.name(of: url)) { openURL(url) }
+                }
+            } label: {
+                Image(systemName: "link").foregroundStyle(.tint)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .fixedSize()
+            .help(strings("Links in the note"))
+            .accessibilityLabel(strings("Links in the note"))
         }
     }
 
