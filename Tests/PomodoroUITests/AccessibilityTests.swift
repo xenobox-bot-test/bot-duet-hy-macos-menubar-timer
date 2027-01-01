@@ -1594,7 +1594,7 @@ final class AccessibilityTests: XCTestCase {
         let view = FocusCalendarView(sessions: sessions, now: date, onOpen: { opened.append($0) }).frame(width: 268)
         assertReads(read("12 weeks first page", view, in: english), ["Last 12 weeks, 1 session, 25 min", "Longest streak: 3 days"])
         let earlier = AccessibilityReader.Step.press("Previous 12 weeks")
-        let older = read("older 12 weeks", view, in: english, after: [earlier, .press("Friday, January 30")])
+        let older = read("older 12 weeks", view, in: english, after: [earlier, .press("Friday, Jan 30")])
         assertReads(older, ["3 sessions, 1 h 15 min", "Most focus between"])
         XCTAssertFalse(older.contains { $0.contains("Last 12 weeks") || $0.contains("Longest streak") })
         XCTAssertEqual(opened, [Calendar.autoupdatingCurrent.startOfDay(for: date - 99 * 24 * 3600)])
