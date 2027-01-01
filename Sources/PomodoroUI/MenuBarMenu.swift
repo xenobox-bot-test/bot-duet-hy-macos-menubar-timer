@@ -3,6 +3,11 @@ import PomodoroCore
 
 @MainActor
 public final class MenuBarMenu {
+    enum Click {
+        case menu
+        case startOrPause
+    }
+
     private static let gap: CGFloat = 5
 
     private let controller: TimerController
@@ -37,15 +42,22 @@ public final class MenuBarMenu {
 
     public func start() {
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) { [weak self] event in
-            guard let self, let button = Self.button(for: event) else { return event }
-            Task { self.open(under: button) }
+            guard let self, let click = Self.click(for: event), let button = Self.button(under: event) else { return event }
+            switch click {
+            case .menu: Task { self.open(under: button) }
+            case .startOrPause: self.controller.toggle()
+            }
             return nil
         }
     }
 
-    static func button(for event: NSEvent) -> NSStatusBarButton? {
-        guard event.type == .rightMouseDown || event.modifierFlags.contains(.control) else { return nil }
-        return event.window?.contentView.flatMap { button(in: $0) }
+    static func click(for event: NSEvent) -> Click? {
+        if event.type == .rightMouseDown || event.modifierFlags.contains(.control) { return .menu }
+        return event.modifierFlags.contains(.option) ? .startOrPause : nil
+    }
+
+    static func button(under event: NSEvent) -> NSStatusBarButton? {
+        event.window?.contentView.flatMap { button(in: $0) }
     }
 
     var actions: [MenuAction] {

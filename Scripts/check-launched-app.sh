@@ -95,7 +95,11 @@ launch_and_expect relaunch-with-paused-session 12:34 "Write report"
 
 open build/PomodoroBar.app
 check_windows() {
-    "$window_check" "$@" || { capture window-check-failed; show window-check-failed; exit 1; }
+    "$window_check" "$@" && return
+    capture window-check-failed
+    show window-check-failed
+    log show --last 2m --style compact --predicate 'subsystem == "PomodoroBar"' | tail -20
+    exit 1
 }
 check_windows open-settings
 capture settings-window
