@@ -580,8 +580,8 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(opened, ["https://example.com/spec"])
         assertReads(read("note link ko", list, in: try korean()), ["메모의 링크 열기"])
         tracker.setNote("https://example.com/spec and https://example.org", for: id)
-        assertReads(read("note links en", list, in: english), ["Links in the note"])
-        assertReads(read("note links ko", list, in: try korean()), ["메모에 있는 링크"])
+        assertReads(read("note links en", list, in: english), ["MenuButton: 2 links"])
+        assertReads(read("note links ko", list, in: try korean()), ["MenuButton: 링크 2개"])
         XCTAssertEqual(opened.count, 1)
     }
 

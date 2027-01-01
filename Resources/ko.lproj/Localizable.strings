@@ -378,3 +378,4 @@
 "Leave your desk and have a drink" = "자리에서 일어나 마실 것을 챙겨 보세요";
 "Open the link in the note" = "메모의 링크 열기";
 "Links in the note" = "메모에 있는 링크";
+"%lld links" = "링크 %lld개";

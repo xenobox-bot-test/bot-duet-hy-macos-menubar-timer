@@ -104,6 +104,7 @@ struct TaskNoteView: View {
             .fixedSize()
             .help(strings("Links in the note"))
             .accessibilityLabel(strings("Links in the note"))
+            .accessibilityValue(strings("\(urls.count) links"))
         }
     }
 
