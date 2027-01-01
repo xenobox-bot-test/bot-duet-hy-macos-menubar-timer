@@ -727,8 +727,15 @@ struct AppWindowCheck {
     private func playDuringFocus() throws {
         let defaults = UserDefaults(suiteName: app.bundleIdentifier)
         try openPopover()
+        let popover = try require("open popover") { popoverFrame }
         try click(try named("Soft noise during focus"), with: .right)
-        try click(try menuItem("Quiet"))
+        let menu = try require("volume menu of the noise button") {
+            appWindows.first { (101...102).contains($0.layer) && $0.bounds != popover && $0.bounds.width > 40 && $0.bounds.height > 40 }
+        }
+        Self.report("volume menu is open at \(menu.bounds), choosing its first volume with the keyboard")
+        pause(0.5)
+        press(125, [])
+        press(36, [])
         try require("quiet noise that is turned on") {
             defaults?.string(forKey: "focusSoundLevel") == "quiet" && defaults?.bool(forKey: "playsFocusSound") == true ? true : nil
         }
