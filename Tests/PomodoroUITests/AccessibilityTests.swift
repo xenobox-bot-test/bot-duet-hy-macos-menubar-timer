@@ -567,6 +567,24 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tracker.activeTask?.title, title)
     }
 
+    func testLinksInANoteOpenWithAButton() throws {
+        let id = try XCTUnwrap(tracker.addTask(titled: "Write report")).id
+        var opened: [String] = []
+        let list = TaskListView(tracker: tracker)
+            .environment(\.openURL, OpenURLAction { opened.append($0.absoluteString); return .handled })
+            .frame(width: 268)
+        tracker.setNote("Call Mina", for: id)
+        XCTAssertFalse(read("note without links", list, in: english).contains { $0.contains("the note") && $0.contains("ink") })
+        tracker.setNote("Outline\n- [ ] Read https://example.com/spec", for: id)
+        _ = read("note link pressed", list, in: english, after: [.press("Open the link in the note")])
+        XCTAssertEqual(opened, ["https://example.com/spec"])
+        assertReads(read("note link ko", list, in: try korean()), ["메모의 링크 열기"])
+        tracker.setNote("https://example.com/spec and https://example.org", for: id)
+        assertReads(read("note links en", list, in: english), ["MenuButton: 2 links"])
+        assertReads(read("note links ko", list, in: try korean()), ["MenuButton: 링크 2개"])
+        XCTAssertEqual(opened.count, 1)
+    }
+
     func testTheEstimateIsTypedWithTheTask() throws {
         let plain = TaskListView(tracker: tracker, controller: controller, newTitle: "Read book").frame(width: 268)
         XCTAssertFalse(read("typed plain", plain, in: english).contains { $0.contains("Estimated") })

@@ -13,6 +13,21 @@ final class TaskLinkTests: XCTestCase {
         }
     }
 
+    func testFindsEveryAddressOnce() {
+        let note = "Spec https://example.com/spec/\n- [ ] Ask at http://example.org/a?b=c\n- https://example.com/spec/ again\nteam@example.com"
+        XCTAssertEqual(TaskLink.urls(in: note).map(\.absoluteString), ["https://example.com/spec/", "http://example.org/a?b=c"])
+        XCTAssertEqual(TaskLink.urls(in: "Call 010-1234"), [])
+    }
+
+    func testNamesAnAddressWithoutItsScheme() throws {
+        let names = [
+            "https://example.com/": "example.com",
+            "http://example.org/a?b=c": "example.org/a?b=c",
+            "https://example.com/" + String(repeating: "a", count: 60): "example.com/" + String(repeating: "a", count: 28) + "…"
+        ]
+        for (address, name) in names { XCTAssertEqual(TaskLink.name(of: try XCTUnwrap(URL(string: address))), name) }
+    }
+
     func testOtherAddressesAndPlainTitlesHaveNoLink() {
         for title in ["Write report", "Part 1.2", "Mail team@example.com", "Open file:///etc/hosts", "See ftp://example.com/a"] {
             XCTAssertNil(TaskLink.url(in: title), title)
