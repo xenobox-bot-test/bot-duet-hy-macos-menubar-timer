@@ -17,8 +17,10 @@ public final class TimerController {
             if oldValue != timer { onTimerChange?(timer) }
             if oldValue.isRunning != timer.isRunning { onRunningChange?(timer.isRunning) }
             if postponedUntil != nil, timer.status != .idle || !timer.phase.isBreak { postponedUntil = nil }
+            if focusSplit != nil, timer.status == .idle || timer.phase != .focus { focusSplit = nil }
         }
     }
+    private var focusSplit: FocusSplit?
     public private(set) var now: Date
     public private(set) var lastCompletion: PomodoroTimer.Completion?
     public private(set) var stoppedFocus: PomodoroTimer?
@@ -101,6 +103,34 @@ public final class TimerController {
 
     public func keepAwayTime() {
         awayTime = 0
+    }
+
+    public var offeredSplit: FocusSplit? {
+        guard let focusSplit, focusSplit.fits(timer, elapsed: elapsed) else { return nil }
+        return focusSplit
+    }
+
+    public func dismissSplit() {
+        focusSplit = nil
+    }
+
+    func noteTaskChange(from old: UUID?, to new: UUID?) {
+        if let split = offeredSplit {
+            if split.taskID == new { focusSplit = nil }
+            return
+        }
+        guard let old, let part = unfinishedFocus else { return }
+        let split = FocusSplit(taskID: old, part: part)
+        if split.fits(timer, elapsed: elapsed) { focusSplit = split }
+    }
+
+    func takeOutSplit() -> FocusSplit? {
+        refresh()
+        guard let split = offeredSplit else { return nil }
+        focusSplit = nil
+        timer.takeOutStart(of: min(split.part.duration, elapsed))
+        awayTime = min(awayTime, elapsed)
+        return split
     }
 
     func noteIdleTime(_ idle: TimeInterval) {

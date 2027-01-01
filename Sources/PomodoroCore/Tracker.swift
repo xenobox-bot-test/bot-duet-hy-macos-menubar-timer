@@ -49,6 +49,7 @@ public final class Tracker {
     @ObservationIgnored private var changes: [Change] = []
 
     @ObservationIgnored var onChange: (() -> Void)?
+    @ObservationIgnored var onFocusTaskChange: ((_ old: UUID?, _ new: UUID?) -> Void)?
     @ObservationIgnored private var unreadableFileInPlace = false
     @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private let store: TrackerStore
@@ -571,6 +572,21 @@ public final class Tracker {
         return true
     }
 
+    public func keepSplit(offeredBy controller: TimerController) {
+        guard let split = controller.takeOutSplit() else { return }
+        let session = SessionRecord(
+            phase: .focus,
+            duration: split.part.duration,
+            endedAt: split.part.endedAt,
+            taskID: split.taskID,
+            timeZoneIdentifier: timeZone().identifier
+        )
+        _ = insertInOrder(session)
+        forgetLastChange()
+        addCompletedFocuses(1, for: session)
+        save()
+    }
+
     public func undoAddedSession() {
         guard let added = addedSession else { return }
         addedSession = nil
@@ -706,6 +722,7 @@ public final class Tracker {
     }
 
     private func setActiveTask(_ id: UUID?) {
+        if data.focusTaskID != id { onFocusTaskChange?(data.focusTaskID, id) }
         data.activeTaskID = id
         data.focusTaskID = id
     }

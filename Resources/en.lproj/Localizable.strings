@@ -384,3 +384,8 @@
 "This task: %@ today, %@ in total" = "This task: %@ today, %@ in total";
 "It took %@ of focus" = "It took %@ of focus";
 "Counts the saved focus sessions of the chosen task" = "Counts the saved focus sessions of the chosen task";
+"%@ had %lld min of this focus" = "%@ had %lld min of this focus";
+"Leave it there" = "Leave it there";
+"Move it all" = "Move it all";
+"Saves that time for the earlier task, and the rest counts for the new one" = "Saves that time for the earlier task, and the rest counts for the new one";
+"Counts the whole focus for the new task" = "Counts the whole focus for the new task";

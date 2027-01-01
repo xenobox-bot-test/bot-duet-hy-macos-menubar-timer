@@ -86,6 +86,7 @@ public final class AppModel {
         tracker.onChange = { [weak controller, weak tracker] in
             controller?.setFocusLength(tracker?.activeTask?.focusLength)
         }
+        tracker.onFocusTaskChange = { [weak controller] in controller?.noteTaskChange(from: $0, to: $1) }
         tracker.onChange?()
         if controller.timer.isRunning { setKeepAwake(true) }
         controller.refresh()

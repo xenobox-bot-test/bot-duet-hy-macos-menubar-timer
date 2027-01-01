@@ -1767,6 +1767,30 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(controller.timer.remaining(at: date), 1499)
     }
 
+    func testAFocusCanBeSplitBetweenTwoTasks() throws {
+        let model = AppModel(
+            controller: controller,
+            tracker: tracker,
+            saveTimer: { _ in },
+            postAlert: { _ in },
+            setKeepAwake: { _ in }
+        )
+        let first = try XCTUnwrap(tracker.addTask(titled: "Write report"))
+        let second = try XCTUnwrap(tracker.addTask(titled: "Read book"))
+        controller.toggle()
+        date += 600
+        model.tick()
+        XCTAssertFalse(read("split none", popover(), in: english).contains { $0.contains("of this focus") })
+        tracker.selectTask(second.id)
+        assertReads(read("split ko", popover(), in: try korean()), ["Write report에 10분 집중하다 바꿨어요", "그 작업에 남기기", "모두 옮기기"])
+        assertShows(try ScreenReader.read("split", popover()), ["Write report had 10 min of this focus", "Leave it there", "Move it all"])
+        let after = read("split en", popover(), in: english, after: [.press("Leave it there")])
+        XCTAssertFalse(after.contains { $0.contains("of this focus") })
+        XCTAssertEqual(tracker.data.sessions.map(\.taskID), [first.id])
+        XCTAssertEqual(tracker.data.sessions.map(\.duration), [600])
+        XCTAssertEqual(controller.timer.remaining(at: date), 900)
+    }
+
     func testBreakScreenShowsTheTimeAndHidesOrSkips() throws {
         var pressed: [String] = []
         let view = BreakScreenView(

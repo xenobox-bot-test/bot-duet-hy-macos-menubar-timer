@@ -136,6 +136,15 @@ public struct TimerPopover: View {
                 AwayTimeNotice(minutes: minutes, takeOut: controller.takeOutAwayTime, keep: controller.keepAwayTime)
             }
 
+            if let split = controller.offeredSplit, let task = tracker.data.tasks.first(where: { $0.id == split.taskID }) {
+                FocusSplitNotice(
+                    title: task.title,
+                    minutes: split.minutes,
+                    keep: { tracker.keepSplit(offeredBy: controller) },
+                    move: controller.dismissSplit
+                )
+            }
+
             if let unfinished = tracker.unfinishedFocus {
                 UnfinishedFocusNotice(
                     minutes: unfinished.minutes,
@@ -296,6 +305,32 @@ struct AwayTimeNotice: View {
             Button(strings("Keep it"), action: keep)
         }
         .buttonStyle(.link)
+    }
+}
+
+struct FocusSplitNotice: View {
+    @Environment(\.strings) private var strings
+    let title: String
+    let minutes: Int
+    let keep: () -> Void
+    let move: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(strings("\(title) had \(minutes) min of this focus"))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Button(strings("Leave it there"), action: keep)
+                    .help(strings("Saves that time for the earlier task, and the rest counts for the new one"))
+                Spacer()
+                Button(strings("Move it all"), action: move)
+                    .help(strings("Counts the whole focus for the new task"))
+            }
+            .buttonStyle(.link)
+        }
     }
 }
 
