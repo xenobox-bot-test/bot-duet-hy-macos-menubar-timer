@@ -95,6 +95,23 @@ final class AccessibilityTests: XCTestCase {
         )
     }
 
+    func testPopoverOpensInAWindowThatHasNoSuchButton() throws {
+        var opened = 0
+        func view(_ place: TimerPopover.Place) -> TimerPopover {
+            TimerPopover(
+                controller: controller, tracker: tracker, goal: goal, preferences: preferences,
+                maxHeight: 2000, place: place, openSettings: {}
+            )
+        }
+        let popover = view(.popover(openWindow: { opened += 1 }))
+        _ = read("open in a window", popover, in: english, after: [.press("Open in a window")])
+        XCTAssertEqual(opened, 1)
+        assertReads(read("open in a window ko", popover, in: try korean()), ["창으로 열기", "집중하는 동안 잔잔한 소리 내기"])
+        let window = read("timer window", view(.window), in: english)
+        assertReads(window, ["Time left, 25 minutes", "Show 12 weeks", "Restart Cycle"])
+        XCTAssertFalse(window.contains { $0.contains("Open in a window") })
+    }
+
     func testTimerIsReadAsTimeLeft() throws {
         controller.toggle()
         pass(30)

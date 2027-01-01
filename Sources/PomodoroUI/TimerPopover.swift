@@ -3,6 +3,11 @@ import PomodoroCore
 import SwiftUI
 
 public struct TimerPopover: View {
+    public enum Place {
+        case popover(openWindow: (() -> Void)?)
+        case window
+    }
+
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
@@ -15,6 +20,7 @@ public struct TimerPopover: View {
     let preferences: AppPreferences?
     let openSettings: () -> Void
     let maxHeight: CGFloat?
+    let place: Place
     var heldKeys: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
     @State private var log = SessionLogSelection()
 
@@ -24,6 +30,7 @@ public struct TimerPopover: View {
         goal: DailyGoal,
         preferences: AppPreferences? = nil,
         maxHeight: CGFloat? = nil,
+        place: Place = .popover(openWindow: nil),
         openSettings: @escaping () -> Void
     ) {
         self.controller = controller
@@ -32,13 +39,19 @@ public struct TimerPopover: View {
         self.preferences = preferences
         self.openSettings = openSettings
         self.maxHeight = maxHeight
+        self.place = place
     }
 
     private var heightLimit: CGFloat {
-        maxHeight ?? NSScreen.main.map { $0.visibleFrame.height - 16 } ?? 800
+        maxHeight ?? NSScreen.main.map { $0.visibleFrame.height - (isPopover ? 16 : 44) } ?? 800
     }
 
     private var phase: SessionPhase { controller.timer.phase }
+
+    private var isPopover: Bool {
+        if case .popover = place { return true }
+        return false
+    }
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -56,14 +69,14 @@ public struct TimerPopover: View {
                 .onWindowHidden { scroll.scrollTo(Self.topID, anchor: .top) }
             }
             Divider()
-            SessionActions(controller: controller, tracker: tracker, openSettings: openSettings)
+            SessionActions(controller: controller, tracker: tracker, closesPopover: isPopover, openSettings: openSettings)
                 .padding(.horizontal)
                 .padding(.vertical, 12)
         }
         .frame(width: 300)
         .frame(maxHeight: heightLimit)
         .fixedSize(horizontal: false, vertical: true)
-        .modifier(OptionClick(controller: controller, heldKeys: heldKeys))
+        .modifier(OptionClick(controller: controller, isOn: isPopover, heldKeys: heldKeys))
     }
 
     private var content: some View {
@@ -75,7 +88,11 @@ public struct TimerPopover: View {
                 breakStart: controller.postponedUntil,
                 now: controller.now
             )
+            .padding(.horizontal, 24)
             .frame(maxWidth: .infinity)
+            .overlay(alignment: .leading) {
+                if case .popover(let openWindow?) = place { OpenWindowButton(openWindow: openWindow) }
+            }
             .overlay(alignment: .trailing) {
                 if phase == .focus, let preferences { FocusSoundButton(preferences: preferences) }
             }
@@ -196,6 +213,8 @@ struct PhaseHeader: View {
                     .monospacedDigit()
             }
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     private var note: String? {
@@ -356,11 +375,30 @@ struct FocusNoteField: View {
     }
 }
 
+private struct OpenWindowButton: View {
+    @Environment(\.strings) private var strings
+    @Environment(\.dismiss) private var dismiss
+    let openWindow: () -> Void
+
+    var body: some View {
+        Button {
+            dismiss()
+            openWindow()
+        } label: {
+            Image(systemName: "macwindow.on.rectangle")
+        }
+        .buttonStyle(.borderless)
+        .help(strings("Keeps the timer, tasks and statistics open in a window"))
+        .accessibilityLabel(strings("Open in a window"))
+    }
+}
+
 struct SessionActions: View {
     @Environment(\.strings) private var strings
     @Environment(\.dismiss) private var dismiss
     let controller: TimerController
     let tracker: Tracker
+    var closesPopover = true
     let openSettings: () -> Void
 
     var body: some View {
@@ -368,13 +406,13 @@ struct SessionActions: View {
             Button(strings("Restart Cycle"), action: controller.resetCycle)
             Spacer(minLength: 0)
             Button(strings("Export")) {
-                dismiss()
+                if closesPopover { dismiss() }
                 SessionExporter.run(tracker.data, strings: strings)
             }
             .disabled(tracker.data.sessions.isEmpty)
             Spacer(minLength: 0)
             Button(strings("Settings")) {
-                dismiss()
+                if closesPopover { dismiss() }
                 openSettings()
             }
             .keyboardShortcut(",")

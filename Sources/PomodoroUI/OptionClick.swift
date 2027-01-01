@@ -8,13 +8,14 @@ struct OptionClick: ViewModifier {
 
     @Environment(\.dismiss) private var dismiss
     let controller: TimerController
+    let isOn: Bool
     let heldKeys: () -> NSEvent.ModifierFlags
 
     func body(content: Content) -> some View {
         content.onWindow(NSWindow.didBecomeKeyNotification) { window in
             let keys = heldKeys().intersection([.command, .control, .option, .shift])
             Self.log.notice("became key, held \(keys.rawValue)")
-            guard keys == .option, !window.frame.contains(NSEvent.mouseLocation) else { return }
+            guard isOn, keys == .option, !window.frame.contains(NSEvent.mouseLocation) else { return }
             window.alphaValue = 0
             controller.toggle()
             Task {

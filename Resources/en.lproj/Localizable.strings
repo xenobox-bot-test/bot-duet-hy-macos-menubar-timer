@@ -367,3 +367,5 @@
 "Sum up the day at 6 PM" = "Sum up the day at 6 PM";
 "Only on days with focus, and not during a session" = "Only on days with focus, and not during a session";
 "Most on %@: %@" = "Most on %@: %@";
+"Open in a window" = "Open in a window";
+"Keeps the timer, tasks and statistics open in a window" = "Keeps the timer, tasks and statistics open in a window";

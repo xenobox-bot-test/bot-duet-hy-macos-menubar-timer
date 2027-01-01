@@ -24,10 +24,10 @@ private struct NoticeView: View {
 }
 
 @MainActor
-final class SettingsWindowTests: XCTestCase {
+final class AppWindowTests: XCTestCase {
     func testWindowGrowsWithItsContent() {
         let notice = Notice()
-        let settings = SettingsWindow(NoticeView(notice: notice))
+        let settings = AppWindow.settings(NoticeView(notice: notice))
         settings.open()
         let window = settings.window
         defer { window.close() }
@@ -58,7 +58,7 @@ final class SettingsWindowTests: XCTestCase {
     }
 
     func testWindowOpensClosesAndOpensAgain() throws {
-        let settings = SettingsWindow(Text("Content").frame(width: 308, height: 200))
+        let settings = AppWindow.settings(Text("Content").frame(width: 308, height: 200))
         settings.open()
         let window = settings.window
         defer { window.close() }
@@ -76,11 +76,27 @@ final class SettingsWindowTests: XCTestCase {
         XCTAssertTrue(window.isVisible)
     }
 
+    func testWindowComesBackWhereItWasLeft() {
+        let name = "AppWindowTests-\(UUID().uuidString)"
+        defer { NSWindow.removeFrame(usingName: name) }
+        let content = Text("Content").frame(width: 300, height: 200)
+        let first = AppWindow(content, title: "PomodoroBar", frameName: name)
+        first.open()
+        first.window.setFrameOrigin(NSPoint(x: 120, y: 140))
+        let left = first.window.frame
+        first.window.close()
+        first.window.setFrameAutosaveName("")
+        let second = AppWindow(content, title: "PomodoroBar", frameName: name)
+        defer { second.window.close() }
+        XCTAssertEqual(second.window.frame, left)
+        XCTAssertEqual(second.window.title, "PomodoroBar")
+    }
+
     func testTitleIsKorean() throws {
         let resources = URL(filePath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Resources/ko.lproj")
         let strings = Strings(bundle: try XCTUnwrap(Bundle(url: resources)))
-        XCTAssertEqual(SettingsWindow(Text("Content"), strings: strings).window.title, "설정")
+        XCTAssertEqual(AppWindow.settings(Text("Content"), strings: strings).window.title, "설정")
     }
 }
